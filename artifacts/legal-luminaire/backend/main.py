@@ -37,8 +37,8 @@ from api.routes_copilot import router as copilot_router
 from api.routes_deadlines import router as deadlines_router
 # Week 10: Chronology Studio — source-cited timeline generation, flag-gated
 from api.routes_chronology import router as chronology_router
-# NOTE: api.routes_derivative is retired dead code (pleading-chain API was
-# removed; its models no longer exist in api.models). Do not re-mount it.
+# Draft Multiplication — derivative drafts (document family)
+from api.routes_derivative import router as derivative_router
 
 _harvey_router_available = False
 try:
@@ -250,6 +250,8 @@ app.include_router(deadlines_router, prefix="/api/v1")
 app.include_router(chronology_router, prefix="/api/v1")
 if _harvey_router_available:
     app.include_router(harvey_router, prefix="/api/v1")
+# Draft Multiplication — GET /api/v1/derivative/* + POST /api/v1/case/{id}/derivative/*
+app.include_router(derivative_router, prefix="/api/v1")
 
 
 @app.get("/")

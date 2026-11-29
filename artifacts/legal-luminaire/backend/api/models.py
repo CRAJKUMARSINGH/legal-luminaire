@@ -412,3 +412,116 @@ class ChronologyActionResponse(BaseModel):
         description="Updated entry state after action.",
     )
     message: str = Field(description="Bilingual success/error message.")
+
+
+# ── Derivative Drafts (Draft Multiplication / Document Family) ─────────────────
+
+
+class DerivativeAnchor(BaseModel):
+    """A source anchor extracted from the parent draft that a derivative
+    document transforms or cites."""
+    anchor_id: str = ""
+    anchor_ref: str = ""
+    anchor_summary: str = ""
+    page_refs: str = ""
+    transform_strategy: str = ""
+
+
+class DerivativeLineage(BaseModel):
+    """Structured lineage audit trail for a derivative draft."""
+    generated_at: str = ""
+    case_id: str = ""
+    parent: dict = Field(default_factory=dict)
+    derivative: dict = Field(default_factory=dict)
+    subject: dict = Field(default_factory=dict)
+    anchors: list[DerivativeAnchor] = Field(default_factory=list)
+    is_synthetic: bool = True
+
+
+class DerivativeGenerateRequest(BaseModel):
+    """Request body for POST /case/{case_id}/derivative/generate."""
+    model_config = ConfigDict(extra="forbid")
+
+    case_id: str = Field(..., description="Must match the case_id path parameter")
+    parent_draft_id: str = Field(..., description="Identifier of the parent draft")
+    parent_type: str = Field(..., description="Type of the parent document")
+    parent_draft_text: str = Field(..., description="Full text of the parent draft")
+    subject_id: str = Field(..., description="Registry subject id")
+    derivative_type_id: str = Field(..., description="Registry derivative_type id")
+    use_llm: bool = Field(default=True, description="Attempt LLM fleshing; skeleton fallback otherwise")
+
+
+class DerivativeFamilyRequest(BaseModel):
+    """Request body for POST /case/{case_id}/derivative/family."""
+    model_config = ConfigDict(extra="forbid")
+
+    case_id: str = Field(..., description="Must match the case_id path parameter")
+    parent_draft_id: str = Field(..., description="Identifier of the parent draft")
+    parent_type: str = Field(..., description="Type of the parent document")
+    parent_draft_text: str = Field(..., description="Full text of the parent draft")
+    subject_id: str = Field(..., description="Registry subject id")
+    use_llm: bool = Field(default=True, description="Attempt LLM fleshing; skeleton fallback otherwise")
+
+
+class DerivativeGenerateResponse(BaseModel):
+    success: bool
+    case_id: str
+    subject_id: str
+    derivative_type_id: str
+    draft_content: str = ""
+    lineage: Optional[DerivativeLineage] = None
+    pairing_valid: bool = True
+    is_synthetic: bool = True
+    disclaimer: str = ""
+    error: Optional[str] = None
+
+
+class DerivativeFamilyResponse(BaseModel):
+    success: bool
+    case_id: str
+    subject_id: str
+    parent_draft_id: str
+    generated_at: str = ""
+    total_types: int = 0
+    success_count: int = 0
+    failed_types: list[str] = Field(default_factory=list)
+    family: dict = Field(default_factory=dict)
+    is_synthetic: bool = True
+    disclaimer: str = ""
+    error: Optional[str] = None
+
+
+class DerivativeSubjectInfo(BaseModel):
+    id: str
+    label: str
+    applicable_types: list[str] = Field(default_factory=list)
+
+
+class DerivativeTypeInfo(BaseModel):
+    id: str
+    label_en: str
+    label_hi: str
+    parent_anchor: str
+    stage_hint: str
+    typical_delay_days: int = 0
+
+
+class DerivativeRegistryResponse(BaseModel):
+    success: bool
+    registry_version: str = ""
+    registry_description: str = ""
+    last_updated: str = ""
+    subjects_count: int = 0
+    derivative_types_count: int = 0
+    subjects: list[DerivativeSubjectInfo] = Field(default_factory=list)
+    derivative_types: list[DerivativeTypeInfo] = Field(default_factory=list)
+    disclaimer: str = ""
+    error: Optional[str] = None
+
+
+class DerivativeAvailableTypesResponse(BaseModel):
+    success: bool
+    subject: Optional[dict] = None
+    available_types: list[DerivativeTypeInfo] = Field(default_factory=list)
+    registry_version: str = ""
+    error: Optional[str] = None
