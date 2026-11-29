@@ -28,6 +28,16 @@ class Settings(BaseSettings):
     # Session token expiry in seconds (default 24h). Used by token-based sessions.
     ll_session_ttl: int = 86400
 
+    # ── SE-01: OIDC (Authorization Code + PKCE) ──────────────────────────────
+    # BFF pattern: the SPA never sees tokens; the backend holds sessions.
+    ll_auth_mode: str = "auto"          # auto | off | required
+    oidc_issuer: str = ""               # e.g. https://accounts.google.com
+    oidc_client_id: str = ""
+    oidc_client_secret: str = ""        # server-side only, never VITE_*
+    oidc_jwks_ttl: int = 300             # seconds to cache the JWKS doc
+    oidc_redirect_uri: str = ""          # defaults to {base}/api/v1/auth/callback
+    auth_db_path: str = "./auth.db"      # SQLite store for sessions/ownership
+
     # Harvey.ai configuration
     harvey_api_key: str = ""
     harvey_region: str = "us"
@@ -140,6 +150,30 @@ class Settings(BaseSettings):
     def auth_enabled(self) -> bool:
         """True when backend authentication is active (LL_API_KEY is non-empty)."""
         return len(self.ll_api_key_list) > 0
+
+    @property
+    def oidc_enabled(self) -> bool:
+        """True when an OIDC provider is fully configured."""
+        return bool(self.oidc_issuer and self.oidc_client_id)
+
+    @property
+    def auth_enforced(self) -> bool:
+        """True when requests must carry a credential (key or session).
+
+        ``LL_AUTH_MODE=off`` disables enforcement — permitted only outside
+        production (enforced by ``check_auth_mode`` at startup).
+        """
+        if self.ll_auth_mode == "off":
+            return False
+        return self.auth_enabled or self.oidc_enabled
+
+    def check_auth_mode(self) -> None:
+        """Startup guard: auth may not be switched off in production."""
+        if self.app_env == "production" and self.ll_auth_mode == "off":
+            raise ValueError(
+                "LL_AUTH_MODE=off is not permitted when APP_ENV=production. "
+                "Set LL_API_KEY and/or OIDC_* to enforce authentication."
+            )
 
     @property
     def chroma_path(self) -> Path:

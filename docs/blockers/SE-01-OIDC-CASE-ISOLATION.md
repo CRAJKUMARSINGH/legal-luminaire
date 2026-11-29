@@ -1,6 +1,7 @@
 # SE-01 — OIDC Authentication and Case Isolation
 **Priority:** P0 for confidential production  
-**Status:** PARTIAL — scoped API keys deployed; OIDC not implemented · Reviewed 2026-11-27 (`Legal kiro 26.txt` A4): still OPEN — needs an OIDC provider, BFF server-side sessions, and a real-database cross-user test matrix.  
+**Status:** PARTIAL — scoped API keys deployed; OIDC/BFF backend foundation implemented 2026-11-29, awaiting a real IdP + live cross-user matrix · Reviewed 2026-11-27 (`Legal kiro 26.txt` A4): still OPEN — needs an OIDC provider, BFF server-side sessions, and a real-database cross-user test matrix.  
+**Backend landed (commit pending):** `auth/{principal,oidc,store,dependencies}.py`, `api/routes_auth.py` (`/api/v1/auth/{login,callback,logout,me}` + membership admin), `api/auth.py` rewritten to resolve `AuthPrincipal` (API key or `ll_session` cookie) with path-case authorisation, app-wide `require_case_body_access` dependency closing the body-param hole, SQLite ownership/session store, `LL_AUTH_MODE`/`OIDC_*` settings, 21 new tests in `tests/test_se01_auth.py`. Remaining for closure: wire a real OIDC provider, run criteria A–D against staging, frontend BFF cookie flow, WS auth if WebSockets are added.
 **Opened:** Pre-2026-11  
 **Owner:** Backend engineering (security-controlled implementation)  
 **Reference:** SUPPLEMENT guide §1

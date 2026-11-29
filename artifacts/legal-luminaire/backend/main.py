@@ -11,7 +11,7 @@ from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -39,6 +39,9 @@ from api.routes_deadlines import router as deadlines_router
 from api.routes_chronology import router as chronology_router
 # Draft Multiplication — derivative drafts (document family)
 from api.routes_derivative import router as derivative_router
+# SE-01: OIDC BFF auth routes (login/callback/logout/me + membership admin)
+from api.routes_auth import router as auth_router
+from auth.dependencies import require_case_body_access
 
 _harvey_router_available = False
 try:
@@ -143,6 +146,8 @@ async def _probe_openai() -> bool:
 # â”€â”€ Startup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings.check_production_cors()
+    settings.check_auth_mode()
     # Ensure directories exist
     settings.chroma_path.mkdir(parents=True, exist_ok=True)
     settings.case_docs_path.mkdir(parents=True, exist_ok=True)
@@ -184,6 +189,8 @@ app = FastAPI(
     description="Zero-hallucination multi-agent legal research and drafting",
     version="2.0.0",
     lifespan=lifespan,
+    # SE-01: authorise case_id carried in JSON bodies on every route.
+    dependencies=[Depends(require_case_body_access)],
 )
 
 app.add_middleware(
@@ -252,6 +259,8 @@ if _harvey_router_available:
     app.include_router(harvey_router, prefix="/api/v1")
 # Draft Multiplication — GET /api/v1/derivative/* + POST /api/v1/case/{id}/derivative/*
 app.include_router(derivative_router, prefix="/api/v1")
+# SE-01: BFF auth — /api/v1/auth/{login,callback,logout,me} + membership admin
+app.include_router(auth_router, prefix="/api/v1")
 
 
 @app.get("/")
