@@ -10,7 +10,7 @@ Last Updated: April 29, 2026 | Status: Production-Ready (Phases 1-8 Complete)
     # App at http://localhost:5173/
 
     cd artifacts/legal-luminaire
-    pnpm test              # 144 tests, all passing
+    pnpm test              # 410 tests, all passing (backend: pytest — 225 tests)
     pnpm test:coverage     # with coverage report
     pnpm typecheck         # TypeScript check
 
@@ -172,7 +172,7 @@ vite.config.ts                           No Replit env vars required
 3. Guard all logic: if (!featureFlags.yourFlag) return defaultValue
 4. Add route to App.tsx only - never replace the whole file
 5. Write tests in src/__tests__/
-6. Run pnpm test - all 144 must still pass
+6. Run pnpm test - all 410 must still pass
 7. Update CHANGELOG.md
 8. Commit with descriptive message
 

@@ -38,10 +38,11 @@ Per-file inventory of source code that is not reachable from the canonical front
 
 | File | Current state | Disposition and required work |
 |---|---|---|
-| `artifacts/legal-luminaire/backend/api/routes_derivative.py` | Complete derivative router; not registered in `main.py` | `BLOCKED_REVIEW`. Decide register vs. retire. Add canonical citation-gate enforcement, auth/case scoping, persistent family storage, rate-limit tests, and route tests. |
-| `artifacts/legal-luminaire/backend/agents/derivative_drafter.py` | Only imported by the unwired derivative router | `BLOCKED_REVIEW`. Treat as one feature cluster with the router. Preserve lineage, pairing checks, synthetic labels, and bilingual disclaimers if adopted. |
+| `artifacts/legal-luminaire/backend/api/routes_derivative.py` | Derivative router; **registered in `main.py` under `/api/v1` (2026-11-29)**, flag-gated by `FEATURE_DERIVATIVE_DRAFTS` | `REGISTERED`. Read endpoints live; POSTs 404 until flag on. Before enabling: persistent family storage, auth/case scoping, route tests, registry taxonomy review. |
+| `artifacts/legal-luminaire/backend/agents/derivative_drafter.py` | Imported by the registered derivative router | `REGISTERED`. Same cluster as the router; preserve lineage, pairing checks, synthetic labels, bilingual disclaimers. |
+| `artifacts/legal-luminaire/backend/registry/derivative_drafts.json` | Authored 2026-11-29 (original registry was never committed); 41 subjects × 12 types | `KEEP_DATA`. Reconcile taxonomy against the documented 50-subject spec before flag enablement. |
 
-The router already has useful controls: `FEATURE_DERIVATIVE_DRAFTS`, subject/type pairing, structured lineage, synthetic labeling, bilingual disclaimers, and deterministic fallback drafts. Those controls are necessary but not sufficient for production registration.
+The router has useful controls: `FEATURE_DERIVATIVE_DRAFTS`, subject/type pairing, structured lineage, synthetic labeling, bilingual disclaimers, and deterministic fallback drafts. Those controls are necessary but not sufficient for production enablement.
 
 ## 1.2 Alternate implementations
 

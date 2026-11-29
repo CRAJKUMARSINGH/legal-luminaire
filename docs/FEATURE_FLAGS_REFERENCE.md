@@ -161,7 +161,7 @@ Feature flags accept the following values:
 #### `enableAdvancedSearchV2`
 **Default**: `false` (disabled)  
 **Phase**: 2  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Master switch for enhanced search engine with improved relevance ranking.
@@ -188,7 +188,7 @@ Feature flags accept the following values:
 #### `enableQueryExpansion`
 **Default**: `false` (disabled)  
 **Phase**: 2  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Legal terminology mapping and query expansion.
@@ -215,7 +215,7 @@ Feature flags accept the following values:
 #### `enableEnhancedRanking`
 **Default**: `false` (disabled)  
 **Phase**: 2  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Multi-factor relevance ranking combining semantic, legal, and citation factors.
@@ -243,7 +243,7 @@ Feature flags accept the following values:
 #### `enableSearchAnalytics`
 **Default**: `false` (disabled)  
 **Phase**: 2  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟢 P2
 
 **Description**: Search performance tracking and analytics.
@@ -268,7 +268,7 @@ Feature flags accept the following values:
 #### `enableCitationGraph`
 **Default**: `false` (disabled)  
 **Phase**: 3  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Interactive citation graph visualization showing case relationships.
@@ -296,7 +296,7 @@ Feature flags accept the following values:
 #### `enableCitationExtraction`
 **Default**: `false` (disabled)  
 **Phase**: 3  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Advanced citation extraction from legal judgments.
@@ -324,7 +324,7 @@ Feature flags accept the following values:
 #### `enableAuthorityRanking`
 **Default**: `false` (disabled)  
 **Phase**: 3  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: PageRank-style authority scoring for legal precedents.
@@ -352,7 +352,7 @@ Feature flags accept the following values:
 #### `enableGraphCrossReference`
 **Default**: `false` (disabled)  
 **Phase**: 3  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Enhanced cross-reference matrix with graph view.
@@ -374,7 +374,7 @@ Feature flags accept the following values:
 #### `enableCaseSimilarity`
 **Default**: `false` (disabled)  
 **Phase**: 4  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Multi-layer case similarity engine for finding relevant precedents.
@@ -402,7 +402,7 @@ Feature flags accept the following values:
 #### `enableMultiLayerScoring`
 **Default**: `false` (disabled)  
 **Phase**: 4  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: 4-layer scoring system for case similarity.
@@ -424,7 +424,7 @@ Feature flags accept the following values:
 #### `enableExplanationGenerator`
 **Default**: `false` (disabled)  
 **Phase**: 4  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: AI-powered explanation generator for case relevance.
@@ -446,7 +446,7 @@ Feature flags accept the following values:
 #### `enableQueryUnderstanding`
 **Default**: `false` (disabled)  
 **Phase**: 4  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Legal NER and query understanding.
@@ -471,7 +471,7 @@ Feature flags accept the following values:
 #### `enableJudgeAnalytics`
 **Default**: `false` (disabled)  
 **Phase**: 5  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Judge-wise decision pattern analytics.
@@ -499,7 +499,7 @@ Feature flags accept the following values:
 #### `enableCourtAnalytics`
 **Default**: `false` (disabled)  
 **Phase**: 5  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Court-wise performance and trend analytics.
@@ -524,7 +524,7 @@ Feature flags accept the following values:
 #### `enableOutcomePrediction`
 **Default**: `false` (disabled)  
 **Phase**: 5  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Outcome prediction based on historical patterns.
@@ -546,7 +546,7 @@ Feature flags accept the following values:
 #### `enableJudgeProfiles`
 **Default**: `false` (disabled)  
 **Phase**: 5  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Judge profile cards with decision metrics.
@@ -567,7 +567,7 @@ Feature flags accept the following values:
 #### `enableCourtHeatmaps`
 **Default**: `false` (disabled)  
 **Phase**: 5  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Court heatmaps and comparative analysis.
@@ -590,7 +590,7 @@ Feature flags accept the following values:
 #### `enableGraphVisualization`
 **Default**: `false` (disabled)  
 **Phase**: 6  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Interactive citation graph with D3.js/Cytoscape/Sigma.js.
@@ -613,7 +613,7 @@ Feature flags accept the following values:
 #### `enableInteractiveGraph`
 **Default**: `false` (disabled)  
 **Phase**: 6  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🔥 P0
 
 **Description**: Interactive graph features (zoom, pan, filter).
@@ -636,7 +636,7 @@ Feature flags accept the following values:
 #### `enableTimelineMode`
 **Default**: `false` (disabled)  
 **Phase**: 6  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Timeline mode for citation evolution over time.
@@ -657,7 +657,7 @@ Feature flags accept the following values:
 #### `enableTopicClustering`
 **Default**: `false` (disabled)  
 **Phase**: 6  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Topic clustering and community detection.
@@ -679,7 +679,7 @@ Feature flags accept the following values:
 #### `enableInfluentialPath`
 **Default**: `false` (disabled)  
 **Phase**: 6  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Most influential path finder between cases.
@@ -703,7 +703,7 @@ Feature flags accept the following values:
 #### `enableNeo4jIntegration`
 **Default**: `false` (disabled)  
 **Phase**: 6  
-**Status**: 🟡 Planned  
+**Status**: 🟢 Implemented — default off, not yet validated in production  
 **Priority**: 🟡 P1
 
 **Description**: Neo4j graph database integration.

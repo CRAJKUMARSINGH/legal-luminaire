@@ -1364,4 +1364,4 @@ Three things worth flagging now that it's all on the page:
 3. **The golds are deliberately narrow.** They name a forum and a date and stop. Broad golds get argued about; narrow ones get scored.
 
 Want me to also generate `src/fixtures/schema.ts` and the `_template/` set so Week 1 can be committed immediately?
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM2210

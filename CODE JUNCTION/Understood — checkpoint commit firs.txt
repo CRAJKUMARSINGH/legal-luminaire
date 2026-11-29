@@ -723,3 +723,42 @@ def test_corpus_terms_are_retrievable(client, q):
 ```
 
 Run the five queries and tell me which line the results fall on — B and C I can patch immediately, D needs the index-building code, A needs a call on corpus scope.
+
+Good catch on derivative — you're right and I was wrong. I inferred "unwired but alive" from the module's own docstring ("mounts under /api/v1 via main.py registration") and never checked whether its imports resolve. A module whose models were deleted is a corpse with a business card. Deleting it is correct.
+
+But that leaves a loose end: `src/routes.tsx:40` still carries the "Draft Multiplication — derivative drafts (document family)" comment, and `DraftFamilyPanel.tsx` / `DraftVariantsPage.tsx` exist. Those were already mock-only, so the chain is dead at both ends. Delete the pages and the routes.tsx entry in the same commit as `routes_derivative.py` and `agents/derivative_drafter.py`, otherwise the next reader finds a UI pointing at nothing. Keep `derivative_drafts.json` — the 50×12 registry is the only part with salvage value.
+
+## The httpx sequencing is backwards
+
+"Kept 0.27.2 since 0.28.1 re-breaks tests until starlette≥0.41 lands" treats the starlette bump as a future event. It isn't — it's a two-line edit to `requirements.txt` you can make in this same pass. Order:
+
+```bash
+# pin first
+# fastapi>=0.115,<0.116
+# starlette>=0.41,<0.42
+pip install -r requirements.txt
+pip install "httpx==0.28.1"
+python -m pytest -q
+```
+
+Right now the global site-packages sits at 0.27.2, so `crewai`, `fastmcp`, and `google-genai` are broken for every other project on the machine until you finish this. That's the actual cost of deferring it. If you genuinely can't bump fastapi yet, isolate instead: venv with `httpx==0.27.2` for this repo, global restored to 0.28.1.
+
+## "Not a bug" is too generous on legal-search
+
+Mechanically correct — the corpus lacks the term. But two things don't hold up:
+
+**`tokens` is dead code.** The response returns `"tokens":["negligence"]`, yet matching is described as whole-query substring. So a split is computed, echoed to the client, and never used for scoring. Either wire it or drop it from the payload. While it's there, it advertises capability the search doesn't have.
+
+**Coverage isn't a follow-up, it's the headline.** TC-01 is a stadium collapse. Negligence is the cause of action. A 22-record corpus with zero occurrences of "negligence" means the flagship case cannot be researched, and `MIN_CONFIDENCE = 0.35` on copilot turns that into a bilingual refusal. That's not R-1, that's R-0. Whole-query substring also means `"IS 456"` only hits if that exact string is contiguous, so multi-word queries are brittle even inside the corpus.
+
+Minimum to move it: lemmatise both index and query on a legal synonym map, then get the eight precedents replaced with judgments that actually bear on the case.
+
+## One hazard you've just introduced
+
+`delete_case` calls `repo.remove` → `shutil.rmtree(case_dir)`. Previously unregistered directories were invisible, so nothing could reach them. Now `GET /cases` lists `TC-01` with 100+ source documents behind it, and deleting it from the UI destroys the originals — not just a record, since no `case_data.json` exists to restore. Confirm the delete path, or gate it behind the `seeded: false` flag.
+
+Two smaller ones: stub records have no `title`, so the UI will render raw folder ids; and `save_case` computes `is_new` from `find_by_id`, which now returns a stub, so the first real write logs `case_updated` instead of `case_created`. Both cheap, both worth fixing while you're in the file.
+
+Add a test for the fallback and for delete-on-stub before you commit, then `GET /cases` and `DELETE /cases/imaginary_case_03` on a copy.
+
+Next commit: derivative deletion (backend + frontend + routes.tsx), the httpx/starlette pins, the stub-delete guard, and the `tokens` decision. Which way on derivative — delete both pages, or keep the UI and restore the models?

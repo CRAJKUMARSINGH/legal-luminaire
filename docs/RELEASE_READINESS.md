@@ -12,7 +12,7 @@
 | Gate | Status | Detail |
 |---|---|---|
 | TypeScript check | ✅ PASS | `tsc --noEmit` — 0 errors |
-| Frontend tests | ✅ PASS | 388/388 (Vitest 4) |
+| Frontend tests | ✅ PASS | 410/410 (Vitest 4) |
 | Production build | ✅ PASS | Vite — 110+ chunks, no errors |
 | Backend checks | ✅ PASS | Syntax, selected Ruff checks and pytest |
 | Citation gate tests | ✅ PASS | Deterministic scanner suite and 13 adversarial probes |

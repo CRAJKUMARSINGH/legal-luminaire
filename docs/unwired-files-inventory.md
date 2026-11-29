@@ -40,14 +40,15 @@ A file is considered runtime-unwired when no static import, dynamic import, `req
 
 ## Highest-priority findings
 
-### 1. Derivative drafting is a complete but unregistered cluster
+### 1. Derivative drafting — REGISTERED (flag-gated), safety checklist open
 
 Cluster:
 
 - `artifacts/legal-luminaire/backend/api/routes_derivative.py`
 - `artifacts/legal-luminaire/backend/agents/derivative_drafter.py`
+- `artifacts/legal-luminaire/backend/registry/derivative_drafts.json` (authored 2026-11-29 — original was never committed)
 
-The code includes feature flags, pairing checks, lineage, synthetic labeling, and bilingual disclaimers. It still needs an explicit product decision, citation-gate integration, persistent family storage, and route tests before registration.
+Status (2026-11-29): the cluster was restored and mounted under `/api/v1` (`main.py`), with the ten `Derivative*` models re-added to `api/models.py` and pairing/lineage/synthetic-label controls intact. Read endpoints (`/derivative/health`, `/registry`, `/subjects`, `/subject/{id}/types`, `/case/{id}/derivative/family`) respond regardless of flag; POST `/generate` and `/family` return 404 unless `FEATURE_DERIVATIVE_DRAFTS=true`. **Before enabling the flag**: persistent family storage (currently in-memory `_family_store`), auth/case scoping, route tests, and registry taxonomy review (41 authored subjects vs the documented 50) are still outstanding.
 
 ### 2. Alternate engines should be benchmarked, not silently swapped
 
@@ -90,8 +91,8 @@ The 52 frontend orphans include 36 unused shadcn/Radix primitives, legacy/altern
 
 | File | Disposition | Next action |
 |---|---|---|
-| `backend/api/routes_derivative.py` | `BLOCKED_REVIEW` | Decide register vs. retire; add gate, persistence, auth, tests |
-| `backend/agents/derivative_drafter.py` | `BLOCKED_REVIEW` | Treat as one feature cluster with its router |
+| `backend/api/routes_derivative.py` | `REGISTERED` (flag-gated) | Mounted 2026-11-29; enable flag only after persistence/auth/tests per section 1 |
+| `backend/agents/derivative_drafter.py` | `REGISTERED` (flag-gated) | Same cluster as router; keep paired |
 | `backend/agents/fact_fit_engine.py` | `INCORPORATE` only after benchmark | Compare against canonical gate; never weaken blocking |
 | `backend/rag/optimized_document_store.py` | `INCORPORATE` only after benchmark | Compare correctness and case isolation against wired store |
 | `backend/utils/pdf_engine.py` | `INCORPORATE` behind gate | Integrate only into a gated export path with Devanagari tests |
@@ -166,7 +167,7 @@ These are inventory/archive decisions, not incorporation tasks, unless a new arc
 
 ## Recommended order of work
 
-1. **Decide whether to register or retire derivative drafting.** Do not wire the router before the decision and safety prerequisites are complete.
+1. ~~**Decide whether to register or retire derivative drafting.**~~ **Resolved 2026-11-29** — registered flag-gated (see section 1); remaining work is the pre-flag safety checklist, not the register/retire decision.
 2. **Benchmark alternate engines** against canonical implementations; adopt only with parity tests.
 3. **Triage frontend prototypes** by named user journey; retire duplicates and unused primitives with no planned consumer.
 4. **Consolidate launch guidance** into the primary brief and current launch report; keep one current test/build baseline and retain only actively referenced evidence.
