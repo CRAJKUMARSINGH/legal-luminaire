@@ -65,13 +65,28 @@ async def update_case(case_id: str, data: Dict[str, Any] = Body(...)):
 
 
 @router.delete("/cases/{case_id}")
-async def delete_case(case_id: str):
-    """Delete a case and all associated records/files."""
-    success = case_manager.delete_case(case_id)
-    if not success:
-        raise HTTPException(status_code=404, detail=f"Case {case_id} not found or deletion failed.")
-    
-    return {"success": True, "message": f"Case {case_id} deleted."}
+async def delete_case(case_id: str, force: bool = False):
+    """Delete a case and all associated records/files.
+
+    Cases with source documents but no case_data.json need ?force=true.
+    """
+    result = case_manager.delete_case(case_id, force=force)
+
+    if result["deleted"]:
+        return {"success": True, "message": f"Case {case_id} deleted."}
+
+    if result["reason"] == "not_found":
+        raise HTTPException(status_code=404, detail=f"Case {case_id} not found.")
+    if result["reason"] == "io":
+        raise HTTPException(status_code=500, detail="Deletion failed on disk.")
+    raise HTTPException(
+        status_code=409,
+        detail=(
+            f"Case '{case_id}' holds {result['doc_count']} source document(s) and no "
+            f"case_data.json record. Deleting destroys the documents. "
+            f"Retry with ?force=true to confirm."
+        ),
+    )
 
 
 @router.post("/cases/{case_id}/switch", response_model=Dict[str, Any])

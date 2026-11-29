@@ -29,6 +29,17 @@ def _doc_files(case_dir: Path) -> List[Path]:
     )
 
 
+_STUB_ONLY_KEYS = {"documents", "seeded", "doc_count"}
+
+
+def _derive_title(docs: List[Path]) -> str:
+    """Human-readable title from the first document name; falls back to the folder id."""
+    if not docs:
+        return "Untitled Case"
+    stem = docs[0].stem.replace("_", " ").replace("-", " ").strip()
+    return stem or "Untitled Case"
+
+
 class CaseRepository:
     """
     Abstract interface for case persistence.
@@ -54,6 +65,10 @@ class JSONCaseRepository(CaseRepository):
         if create:
             case_dir.mkdir(parents=True, exist_ok=True)
         return case_dir / "case_data.json"
+
+    def has_record(self, case_id: str) -> bool:
+        """True only when a real case_data.json exists (stub records excluded)."""
+        return self._get_case_file(case_id, create=False).exists()
 
     def list_all(self) -> List[Dict[str, Any]]:
         cases = []
@@ -110,10 +125,11 @@ class JSONCaseRepository(CaseRepository):
             return None
         return {
             "id": case_id,
-            "title": case_id,
+            "title": _derive_title(docs),
             "court": "Unknown",
             "status": "Draft",
             "review_status": "DRAFT",
+            "seeded": False,
             "metadata": {"category": "Imported", "seeded": False},
             "documents": [p.name for p in docs],
         }
@@ -184,8 +200,9 @@ class CaseManager:
         return case
 
     def save_case(self, case_id: str, data: Dict[str, Any]) -> bool:
-        is_new = self.repo.find_by_id(case_id) is None
-        success = self.repo.upsert(case_id, data)
+        payload = {k: v for k, v in data.items() if k not in _STUB_ONLY_KEYS}
+        is_new = not self.repo.has_record(case_id)
+        success = self.repo.upsert(case_id, payload)
         if success:
             if is_new:
                 logger.info(
@@ -193,7 +210,7 @@ class CaseManager:
                     extra={
                         "event": "case_created",
                         "case_id": case_id,
-                        "case_title": data.get("title", "Untitled"),
+                        "case_title": payload.get("title", "Untitled"),
                     }
                 )
             else:
@@ -202,7 +219,7 @@ class CaseManager:
                     extra={
                         "event": "case_updated",
                         "case_id": case_id,
-                        "case_title": data.get("title", "Untitled"),
+                        "case_title": payload.get("title", "Untitled"),
                     }
                 )
         else:
@@ -215,27 +232,41 @@ class CaseManager:
             )
         return success
 
-    def delete_case(self, case_id: str) -> bool:
-        success = self.repo.remove(case_id)
-        if success:
-            if self._active_case_id == case_id:
-                self._active_case_id = None
+    def delete_case(self, case_id: str, force: bool = False) -> dict:
+        """
+        Delete a case. Unregistered directories (documents, no case_data.json)
+        need force=True — the documents are the only copy.
+        """
+        record = self.repo.find_by_id(case_id)
+        if record is None:
             logger.info(
                 "case_event",
-                extra={
-                    "event": "case_deleted",
-                    "case_id": case_id,
-                }
+                extra={"event": "case_delete_failed", "case_id": case_id, "reason": "not_found"},
             )
-        else:
+            return {"deleted": False, "reason": "not_found"}
+
+        if record.get("seeded") is False and not force:
+            logger.info(
+                "case_event",
+                extra={"event": "case_delete_needs_force", "case_id": case_id},
+            )
+            return {
+                "deleted": False,
+                "reason": "unregistered",
+                "doc_count": len(record.get("documents", [])),
+            }
+
+        if not self.repo.remove(case_id):
             logger.warning(
                 "case_event",
-                extra={
-                    "event": "case_delete_failed",
-                    "case_id": case_id,
-                }
+                extra={"event": "case_delete_failed", "case_id": case_id, "reason": "io"},
             )
-        return success
+            return {"deleted": False, "reason": "io"}
+
+        if self._active_case_id == case_id:
+            self._active_case_id = None
+        logger.info("case_event", extra={"event": "case_deleted", "case_id": case_id})
+        return {"deleted": True, "reason": "ok"}
 
     def switch_active_case(self, case_id: str) -> Optional[Dict[str, Any]]:
         """
