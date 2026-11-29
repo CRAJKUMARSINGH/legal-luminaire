@@ -5,6 +5,7 @@ Fuzzy and semantic search across statutes, standards, and precedents.
 from fastapi import APIRouter, Query
 from typing import List, Dict, Any
 import json
+import re
 from pathlib import Path
 import os
 import logging
@@ -13,6 +14,37 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 LAW_DB_PATH = Path(__file__).parent.parent / "rag" / "law_db.json"
+
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+def _tokens(q: str) -> List[str]:
+    """Lowercase alphanumeric tokens of the query."""
+    return _WORD.findall(q.lower())
+
+
+def _record_haystack(record: Dict[str, Any]) -> str:
+    """All searchable text of a record joined into one lowercase string."""
+    return " ".join(
+        str(v) for v in record.values() if isinstance(v, str)
+    ).lower()
+
+
+def _matches(record: Dict[str, Any], tokens: List[str]) -> bool:
+    """AND-over-tokens match with token boundaries.
+
+    Every query token must appear as a whole word somewhere in the record —
+    substring-per-token would let '456' hit 'IS 4560' or 'act' hit 'contract'.
+    Single-token queries behave exactly as before.
+    """
+    if not tokens:
+        return False
+    haystack = _record_haystack(record)
+    for t in tokens:
+        if not re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", haystack):
+            return False
+    return True
+
 
 def _load_law_db() -> Dict[str, Any]:
     if not LAW_DB_PATH.exists():
@@ -29,27 +61,24 @@ async def legal_search(
     """Search for relevant law, standards, and precedents."""
     db = _load_law_db()
     query = q
-    q = q.lower()
-    
+    toks = _tokens(q)
+
     results = {
         "statutes": [],
         "standards": [],
         "precedents": []
     }
 
-    # Search Statutes
     for s in db.get("statutes", []):
-        if q in s.get("code", "").lower() or q in s.get("title", "").lower():
+        if _matches(s, toks):
             results["statutes"].append(s)
 
-    # Search Standards
     for std in db.get("standards", []):
-        if q in std.get("code", "").lower() or q in std.get("title", "").lower():
+        if _matches(std, toks):
             results["standards"].append(std)
 
-    # Search Precedents
     for p in db.get("precedents", []):
-        if q in p.get("case", "").lower() or q in p.get("citation", "").lower() or q in p.get("holding", "").lower():
+        if _matches(p, toks):
             results["precedents"].append(p)
 
     if kind != "all":

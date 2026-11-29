@@ -1,14 +1,180 @@
 {
   "standards": [
-    {"code": "IS 456", "title": "Plain and Reinforced Concrete", "category": "Construction"},
-    {"code": "IS 1199", "title": "Methods of Sampling Concrete", "category": "Forensic"},
-    {"code": "IS 516", "title": "Methods of Tests for Strength", "category": "Forensic"},
-    {"code": "IS 2386", "title": "Methods of Test for Aggregates", "category": "Construction"},
-    {"code": "IS 383", "title": "Coarse and Fine Aggregates", "category": "Construction"},
-    {"code": "IS 800", "title": "General Construction in Steel", "category": "Construction"},
-    {"code": "IS 1893", "title": "Earthquake Resistant Design", "category": "Safety"},
-    {"code": "IS 13920", "title": "Ductile Detailing of Reinforced Concrete", "category": "Safety"},
-    {"code": "IS 10262", "title": "Concrete Mix Proportioning", "category": "Construction"}
+    {
+      "code": "IS 456",
+      "title": "Plain and Reinforced Concrete",
+      "category": "Construction",
+      "holding": "Specifies the minimum requirements for the design and construction of plain and reinforced concrete structures, covering section design, durability, fire resistance and cover for beams, slabs and columns.",
+      "id": "std-is-456"
+    },
+    {
+      "code": "IS 1199",
+      "title": "Methods of Sampling Concrete",
+      "category": "Forensic",
+      "holding": "Specifies methods of sampling and analysis of fresh concrete, including slump and workability tests used to verify batching and placement quality.",
+      "id": "std-is-1199"
+    },
+    {
+      "code": "IS 516",
+      "title": "Methods of Tests for Strength",
+      "category": "Forensic",
+      "holding": "Specifies methods of test for strength of concrete, covering compressive strength cubes, flexural strength and splitting tensile strength.",
+      "id": "std-is-516"
+    },
+    {
+      "code": "IS 2386",
+      "title": "Methods of Test for Aggregates",
+      "category": "Construction",
+      "holding": "Specifies methods of test for aggregates used in concrete, covering particle size, crushing, abrasion and soundness properties.",
+      "id": "std-is-2386"
+    },
+    {
+      "code": "IS 383",
+      "title": "Coarse and Fine Aggregates",
+      "category": "Construction",
+      "holding": "Specifies coarse and fine aggregates for concrete, including grading limits, deleterious material limits and moisture absorption.",
+      "id": "std-is-383"
+    },
+    {
+      "code": "IS 800",
+      "title": "General Construction in Steel",
+      "category": "Construction",
+      "holding": "Code of practice for general construction in steel, covering design, fabrication, erection and corrosion protection of steel structures.",
+      "id": "std-is-800"
+    },
+    {
+      "code": "IS 1893",
+      "title": "Earthquake Resistant Design",
+      "category": "Safety",
+      "holding": "Criteria for earthquake resistant design of structures, specifying seismic zones, design spectra and ductility requirements.",
+      "id": "std-is-1893"
+    },
+    {
+      "code": "IS 13920",
+      "title": "Ductile Detailing of Reinforced Concrete",
+      "category": "Safety",
+      "holding": "Ductile detailing of reinforced concrete structures subjected to seismic forces, specifying confinement and beam-column joint detailing.",
+      "id": "std-is-13920"
+    },
+    {
+      "code": "IS 10262",
+      "title": "Concrete Mix Proportioning",
+      "category": "Construction",
+      "holding": "Guidelines for concrete mix proportioning, specifying selection of water-cement ratio and proportioning of ingredients.",
+      "id": "std-is-10262"
+    },
+    {
+      "id": "std-is-1343",
+      "code": "IS 1343",
+      "title": "Code of Practice for Prestressed Concrete",
+      "category": "Construction",
+      "holding": "Specifies design and construction of prestressed concrete members, covering prestressing steel, anchorage zones and loss of prestress."
+    },
+    {
+      "id": "std-is-875-p1",
+      "code": "IS 875 Pt.1",
+      "title": "Code of Practice for Design Loads (Dead Loads)",
+      "category": "Construction",
+      "holding": "Specifies dead loads for buildings and structures including self-weight of components, finishes and fixed services."
+    },
+    {
+      "id": "std-is-875-p2",
+      "code": "IS 875 Pt.2",
+      "title": "Code of Practice for Design Loads (Imposed Loads)",
+      "category": "Construction",
+      "holding": "Specifies imposed or live loads for buildings and other structures, including floor loading schedules and reductions."
+    },
+    {
+      "id": "std-is-875-p3",
+      "code": "IS 875 Pt.3",
+      "title": "Code of Practice for Design Loads (Wind Loads)",
+      "category": "Construction",
+      "holding": "Specifies wind loads on structures, covering wind pressure coefficients, gust factors and design wind speed maps."
+    },
+    {
+      "id": "std-is-875-p4",
+      "code": "IS 875 Pt.4",
+      "title": "Code of Practice for Design Loads (Snow Loads)",
+      "category": "Construction",
+      "holding": "Specifies snow loads on roofs and structures, covering snow density, drift accumulation and design load derivation."
+    },
+    {
+      "id": "std-is-4031-p1",
+      "code": "IS 4031 Pt.1",
+      "title": "Methods of Physical Tests for Hydraulic Cement (Fineness)",
+      "category": "Forensic",
+      "holding": "Specifies physical test methods for hydraulic cement including fineness by Blaine air permeability apparatus."
+    },
+    {
+      "id": "std-is-4031-p2",
+      "code": "IS 4031 Pt.2",
+      "title": "Methods of Physical Tests for Hydraulic Cement (Soundness)",
+      "category": "Forensic",
+      "holding": "Specifies Le Chatelier and autoclave soundness tests to detect unsoundness caused by free lime or magnesia expansion."
+    },
+    {
+      "id": "std-is-4031-p6",
+      "code": "IS 4031 Pt.6",
+      "title": "Methods of Physical Tests for Hydraulic Cement (Density)",
+      "category": "Forensic",
+      "holding": "Specifies determination of density of hydraulic cement by Le Chatelier flask method."
+    },
+    {
+      "id": "std-is-457",
+      "code": "IS 457",
+      "title": "Code of Practice for General Construction in Masonry",
+      "category": "Construction",
+      "holding": "Specifies requirements for masonry construction including mortar mix, bonding, reinforcement and inspection."
+    },
+    {
+      "id": "std-is-1090",
+      "code": "IS 1090",
+      "title": "General Requirements for Plain and Reinforced Concrete",
+      "category": "Construction",
+      "holding": "Specifies general requirements for plain and reinforced concrete including constituent materials, formwork, batching, mixing and curing."
+    },
+    {
+      "id": "std-is-4326",
+      "code": "IS 4326",
+      "title": "Toughness Requirements for Indirect Testing of Electrical Insulating Materials",
+      "category": "Forensic",
+      "holding": "Specifies toughness tests for insulating materials used in electrical installations."
+    },
+    {
+      "id": "std-is-15330",
+      "code": "IS 15330",
+      "title": "Methods of Test for Geosynthetics",
+      "category": "Forensic",
+      "holding": "Specifies test methods for geosynthetic materials including tensile strength and puncture resistance."
+    },
+    {
+      "id": "std-sp-34",
+      "code": "SP 34",
+      "title": "Handbook on Concrete Reinforcement and Detailing",
+      "category": "Construction",
+      "holding": "BIS special publication giving practice guidance on reinforcement detailing, cover, laps and hooks in concrete members."
+    },
+    {
+      "id": "std-nbc-2016-p1",
+      "code": "NBC 2016 Pt.1",
+      "title": "National Building Code Part 1 General Requirements",
+      "category": "Safety",
+      "holding": "Specifies general provisions for building planning, occupancy classification and regulatory requirements under the National Building Code."
+    },
+    {
+      "id": "std-nbc-2016-p4",
+      "code": "NBC 2016 Pt.4",
+      "title": "National Building Code Part 4 Fire and Life Safety",
+      "category": "Safety",
+      "holding": "Specifies fire and life safety requirements for buildings including means of egress, compartmentation and fire protection systems."
+    },
+    {
+      "id": "std-nbc-2016-p7",
+      "code": "NBC 2016 Pt.7",
+      "title": "National Building Code Part 7 Construction Management, Inspection",
+      "category": "Safety",
+      "holding": "Specifies construction management, quality control and inspection requirements for building works including structural inspection and stage-wise approval."
+    }
   ],
   "precedents": [
     {
@@ -74,13 +240,243 @@
       "court": "Supreme Court of India",
       "holding": "Guidelines for quashing FIR under Section 482 CrPC.",
       "category": "Quashing"
+    },
+    {
+      "id": "sc-1966-subhagwanti",
+      "citation": "1966 AIR 1750",
+      "case": "Municipal Corporation of Delhi v. Subhagwanti",
+      "court": "Supreme Court of India",
+      "holding": "Collapse of a dilapidated clock tower killing persons on a public highway — doctrine of res ipsa loquitur applies: the mere fall of the structure raises a prima facie inference of negligence. The owner owes a duty of reasonable care to persons using the highway as of right, including periodical inspection once a building has exceeded its normal structural life — a negligent failure to inspect and repair a structure known to be unsafe is itself the breach of duty and mortar is known to deteriorate.",
+      "category": "Negligence/Occupier"
+    },
+    {
+      "id": "sc-1987-mc-mehta-oleum",
+      "citation": "(1987) 1 SCC 395",
+      "case": "M.C. Mehta v. Union of India (Oleum Gas Leak)",
+      "court": "Supreme Court of India",
+      "holding": "Absolute liability: one who carries on hazardous or inherently dangerous activity owes an absolute and non-delegable duty to the community to ensure that no harm results from such activity; the enterprise must be made absolutely liable and pay compensation irrespective of negligence, as an incident of its carrying on the activity.",
+      "category": "Negligence/Tort"
+    },
+    {
+      "id": "eng-1868-rylands",
+      "citation": "(1868) LR 3 HL 330",
+      "case": "Rylands v. Fletcher",
+      "court": "House of Lords (received in India)",
+      "holding": "The English origin of strict liability: a person who brings on his land something likely to do mischief if it escapes is prima facie liable for all damage naturally resulting from its escape — received into Indian law as the progenitor of the Rylands rule on non-natural use and escape of things likely to cause damage.",
+      "category": "Negligence/Tort"
+    },
+    {
+      "id": "sc-2005-jacob-mathew",
+      "citation": "(2005) 6 SCC 1",
+      "case": "Jacob Mathew v. State of Punjab",
+      "court": "Supreme Court of India",
+      "holding": "Medical negligence standard: a professional is not liable merely because the outcome is bad; liability requires proof of breach of duty of care by a professional of ordinary skill exercising reasonable care and caution in the circumstances — the Bolam standard — and a negligent professional is not liable merely for an adverse outcome; for criminal liability the negligence must be gross or of a very high degree.",
+      "category": "Negligence/Professional"
+    },
+    {
+      "id": "sc-1996-poonam-verma",
+      "citation": "(1996) 4 SCC 332",
+      "case": "Poonam Verma v. Ashwin Patel",
+      "court": "Supreme Court of India",
+      "holding": "A doctor-patient relationship alone does not establish negligence; the plaintiff must prove breach of the duty of care owed in the particular circumstances, and expert evidence is ordinarily required to establish the standard of care breached unless the negligence is obvious.",
+      "category": "Negligence/Medical"
+    },
+    {
+      "id": "sc-2004-suresh-gupta",
+      "citation": "(2004) 6 SCC 422",
+      "case": "Dr. Suresh Gupta v. Govt. of NCT of Delhi",
+      "court": "Supreme Court of India",
+      "holding": "Distinguishes civil negligence from criminal rashness: a medical practitioner is liable in tort for negligence on the ordinary standard of care, but criminal conviction under s.304A IPC requires conduct of a higher degree — gross negligence or rashness that is culpable in the criminal sense.",
+      "category": "Negligence/Medical"
+    },
+    {
+      "id": "sc-1998-spring-meadows",
+      "citation": "(1998) 4 SCC 41",
+      "case": "Spring Meadows Hospital v. Harjol Ahluwalia",
+      "court": "Supreme Court of India",
+      "holding": "A hospital and its doctors owe a duty of care to patients; failure to provide proper post-operative care and monitoring amounts to negligence actionable in damages where expert evidence establishes the standard of care breached.",
+      "category": "Negligence/Medical"
+    },
+    {
+      "id": "sc-1969-joshi",
+      "citation": "(1969) 1 SCC 301",
+      "case": "Dr. Laxman Balkrishna Joshi v. Dr. Trimbak Bapu Godbole",
+      "court": "Supreme Court of India",
+      "holding": "A physician must exercise the degree of care and skill of an ordinary competent practitioner in the same branch, having regard to the facilities available; departure from accepted medical practice in the particular circumstances constitutes negligence actionable in tort.",
+      "category": "Negligence/Medical"
+    },
+    {
+      "id": "sc-1997-mehta-kamal-nath",
+      "citation": "(1997) 1 SCC 388",
+      "case": "M.C. Mehta v. Kamal Nath",
+      "court": "Supreme Court of India",
+      "holding": "Public trust doctrine: the state holds natural resources in trust for the public and cannot permit private diversion; polluting or damaging activity contrary to public trust is actionable and compensation ordered — negligence of regulatory authority compounds liability.",
+      "category": "Environment/Public Trust"
+    },
+    {
+      "id": "sc-1996-taj-trapezium",
+      "citation": "(1996) 4 SCC 391",
+      "case": "M.C. Mehta v. Union of India (Taj Trapezium)",
+      "court": "Supreme Court of India",
+      "holding": "The Taj Mahal trapezium case: industries emitting polluting gases within the protected zone were ordered closed, applying the precautionary principle and polluter-pays principle to environmental damage and public nuisance.",
+      "category": "Environment"
+    },
+    {
+      "id": "sc-2011-lafarge",
+      "citation": "(2011) 7 SCC 338",
+      "case": "Lafarge Umiam Mining (P) Ltd. v. Union of India",
+      "court": "Supreme Court of India",
+      "holding": "Mining operations affecting environment and public safety require clearance under environmental laws; failure to obtain statutory clearances renders operations unlawful and attracts liability for environmental damage.",
+      "category": "Environment/Mining"
+    },
+    {
+      "id": "sc-1996-almitra",
+      "citation": "(1996) 10 SCC 744",
+      "case": "Almitra H. Patel v. Union of India",
+      "court": "Supreme Court of India",
+      "holding": "Municipal authorities cannot pass the buck on garbage: they bear the responsibility to set up scientific waste-processing facilities and arrange collection, and public nuisance from unmanaged waste is actionable.",
+      "category": "Public Nuisance"
+    },
+    {
+      "id": "sc-1985-rural-litigation",
+      "citation": "(1985) 2 SCC 431",
+      "case": "Rural Litigation & Entitlement Kendra v. State of UP",
+      "court": "Supreme Court of India",
+      "holding": "Mining in the Doon valley degrading ecology was restrained: the state cannot permit activities causing environmental damage to public land and common resources without adequate safeguards — negligence of regulators is actionable.",
+      "category": "Environment/Mining"
+    },
+    {
+      "id": "sc-1995-gyanwati",
+      "citation": "(1995) 6 SCC 750",
+      "case": "Union of India v. Smt. Gyanwati",
+      "court": "Supreme Court of India",
+      "holding": "Compensation for death of a prisoner due to the negligence or callousness of jail authorities: the state is vicariously liable for wrongful acts of its servants committed in the course of employment.",
+      "category": "State Liability"
+    },
+    {
+      "id": "sc-1995-indian-medical",
+      "citation": "(1995) 5 SCC 618",
+      "case": "Indian Medical Association v. V.P. Shantha",
+      "court": "Supreme Court of India",
+      "holding": "Medical services rendered for a consideration fall within the Consumer Protection Act as services under s.2(1)(o); deficiency in professional service is compensable — establishes medical negligence claims lie before consumer fora.",
+      "category": "Consumer/Medical"
     }
   ],
   "statutes": [
-    {"code": "Section 409 IPC", "title": "Criminal Breach of Trust by Public Servant", "punishment": "Life or 10 years + fine"},
-    {"code": "Section 420 IPC", "title": "Cheating and Dishonestly Inducing Delivery", "punishment": "7 years + fine"},
-    {"code": "Section 120B IPC", "title": "Criminal Conspiracy", "punishment": "Same as offence"},
-    {"code": "Section 13 PC Act", "title": "Criminal Misconduct by a Public Servant", "punishment": "4 to 10 years"},
-    {"code": "Section 7 PC Act", "title": "Offence relating to public servant being bribed", "punishment": "3 to 7 years"}
+    {
+      "code": "Section 409 IPC",
+      "title": "Criminal Breach of Trust by Public Servant",
+      "punishment": "Life or 10 years + fine"
+    },
+    {
+      "code": "Section 420 IPC",
+      "title": "Cheating and Dishonestly Inducing Delivery",
+      "punishment": "7 years + fine"
+    },
+    {
+      "code": "Section 120B IPC",
+      "title": "Criminal Conspiracy",
+      "punishment": "Same as offence"
+    },
+    {
+      "code": "Section 13 PC Act",
+      "title": "Criminal Misconduct by a Public Servant",
+      "punishment": "4 to 10 years"
+    },
+    {
+      "code": "Section 7 PC Act",
+      "title": "Offence relating to public servant being bribed",
+      "punishment": "3 to 7 years"
+    },
+    {
+      "code": "Fatal Accidents Act 1855",
+      "title": "Fatal Accidents Act 1855 (Act No. XIII of 1855)",
+      "holding": "Provides compensation to families for loss occasioned by the death of a person caused by the wrongful act, neglect or default of another; the measure is a reasonable sum having regard to pecuniary loss, not damages for mental anguish.",
+      "category": "Compensation"
+    },
+    {
+      "code": "Employees Compensation Act 1923 s.3",
+      "title": "Employees' Compensation Act 1923 — Compensation for injury",
+      "holding": "Compensation is payable by an employer for personal injury by accident or occupational disease arising out of and in the course of employment, including death or disablement caused by employer negligence or breach of statutory duty.",
+      "category": "Labour"
+    },
+    {
+      "code": "BOCW Act 1996 s.12",
+      "title": "Building and Other Construction Workers (Regulation of Employment and Conditions of Service) Act 1996",
+      "holding": "Requires cess on building and construction work and welfare obligations including safety provisions for construction workers engaged in works of construction.",
+      "category": "Labour"
+    },
+    {
+      "code": "Factories Act 1948 s.7",
+      "title": "Factories Act 1948 — General duties of occupier",
+      "holding": "The occupier shall ensure the health, safety and welfare of workers, keep the factory free from dangerous fumes, maintain safe plant and machinery, and take measures to prevent accidents and injury to health.",
+      "category": "Labour"
+    },
+    {
+      "code": "MRT&P Act 1966 s.52",
+      "title": "Maharashtra Regional and Town Planning Act 1966 — Structural safety",
+      "holding": "Empowers planning authorities to require structural stability certificates and audits of buildings and to order repairs where structural safety is compromised; contravention attracts penalties.",
+      "category": "Planning"
+    },
+    {
+      "code": "Limitation Act 1963 art.113",
+      "title": "Limitation Act 1963 — Article 113 (residuary)",
+      "holding": "Any application or suit for which no period is specifically provided is prescribed within three years from the date when the right to apply or sue first accrues.",
+      "category": "Limitation"
+    },
+    {
+      "code": "Limitation Act 1963 art.137",
+      "title": "Limitation Act 1963 — Article 137 (application residuary)",
+      "holding": "Any application for which no period is specially provided is prescribed within three years from the accrual of the cause of action.",
+      "category": "Limitation"
+    },
+    {
+      "code": "IPC s.304A",
+      "title": "Indian Penal Code s.304A — Causing death by negligence",
+      "holding": "Whoever causes the death of any person by doing any rash or negligent act not amounting to culpable homicide is punished with imprisonment up to two years or fine or both.",
+      "category": "Criminal"
+    },
+    {
+      "code": "BNS 2023 s.106",
+      "title": "Bharatiya Nyaya Sanhita s.106 — Causing death by negligence",
+      "holding": "Successor provision to IPC s.304A: whoever causes death of a person by a rash or negligent act not amounting to culpable homicide is punished with imprisonment up to two years or fine or both; applies to offences committed on or after 1 July 2024.",
+      "category": "Criminal"
+    },
+    {
+      "code": "Environment Protection Act 1986",
+      "title": "Environment (Protection) Act 1986",
+      "holding": "Authorizes the Central Government to take measures to protect and improve the environment, including standards for hazardous substances and liability for environmental damage.",
+      "category": "Environment"
+    },
+    {
+      "code": "Public Liability Insurance Act 1991",
+      "title": "Public Liability Insurance Act 1991",
+      "holding": "Requires owners handling hazardous substances to take insurance against liability for death, injury or damage caused by accidents, supplementing tort recovery.",
+      "category": "Environment"
+    },
+    {
+      "code": "National Green Tribunal Act 2010",
+      "title": "National Green Tribunal Act 2010",
+      "holding": "Establishes the NGT for adjudication of disputes involving substantial questions relating to environment, including compensation for damage to persons or property.",
+      "category": "Environment"
+    },
+    {
+      "code": "Consumer Protection Act 2019 s.2(11)",
+      "title": "Consumer Protection Act 2019 — deficiency in service",
+      "holding": "A consumer may claim compensation for deficiency in service including deficient or faulty services by professionals such as medical practitioners, engineers and contractors.",
+      "category": "Consumer"
+    },
+    {
+      "code": "Contract Act 1872 s.73",
+      "title": "Indian Contract Act 1872 — Compensation for loss or damage",
+      "holding": "When a contract is broken, the party suffering loss is entitled to compensation for the loss caused by the breach which naturally arose in the usual course or which the parties knew to be likely to arise.",
+      "category": "Civil"
+    },
+    {
+      "code": "Motor Vehicles Act 1988 s.140",
+      "title": "Motor Vehicles Act 1988 — No-fault liability",
+      "holding": "In motor vehicle accidents, the insurer or owner is liable to pay a fixed sum as interim relief irrespective of fault or defence, subject to adjustment against final compensation.",
+      "category": "Accident"
+    }
   ]
 }
