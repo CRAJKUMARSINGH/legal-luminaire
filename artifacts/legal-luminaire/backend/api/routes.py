@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from config import settings
+from api.runtime_state import runtime_state
 from rag.document_store import (
     ingest_files,
     get_retriever,
@@ -287,7 +288,7 @@ async def _run_crew_job_async(job_id: str, req: ResearchRequest, case_context: s
 # ── Health ─────────────────────────────────────────────────────────────────────
 
 @router.get("/health", response_model=HealthResponse)
-async def health(request: Request):
+async def health():
     """
     Backend health-check endpoint.
     Returns service status, API-key configuration flags, and ChromaDB path readiness.
@@ -299,11 +300,9 @@ async def health(request: Request):
     except Exception:
         chroma_ok = False
 
-    # Prefer the startup probe result; fall back to key presence when the
-    # probe has not run (e.g. TestClient without lifespan).
-    openai_ok = getattr(request.app.state, "openai_key_valid", None)
-    if openai_ok is None:
-        openai_ok = bool(settings.openai_api_key)
+    # openai_ready is set by the startup probe in main.py lifespan; before
+    # startup completes (or in tests without lifespan) it stays False.
+    openai_ok = bool(settings.openai_api_key) and bool(runtime_state.get("openai_ready"))
 
     return HealthResponse(
         status="ok",

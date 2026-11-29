@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from config import settings
+from api.runtime_state import runtime_state
 from api.routes import router
 from api.routes_omni import router as omni_router
 from api.routes_cases import router as cases_router
@@ -152,6 +153,8 @@ async def lifespan(app: FastAPI):
 
     # Probe the key once — an invalid key must not look 'configured'.
     openai_ok = await _probe_openai()
+    runtime_state["openai_checked"] = True
+    runtime_state["openai_ready"] = openai_ok
     logger.info(f"OpenAI key validated: {openai_ok}")
 
     # Auto-preload Case 01 documents only when embeddings will actually work.

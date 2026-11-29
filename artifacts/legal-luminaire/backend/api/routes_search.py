@@ -67,7 +67,7 @@ async def legal_search(
         "precedents": results["precedents"],
         "statutes": results["statutes"],
         "standards": results["standards"],
-        "summary": f"Found {total} matching legal records.",
+        "summary": f"Found {total} matching legal records. / {total} मिलान रिकॉर्ड मिले।",
     }
 
 
