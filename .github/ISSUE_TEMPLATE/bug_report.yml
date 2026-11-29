@@ -1,7 +1,7 @@
-﻿name: Bug Report
-description: Report a bug in Legal Luminaire
-title: '[Bug]: '
-labels: ['bug']
+name: "🐛 Bug Report"
+description: "Report a bug in Legal Luminaire"
+title: "[bug] "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
@@ -10,48 +10,74 @@ body:
         **Do NOT include real client data, PII, or actual case documents.**
 
   - type: input
-    id: page
+    id: summary
     attributes:
-      label: Page / Route
-      description: Which page or route is affected?
-      placeholder: e.g. /case/:id/verification or /safe-draft
-    validations:
-      required: true
-
-  - type: textarea
-    id: description
-    attributes:
-      label: Bug Description
-      description: What happened? What did you expect?
-      placeholder: Describe the bug clearly
+      label: Summary
+      description: A short one-line description of the bug.
+      placeholder: e.g. Safe Draft does not re-enable printing after a PENDING citation is removed
     validations:
       required: true
 
   - type: textarea
     id: steps
     attributes:
-      label: Steps to Reproduce
+      label: Steps to reproduce
       placeholder: |
-        1. Go to ...
-        2. Click on ...
+        1. Go to...
+        2. Click on...
         3. See error
     validations:
       required: true
 
-  - type: dropdown
-    id: severity
+  - type: textarea
+    id: expected
     attributes:
-      label: Severity
-      options:
-        - Critical (accuracy rule violated)
-        - High (feature broken)
-        - Medium (UX issue)
-        - Low (cosmetic)
+      label: Expected behavior
     validations:
       required: true
 
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+
   - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: e.g. 22.11.0
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version (if using backend)
+      placeholder: e.g. 3.11
+
+  - type: dropdown
     id: browser
     attributes:
-      label: Browser / OS
-      placeholder: e.g. Chrome 126 / Windows 11
+      label: Browser
+      options:
+        - Chrome
+        - Firefox
+        - Edge
+        - Safari
+        - Other
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Paste any relevant logs or drag in screenshots.

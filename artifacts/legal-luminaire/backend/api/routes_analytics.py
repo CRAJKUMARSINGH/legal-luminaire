@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from typing import Optional
 from agents.judgment_parser import parse_judgment, ParsedJudgment
 
-router = APIRouter(prefix="/api/analytics", tags=["analytics"])
+router = APIRouter(prefix="/analytics", tags=["analytics"])
 
 
 class JudgmentInput(BaseModel):

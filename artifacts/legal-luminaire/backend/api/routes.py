@@ -287,7 +287,7 @@ async def _run_crew_job_async(job_id: str, req: ResearchRequest, case_context: s
 # ── Health ─────────────────────────────────────────────────────────────────────
 
 @router.get("/health", response_model=HealthResponse)
-async def health():
+async def health(request: Request):
     """
     Backend health-check endpoint.
     Returns service status, API-key configuration flags, and ChromaDB path readiness.
@@ -299,9 +299,15 @@ async def health():
     except Exception:
         chroma_ok = False
 
+    # Prefer the startup probe result; fall back to key presence when the
+    # probe has not run (e.g. TestClient without lifespan).
+    openai_ok = getattr(request.app.state, "openai_key_valid", None)
+    if openai_ok is None:
+        openai_ok = bool(settings.openai_api_key)
+
     return HealthResponse(
         status="ok",
-        openai_configured=bool(settings.openai_api_key),
+        openai_configured=openai_ok,
         tavily_configured=bool(settings.tavily_api_key),
         chroma_ready=chroma_ok,
     )

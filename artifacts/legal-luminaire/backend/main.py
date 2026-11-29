@@ -4,6 +4,7 @@ Multi-agent legal research + RAG + zero-hallucination drafting
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections import defaultdict
@@ -35,6 +36,8 @@ from api.routes_copilot import router as copilot_router
 from api.routes_deadlines import router as deadlines_router
 # Week 10: Chronology Studio — source-cited timeline generation, flag-gated
 from api.routes_chronology import router as chronology_router
+# NOTE: api.routes_derivative is retired dead code (pleading-chain API was
+# removed; its models no longer exist in api.models). Do not re-mount it.
 
 _harvey_router_available = False
 try:
@@ -56,8 +59,22 @@ logger = logging.getLogger(__name__)
 _request_counts: dict[str, list[float]] = defaultdict(list)
 
 
-def _is_expensive_endpoint(path: str) -> bool:
-    """Week 3: classify endpoints that deserve rate limiting (research, drafting, heavy RAG)."""
+# Cheap-but-slow GETs worth limiting; all other GET/HEAD traffic is exempt.
+_GET_HEAVY_MARKERS = (
+    "/chronology",
+    "/family",
+    "/research/",
+    "/preview",
+)
+
+
+def _is_expensive_endpoint(path: str, method: str | None = None) -> bool:
+    """Week 3: classify endpoints that deserve rate limiting (research, drafting, heavy RAG).
+
+    GET/HEAD requests are only limited when they hit genuinely expensive read
+    paths — status checks, rule listings and registry dumps stay unlimited.
+    ``method=None`` (unknown) is treated conservatively as expensive-eligible.
+    """
     heavy_markers = (
         "/research",
         "/ai-draft",
@@ -74,8 +91,11 @@ def _is_expensive_endpoint(path: str) -> bool:
         "/copilot",          # Week 5: Ask Copilot (expensive RAG + synthesis)
         "/deadlines",        # Week 9: Deadline Engine (rule computation per case)
         "/chronology",       # Week 10: Chronology Studio (document parsing + merging)
+        "/derivative",       # Draft Multiplication (LLM family generation)
     )
-    return any(m in path for m in heavy_markers)
+    if method in ("GET", "HEAD"):
+        return any(m in path for m in _GET_HEAVY_MARKERS)
+    return any(m in path for m in heavy_markers)  # POST/PUT/DELETE or unknown method
 
 
 def _check_rate_limit(client_ip: str) -> tuple[bool, int]:
@@ -93,6 +113,32 @@ def _check_rate_limit(client_ip: str) -> tuple[bool, int]:
     return True, 0
 
 
+async def _probe_openai() -> bool:
+    """Validate the configured OpenAI key with a real API call.
+
+    Result is cached on ``app.state.openai_key_valid`` so /health and the
+    startup preload share one probe. Returns False when no key is set.
+    """
+    cached = getattr(app.state, "openai_key_valid", None)
+    if cached is not None:
+        return cached
+    if not settings.openai_api_key:
+        app.state.openai_key_valid = False
+        return False
+    try:
+        import openai
+
+        client = openai.OpenAI(
+            api_key=settings.openai_api_key, timeout=5.0, max_retries=0
+        )
+        await asyncio.to_thread(client.models.list)
+        app.state.openai_key_valid = True
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("OpenAI key probe failed: %s", exc)
+        app.state.openai_key_valid = False
+    return app.state.openai_key_valid
+
+
 # â”€â”€ Startup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -104,8 +150,12 @@ async def lifespan(app: FastAPI):
     logger.info(f"OpenAI configured: {bool(settings.openai_api_key)}")
     logger.info(f"Tavily configured: {bool(settings.tavily_api_key)}")
 
-    # Auto-preload Case 01 documents if OpenAI is configured
-    if settings.openai_api_key:
+    # Probe the key once — an invalid key must not look 'configured'.
+    openai_ok = await _probe_openai()
+    logger.info(f"OpenAI key validated: {openai_ok}")
+
+    # Auto-preload Case 01 documents only when embeddings will actually work.
+    if openai_ok:
         try:
             from preload_case01 import preload_hemraj_case
             result = preload_hemraj_case()
@@ -156,7 +206,7 @@ async def _auth_middleware_wrapper(request: Request, call_next):
 async def rate_limit_middleware(request: Request, call_next):
     # Week 3: Rate limit all expensive endpoints (research, drafting, heavy RAG, uploads)
     path = request.url.path
-    if _is_expensive_endpoint(path):
+    if _is_expensive_endpoint(path, getattr(request, "method", None)):
         client_ip = request.client.host if request.client else "unknown"
         allowed, retry_after = _check_rate_limit(client_ip)
         if not allowed:
@@ -186,9 +236,9 @@ app.include_router(collision_router, prefix="/api/v1")
 app.include_router(auto_research_router, prefix="/api/v1")
 app.include_router(verify_router, prefix="/api/v1")
 app.include_router(legal_stream_router, prefix="/api/v1")
-app.include_router(similarity_router)
-app.include_router(analytics_router)
-app.include_router(graph_router)
+app.include_router(similarity_router, prefix="/api/v1")
+app.include_router(analytics_router, prefix="/api/v1")
+app.include_router(graph_router, prefix="/api/v1")
 # Week 5: Ask Copilot — POST /api/v1/copilot/ask
 app.include_router(copilot_router, prefix="/api/v1")
 # Week 9: Deadline Engine — GET /api/v1/case/{id}/deadlines + /api/v1/deadlines/rules

@@ -507,13 +507,11 @@ async def generate_family(
     description=(
         "Returns the stored document family last produced by POST /family for the "
         "given case_id (404 if none has been generated yet). "
-        "Gated behind FEATURE_DERIVATIVE_DRAFTS."
+        "Read endpoint — responds regardless of FEATURE_DERIVATIVE_DRAFTS."
     ),
 )
 async def get_family(case_id: str) -> dict:
-    """GET /api/v1/case/{case_id}/derivative/family."""
-    _require_flag()
-
+    """GET /api/v1/case/{case_id}/derivative/family — read endpoint, flag-independent."""
     case_data = case_manager.get_case(case_id)
     if not case_data:
         raise HTTPException(status_code=404, detail="Case not found.")

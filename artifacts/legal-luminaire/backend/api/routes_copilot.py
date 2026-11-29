@@ -63,7 +63,10 @@ _FLAG_ON = os.getenv("FEATURE_ASK_COPILOT", "false").strip().lower() in (
 )
 
 # ── Router ─────────────────────────────────────────────────────────────────────
-router = APIRouter(prefix="/copilot", tags=["copilot"])
+# No router prefix: paths carry the full "/copilot/..." segment so the live
+# routes are /api/v1/copilot/health and /api/v1/copilot/ask (a "/copilot"
+# prefix here previously produced the broken /copilot/copilot/* paths).
+router = APIRouter(tags=["copilot"])
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -216,7 +219,7 @@ async def health() -> dict:
 
 
 @router.post(
-    "/ask",
+    "/copilot/ask",
     response_model=CopilotAskResponse,
     summary="Ask a question about the active case book",
     description=(

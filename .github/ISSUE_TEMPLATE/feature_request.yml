@@ -1,19 +1,19 @@
-﻿name: Feature Request
-description: Suggest a new feature or improvement
-title: '[Feature]: '
-labels: ['enhancement']
+name: "💡 Feature Request"
+description: "Suggest a feature or improvement"
+title: "[feat] "
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for your suggestion! Legal Luminaire is accuracy-first.
-        All new features must respect the 6 Accuracy Rules in docs/accuracy-governance/.
+        All new features must respect the rules in docs/accuracy-governance/ACCURACY_RULES.md.
 
   - type: textarea
     id: problem
     attributes:
-      label: Problem this solves
-      description: What courtroom problem does this feature address?
+      label: What problem does this solve?
+      description: What courtroom or workflow problem does this feature address?
       placeholder: As an advocate, I need...
     validations:
       required: true
@@ -21,33 +21,27 @@ body:
   - type: textarea
     id: solution
     attributes:
-      label: Proposed Solution
+      label: Proposed solution
       placeholder: Describe the feature clearly
     validations:
       required: true
 
-  - type: dropdown
-    id: area
+  - type: textarea
+    id: alternatives
     attributes:
-      label: Practice Area
-      options:
-        - Criminal Law
-        - Civil Litigation
-        - Infrastructure / Arbitration
-        - Forensic Evidence
-        - Case Management
-        - General / UI
-    validations:
-      required: true
+      label: Alternatives you've considered
 
   - type: checkboxes
     id: accuracy
     attributes:
-      label: Accuracy Compliance
+      label: Accuracy / Governance Impact
       options:
-        - label: This feature does not bypass the Fact-Fit Gate
-          required: true
-        - label: This feature does not allow PENDING citations in drafts
-          required: true
-        - label: This feature uses only SYNTHETIC data in demo mode
-          required: true
+        - label: Affects citation verification tiers (VERIFIED / SECONDARY / PENDING)
+        - label: Affects Fact-Fit Gate scoring
+        - label: Adds new legal authority citations requiring verification
+        - label: No accuracy impact — docs/UI/refactor only
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context

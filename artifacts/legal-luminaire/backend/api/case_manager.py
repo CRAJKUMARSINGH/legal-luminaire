@@ -42,6 +42,29 @@ class JSONCaseRepository(CaseRepository):
         case_dir.mkdir(parents=True, exist_ok=True)
         return case_dir / "case_data.json"
 
+    @staticmethod
+    def _synthesize_from_dir(case_dir: Path) -> Optional[Dict[str, Any]]:
+        """Build a read-only case record for a directory that has documents but
+        no case_data.json. Returns None when the directory holds no files, so
+        empty scaffold dirs (e.g. created by _get_case_file side effects) stay
+        invisible. Never writes — backfill happens on first upsert."""
+        try:
+            files = [p for p in case_dir.rglob("*") if p.is_file()]
+        except OSError:
+            return None
+        if not files:
+            return None
+        return {
+            "id": case_dir.name,
+            "title": case_dir.name,
+            "court": "Unknown",
+            "status": "Unregistered",
+            "review_status": "UNREGISTERED",
+            "category": "General",
+            "seeded": False,
+            "doc_count": len(files),
+        }
+
     def list_all(self) -> List[Dict[str, Any]]:
         cases = []
         for case_dir in self.base_path.iterdir():
@@ -62,11 +85,17 @@ class JSONCaseRepository(CaseRepository):
                             })
                     except Exception as e:
                         logger.error(f"Corruption detected in {case_dir.name}: {e}")
+                else:
+                    synthesized = self._synthesize_from_dir(case_dir)
+                    if synthesized:
+                        cases.append(synthesized)
         return cases
 
     def find_by_id(self, case_id: str) -> Optional[Dict[str, Any]]:
         file_path = self._get_case_file(case_id)
-        if not file_path.exists(): return None
+        if not file_path.exists():
+            synthesized = self._synthesize_from_dir(file_path.parent)
+            return synthesized
         try:
             with file_path.open("r", encoding="utf-8") as f:
                 return json.load(f)

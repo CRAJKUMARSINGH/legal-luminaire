@@ -12,7 +12,7 @@ from agents.case_similarity import (
     CaseFeatures, SimilarityScore,
 )
 
-router = APIRouter(prefix="/api/similarity", tags=["similarity"])
+router = APIRouter(prefix="/similarity", tags=["similarity"])
 
 
 class CaseInput(BaseModel):
