@@ -31,7 +31,7 @@ DISCLAIMER: All demo data is SYNTHETIC. Never file demo documents in any court.`
   Local: http://localhost:5173
 
 STEP 2 — Load a demo case
-  Click "Try 26 Demo Cases" on the Home page, OR
+  Click "Try 61 Demo Cases" on the Home page, OR
   Click "Load Demo Case (Hemraj)" on the amber Demo Mode card.
   No login. No API key required.
 
@@ -64,7 +64,7 @@ STEP 4 — Read the manual
    Undated entries -> "Needs Dating" amber lane (never silently guessed)
 
 5. CASE MANAGEMENT (/cases)
-   Create/switch/duplicate cases; 26 demo cases; Dashboard at /case/:id/dashboard
+   Create/switch/duplicate cases; 61 demo cases; Dashboard at /case/:id/dashboard
 
 6. COURT & CASE TRACKING (/court-tracker)
    Hearing history, court orders, next dates. Demo = synthetic data.
@@ -209,7 +209,7 @@ export default function UserManualPrintPage() {
           <div className="flex justify-center gap-3 mt-4 text-xs flex-wrap">
             <span className="px-2 py-1 rounded bg-amber-100 text-amber-800 font-semibold">SYNTHETIC / DEMO DATA</span>
             <span className="px-2 py-1 rounded bg-green-100 text-green-800">Hindi + English</span>
-            <span className="px-2 py-1 rounded bg-blue-100 text-blue-800">26 Demo Cases</span>
+            <span className="px-2 py-1 rounded bg-blue-100 text-blue-800">61 Demo Cases</span>
             <span className="px-2 py-1 rounded bg-primary/10 text-primary">12 Statutory Features</span>
           </div>
           <p className="text-xs text-muted-foreground mt-4">

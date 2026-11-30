@@ -2,6 +2,9 @@
 
 **Stop hallucinated citations before they reach a court file — accuracy-first AI research & drafting for Indian litigation.**
 
+**▶ Live demo — [legal-luminaire.netlify.app](https://legal-luminaire.netlify.app)** · synthetic data only, no login, no API key.
+
+[![Live demo](https://img.shields.io/badge/live-Netlify-00C7B7?logo=netlify&logoColor=white)](https://legal-luminaire.netlify.app)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -49,12 +52,12 @@ Consider the forensic standards guard. In real construction-defect defence, the 
 - 🎯 **Fact-Fit Gate** — scores each precedent 0–100 across incident, evidence, and procedural-defect match; below 30 is auto-rejected.
 - 🔬 **Forensic standards guard** — catches IS/ASTM misapplication (for example IS 1199:2018 vs IS 2250:1981) before a draft goes out.
 - 🧭 **55+ routes** across Case Setup, Research, Drafting, and Review.
-- 📁 **26 demo cases** — criminal, civil, and infrastructure-arbitration bundles (TC-01 … TC-26) plus intake examples.
+- 📁 **61 synthetic case bundles** — the TC-01 … TC-26 canonical demo set plus 35 further criminal, civil, writ, consumer, commercial, financial-crime and infrastructure-arbitration bundles, plus intake examples.
 - 🌐 **Bilingual by default** — Hindi and English side by side in the UI and in generated drafts.
 - 🧱 **Four-step guided workflow** — Case Setup → Research → Drafting → Review.
 - 📝 **Court-ready outputs** — drafts, a verification report, and a pre-filing checklist.
 - 💻 **Local-first demo mode** — explore every case and the Citation Gate with **zero API keys**.
-- 🗂️ **Multi-case system** — switch between 26 pre-loaded bundles; case context follows you across routes.
+- 🗂️ **Multi-case system** — switch between 61 pre-loaded bundles; case context follows you across routes.
 - 🎓 **Accuracy Academy** — a branching walkthrough that trains the citation standards themselves.
 - 🕸️ **Research intelligence** — citation graph, case similarity, judge analytics, and cross-reference matrix.
 - 🏗️ **Infrastructure arbitration modules** — LDR (liquidated-damages review) and LPS (lab/standards) packs for TC-22 … TC-26.
@@ -111,7 +114,7 @@ pnpm --filter @workspace/legal-luminaire run dev
 # → http://localhost:5173
 ```
 
-Open `http://localhost:5173`, click **Demo Mode**, and pick a case. All 26 demo cases, the Citation Gate, the Verification Engine, and the Deadline Board work immediately — **no API keys required**.
+Open `http://localhost:5173`, click **Demo Mode**, and pick a case. All 61 demo bundles, the Citation Gate, the Verification Engine, and the Deadline Board work immediately — **no API keys required**.
 
 ### Full-stack (optional — needed for AI research & drafting)
 
@@ -179,7 +182,7 @@ Once the backend test dependencies and Ruff are installed, `pnpm launch:gate` ru
 3. Use **Citation Search** to look up an authority and open its deep-linked source.
 4. Export nothing until every `PENDING` / `FATAL_ERROR` entry is resolved.
 
-### D. Switch between the 26 demo cases
+### D. Switch between the 61 demo bundles
 
 1. Open **Demo Case Browser** (criminal/civil bundles) or **Infra Arbitration Browser** (TC-22 … TC-26).
 2. Select a case — the case context is carried through every case-scoped route.
@@ -206,6 +209,7 @@ The seeder uploads one labelled synthetic report into the `synthetic-constructio
 | `CORS_ORIGINS` | Allowed frontend origins | Production |
 | `APP_ENV` | `development` or `production` | Deployment |
 | `HALLUCINATION_THRESHOLD` | Block output above this ungrounded ratio | Optional (default 0.25) |
+| `VITE_API_URL` | FastAPI backend origin for live research/drafting (e.g. `http://127.0.0.1:8000`). Unset → `/api/v1`. The tutorial "Open in Drafting Studio" hand-off stays gated behind a "requires local backend" notice until this is set | Optional |
 
 **Frontend feature flags** (all default **off**; override with `VITE_FF_*=true`):
 

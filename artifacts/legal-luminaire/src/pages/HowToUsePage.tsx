@@ -139,12 +139,12 @@ const SECTIONS: ManualSection[] = [
     titleHi: "केस प्रबंधन",
     badge: "Core",
     StatutoryFeature: "Case Management",
-    overview: "Organise matters, documents, hearings, tasks, and case information in one place. 26 synthetic demo cases. LocalStorage-first — works fully offline.",
+    overview: "Organise matters, documents, hearings, tasks, and case information in one place. 61 synthetic demo bundles. LocalStorage-first — works fully offline.",
     route: "/cases",
     steps: [
       { step: "View all cases", desc: "Click 'All Cases' in the sidebar, or go to /cases. The case selector shows all active cases with court, case number, and status." },
       { step: "Create a new case", desc: "Click 'New Case Intake' (/intake) to create a new case manually, or use 'AI Case Ingest' (/new-case-ingest) to upload documents and auto-populate." },
-      { step: "Load a demo case", desc: "Click '26 Demo Cases' to browse the synthetic case library. Select any TC-01 to TC-26 to load it as the active case." },
+      { step: "Load a demo case", desc: "Click '61 Demo Cases' to browse the synthetic case library. Select any TC-01 to TC-26 to load it as the active case." },
       { step: "Switch between cases", desc: "Click any case in the sidebar case selector or in the Home page 'Recent Cases' widget. All tools update to the selected case instantly." },
       { step: "Manage documents", desc: "Go to /case/{id}/documents to view, organise, and tag uploaded documents. Use /case/{id}/upload to add new files." },
       { step: "Dashboard view", desc: "Go to /case/{id}/dashboard for the full bento-grid dashboard showing all case stats, timeline, citations, and strategy pillars." },
@@ -319,7 +319,7 @@ const SECTIONS: ManualSection[] = [
     ],
     tips: [
       "The workspace runs fully offline once loaded — no internet required for demo mode.",
-      "All 26 synthetic demo cases demonstrate different practice area workflows.",
+      "All 61 synthetic demo bundles demonstrate different practice area workflows.",
       "The /system/flags route lets developers toggle feature flags at runtime.",
     ],
   },

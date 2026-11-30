@@ -79,7 +79,7 @@ const CAPABILITIES = [
     icon: Globe,
     title: "Bilingual Workflows",
     titleHi: "द्विभाषी वर्कफ़्लो",
-    desc: "26 demo cases (TC-01 through TC-26). Browse, research, and draft across criminal, civil, and arbitration matters in EN + HI.",
+    desc: "61 demo bundles (the TC-01 through TC-26 canonical set plus 35 more). Browse, research, and draft across criminal, civil, and arbitration matters in EN + HI.",
     color: "text-rose-600",
     bg: "bg-rose-50",
   },

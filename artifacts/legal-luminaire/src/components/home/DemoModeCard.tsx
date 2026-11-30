@@ -59,7 +59,7 @@ export function DemoModeCard() {
         </Button>
         <Link href="/demo-browser">
           <Button size="sm" variant="outline" className="border-amber-400 text-amber-800 hover:bg-amber-100 gap-1.5">
-            26 टेस्ट केस / Test Data Browser
+            61 टेस्ट केस / Test Data Browser
           </Button>
         </Link>
         {featureFlags.referenceQuickCaseDialog && (

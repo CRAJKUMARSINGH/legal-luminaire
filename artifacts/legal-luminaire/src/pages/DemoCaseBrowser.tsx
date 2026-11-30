@@ -1,5 +1,5 @@
 /**
- * DemoCaseBrowser — Full 26-Case Demo Browser with Category Filters
+ * DemoCaseBrowser — Full Synthetic Demo Browser with Category Filters
  * Master prompt: "21-card demo case selector with filters like Criminal/Civil/Writ/Consumer/Commercial"
  * Artemis-II Accuracy: Fact-Fit Gate scores + verification status on every card.
  */
@@ -201,11 +201,11 @@ export default function DemoCaseBrowser() {
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-bold text-amber-900">टेस्ट डेटा ब्राउज़र / Test Data Browser</h1>
-              <Badge className="bg-amber-500 text-white text-[10px] font-black">SYNTHETIC / DEMO · 26 CASES</Badge>
+              <Badge className="bg-amber-500 text-white text-[10px] font-black">SYNTHETIC / DEMO · {ALL_DEMO_CASES.length} CASES</Badge>
               <Badge variant="outline" className="border-amber-400 text-amber-700 text-[10px]">NO API KEY REQUIRED</Badge>
             </div>
             <p className="text-sm text-amber-700 mt-1">
-              Explore all 26 pre-loaded case types — Criminal, Civil, Writ, Consumer, Commercial, and 5 full-lifecycle Infrastructure Arbitration cases.
+              Explore all {ALL_DEMO_CASES.length} pre-loaded case types — Criminal, Civil, Writ, Consumer, Commercial, and 5 full-lifecycle Infrastructure Arbitration cases.
               All citations carry Fact-Fit Gate scores. PENDING citations are blocked from draft output.
               Full bundles live under <code className="text-amber-900">real_cases/</code>; synthetic specs under{" "}
               <code className="text-amber-900">{SAMPLE_CASE_LIBRARY_ROOT}/</code>.

@@ -98,7 +98,7 @@ const STATS = [
   { label: "Years Experience", labelHi: "वर्षों का अनुभव", value: "30+", icon: Award, color: "text-amber-500" },
   { label: "Practice Areas",   labelHi: "अभ्यास क्षेत्र",  value: "4",   icon: Layers, color: "text-primary" },
   { label: "Qualifications",   labelHi: "योग्यताएं",        value: "2",   icon: GraduationCap, color: "text-green-500" },
-  { label: "Demo Cases Built", labelHi: "डेमो केस",         value: "26",  icon: BookOpen, color: "text-violet-500" },
+  { label: "Demo Cases Built", labelHi: "डेमो केस",         value: "61",  icon: BookOpen, color: "text-violet-500" },
 ];
 
 export default function AboutCreatorPage() {
@@ -259,7 +259,7 @@ export default function AboutCreatorPage() {
         </Link>
         <Link href="/demo-browser">
           <Button variant="outline" className="w-full gap-1.5">
-            <Scale className="h-4 w-4" /> 26 Demo Cases
+            <Scale className="h-4 w-4" /> 61 Demo Cases
           </Button>
         </Link>
         <Link href="/ai-agents">
