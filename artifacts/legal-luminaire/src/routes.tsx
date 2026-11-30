@@ -346,10 +346,10 @@ export function Router() {
           <Route path="/case/:id/upload"                component={() => <div className="p-0">{CaseScoped(<UploadView />, "UploadView")}</div>} />
           <Route path="/case/:id/drafting"              component={() => <div className="p-0">{CaseScoped(<DraftingView />, "DraftingView")}</div>} />
           <Route path="/case/:id/draft-family"          component={() => CaseScoped(<DraftFamilyPanel />, "DraftFamilyPanel")} />
-          {/* Pleading Chain Engine — OFF until subject_variants.json data contract exists (P2-02) */}
-          {featureFlags.pleadingChain && (
-            <Route path="/case/:id/draft-variants"      component={() => CaseScoped(<DraftVariantsPage />, "DraftVariantsPage")} />
-          )}
+          {/* Pleading Chain retired (ADR-011): keep this case-scoped route
+              reachable so legacy bookmarks still get the bilingual retirement
+              page and a Safe Draft link. It makes no variants API calls. */}
+          <Route path="/case/:id/draft-variants"        component={() => CaseScoped(<DraftVariantsPage />, "DraftVariantsPage")} />
           <Route path="/case/:id/matter-drafting-studio" component={() => <div className="p-0">{CaseScoped(<MatterDraftingStudio />, "MatterDraftingStudio")}</div>} />
           <Route path="/case/:id/draft-template-library" component={() => CaseScoped(<DraftTemplateLibraryPage />, "DraftTemplateLibraryPage")} />
           <Route path="/case/:id/safe-draft"            component={() => CaseScoped(<SafeDraftPage />, "SafeDraftPage")} />
