@@ -2,6 +2,13 @@
 
 Newest entries first. This file is the project's session chat log and is refreshed automatically every 12 minutes by a scheduled task (see [README.md](README.md) §Standing Orders). Prior entries are never deleted.
 
+### Session: 2026-11-30 — Tutorial hand-off gate, live URL & demo-count reconciliation
+
+- **Path B for the tutorial hand-off** landed as `cac5cc9`: `artifacts/legal-luminaire/src/pages/TutorialPairDraftPage.tsx` now gates the live engine panel behind an explicit `VITE_API_URL` and shows a "requires local backend" notice instead of POSTing into the SPA catch-all — the public static deploy can't reach `POST /api/v1/legal/draft` and the CSP only allows `127.0.0.1:8000`.
+- README now advertises the live demo at `legal-luminaire.netlify.app` with a deploy badge and documents `VITE_API_URL` in the configuration table; added `TUTORIAL_SHIP_RUNBOOK.md` (Phase 0 gate, three-commit plan, README patch).
+- **Demo-case counts reconciled 26 → 61** across README, the Demo Browser banner (now derived from `ALL_DEMO_CASES.length`), the nav (`config/navigation.ts`), the hero card, and the help/manual pages (`AboutCreatorPage.tsx`, `DemoCaseBrowser.tsx`, `HowToUsePage.tsx`, `UserManualPrintPage.tsx`, `home/DemoModeCard.tsx`, `home/PremiumHeroBanner.tsx`), so the literals stop drifting from the data. 10 files changed, +231/−42.
+- Outcome: session memory records a push of the project state to the remote `https://github.com/CRAJKUMARSINGH/legal-luminaire` to sync the tutorial corpus and documentation structures; no additional code or architectural changes were requested in that turn.
+
 ### Session: 2026-11-29 — Tutorial corpus real outputs + standing orders
 
 - **"Make it produce real outputs"** — shipped a gate-shaped `body` for every productive draft across all 30 tutorial pairs (66 bodies, 689–2108 chars). Each opens with a `SYNTHETIC / DEMO — gate-shaped worked example; NOT filing-ready` header; unverified authority stays an explicit `[PENDING — …]` hole. Dormant drafts carry no body.
