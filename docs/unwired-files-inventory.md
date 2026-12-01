@@ -132,7 +132,7 @@ The guidance report lists the 360 documents retained from the 452-document basel
 |---|---|---|
 | `backend/drafting/{__init__,architecture,blocks,catalog,conflicts,engine,grounds,placeholders,prompts}.py` | Never committed; historical bytecode only | Supersede via ADR or rebuild deliberately from requirements |
 | `backend/registry/{__init__,derivative_drafts}.py` | Superseded predecessor evidence | Keep archived; do not reconstruct by inference |
-| `ETERNAL_RESEARCH_CHILD/tsconfig.phase2.json` | Referenced by package script but absent | Add the config or correct the script before relying on daemon typecheck |
+| ~~`ETERNAL_RESEARCH_CHILD/tsconfig.phase2.json`~~ | Referenced by a package script but absent | Closed: daemon files moved to `scripts/` and are covered by `scripts/tsconfig.json` |
 
 The former Pleading Chain registry, gate, and retrieval gaps were closed by ADR-011 when that unreleased feature was retired. They are not current source requirements.
 
@@ -160,7 +160,7 @@ These are inventory/archive decisions, not incorporation tasks, unless a new arc
 | `artifacts/legal-luminaire/src/**` reachable from `main.tsx` | Canonical frontend runtime |
 | `artifacts/legal-luminaire/backend/**` reachable from `main.py` | Canonical FastAPI runtime |
 | `src/data/researchImprovements.generated.ts` | Imported by `ResearchImprovementView.tsx`; `/improvement-lab` is wired |
-| `ETERNAL_RESEARCH_CHILD/**` | Root `pnpm daemon*` scripts invoke it; it writes the wired improvement feed |
+| `scripts/research_daemon.ts`, `scripts/phase2_improvement_pipeline.ts` | Root `pnpm daemon*` scripts invoke them; they write the wired improvement feed |
 | `real_cases/**` | Referenced by demo-case paths, template library, and backend seeding utility |
 | `output_100426/**` | Several files are referenced by the template library; retain as source/reference data |
 | `.github/**`, root workspace/config files | CI, deployment, and workspace infrastructure |

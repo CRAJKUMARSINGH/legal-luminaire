@@ -77,9 +77,8 @@ test-assets/harvey-samples/
 
 # SUPPLEMENT/
 
-# ETERNAL_RESEARCH_CHILD — runtime outputs (never commit)
-ETERNAL_RESEARCH_CHILD/dist/
-ETERNAL_RESEARCH_CHILD/node_modules/
+# Research daemon — runtime outputs (never commit)
+scripts/dist/
 # research_findings.log is intentionally TRACKED (audit trail of proposals)
 # Do NOT add it to .gitignore
 
@@ -87,7 +86,7 @@ ETERNAL_RESEARCH_CHILD/node_modules/
 artifacts/legal-luminaire/stdout.log
 artifacts/legal-luminaire/stderr.log
 *.log
-!research_findings.log
+!scripts/research_findings.log
 
 # Python 3.13 venv for crewai (Python 3.14 incompatible)
 **/backend/.venv313/

@@ -554,7 +554,7 @@ const bootLegacy = listLegalFiles(ASSETS_DIR).length;
 const bootCases  = listRealCaseEntries().length;
 
 console.log(`${"─".repeat(66)}`);
-console.log(`  ETERNAL_RESEARCH_CHILD — Legal Luminaire Research Daemon`);
+console.log(`  Legal Luminaire Research Daemon`);
 console.log(`  Synchronized for: artifacts/legal-luminaire`);
 console.log(`  Workspace root  : ${WORKSPACE_ROOT}`);
 console.log(`${"─".repeat(66)}`);

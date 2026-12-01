@@ -1,6 +1,6 @@
-# ETERNAL_RESEARCH_CHILD — Legal Luminaire Research Daemon
+# Legal Luminaire Research Daemon
 
-Background research daemon synchronized for **artifacts/legal-luminaire**.
+Background research daemon (scripts/) synchronized for **artifacts/legal-luminaire**.
 
 Every 15 minutes it wakes up, picks a random file from `real_cases/`,
 analyses it for legal engine refinements, and asks for your approval before
@@ -21,12 +21,11 @@ pnpm daemon:sync
 pnpm daemon:dev
 ```
 
-Or directly from inside this folder:
+Or directly from inside the scripts folder:
 ```powershell
-cd ETERNAL_RESEARCH_CHILD
-pnpm install
-pnpm start          # daemon
-pnpm sync           # regenerate UI feed
+cd scripts
+pnpm research       # daemon
+pnpm research:sync  # regenerate UI feed
 ```
 
 ---
@@ -45,7 +44,7 @@ pnpm sync           # regenerate UI feed
 
 Run with `--autopilot` or `-y` flag to auto-acknowledge all findings:
 ```powershell
-tsx ETERNAL_RESEARCH_CHILD/research_daemon.ts --autopilot
+tsx scripts/research_daemon.ts --autopilot
 ```
 
 ---
@@ -143,7 +142,7 @@ pnpm --filter @workspace/legal-luminaire test
 ## Full Integration Map
 
 ```
-ETERNAL_RESEARCH_CHILD/
+scripts/
   research_daemon.ts         ← 15-min cycle, reads real_cases/
   phase2_improvement_pipeline.ts  ← writes to ↓
   research_findings.log      ← audit trail (tracked in git)
@@ -155,8 +154,8 @@ artifacts/legal-luminaire/src/
   config/navigation.ts       ← nav entry (Research section, badge P2)
 
 ROADMAP.md                   ← daemon's primary patchable target
-pnpm-workspace.yaml          ← includes ETERNAL_RESEARCH_CHILD
+pnpm-workspace.yaml          ← includes scripts
 package.json (root)          ← pnpm daemon / pnpm daemon:sync scripts
-.gitignore                   ← excludes dist/ + node_modules/
-                               research_findings.log is TRACKED (intentional)
+.gitignore                   ← excludes scripts/dist/
+                               scripts/research_findings.log is TRACKED (intentional)
 ```

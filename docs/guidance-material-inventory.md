@@ -55,7 +55,7 @@ Test-artifact cleanup removed 27 stale result/snapshot documents plus the genera
 | `LAUNCH_HARDENING_REPORT.md` | Current launch decision, changes, and remaining work | `KEEP_CANONICAL`; locally modified |
 | `ROADMAP.md` | Product roadmap and daemon patch target | `CONSOLIDATE` with current roadmap docs |
 | `SECURITY.md` | Security policy | `KEEP_CANONICAL` |
-| `ETERNAL_RESEARCH_CHILD/README.md` | Research daemon runbook and integration map | `KEEP_GUIDANCE`; fix missing `tsconfig.phase2.json` reference |
+| `scripts/RESEARCH.md` | Research daemon runbook and integration map | `KEEP_GUIDANCE` |
 | `archive/unwired-recovery/README.md` | Archived bytecode/source-gap evidence | `KEEP_EVIDENCE` |
 
 # 3. CODE-JUNCTION briefs (removed 2026-11-27)

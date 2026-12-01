@@ -5,5 +5,5 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["seed-demo-data.ts", "seed-demo-data.test.ts", "validate-tutorial-pairs.ts"]
+  "include": ["seed-demo-data.ts", "seed-demo-data.test.ts", "validate-tutorial-pairs.ts", "research_daemon.ts", "phase2_improvement_pipeline.ts"]
 }

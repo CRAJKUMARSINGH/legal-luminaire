@@ -467,17 +467,17 @@ Evidence: `archive/unwired-recovery/README.md` and `docs/blockers/P2-01-DRAFTING
 ## Wired auxiliary: research daemon
 
 ```text
-ETERNAL_RESEARCH_CHILD/README.md
-ETERNAL_RESEARCH_CHILD/package.json
-ETERNAL_RESEARCH_CHILD/phase2_improvement_pipeline.ts
-ETERNAL_RESEARCH_CHILD/research_daemon.ts
-ETERNAL_RESEARCH_CHILD/research_findings.log
-ETERNAL_RESEARCH_CHILD/tsconfig.json
+scripts/RESEARCH.md
+scripts/phase2_improvement_pipeline.ts
+scripts/research_daemon.ts
+scripts/research_findings.log
+scripts/package.json
+scripts/tsconfig.json
 ```
 
 Disposition: `WIRED_AUXILIARY`. Root `pnpm daemon*` scripts invoke it, and its generated feed is consumed by `/improvement-lab`. It is not in the web request path.
 
-Configuration gap: `ETERNAL_RESEARCH_CHILD/package.json` runs `tsc -p tsconfig.phase2.json`, but that file is absent. Add it or correct the script before treating daemon typecheck as reliable.
+Configuration: the daemon files now live under `scripts/` and are type-checked by `scripts/tsconfig.json`; the former missing `tsconfig.phase2.json` reference no longer applies.
 
 ## Duplicate checkout
 
