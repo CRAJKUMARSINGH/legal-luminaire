@@ -8,7 +8,6 @@ import { SafeDraftEditor, type SafeDraftState } from "@/components/views/SafeDra
 // DraftStatus is inlined here to match the editor prop contract
 type DraftStatus = "draft" | "finalized" | "sent";
 import { useToast } from "@/hooks/use-toast";
-import { BackendGate } from "@/components/BackendGate";
 
 export default function SafeDraftPage() {
   const { selectedCase } = useCaseContext();
@@ -23,7 +22,6 @@ export default function SafeDraftPage() {
   };
 
   return (
-    <BackendGate>
     <div className="flex flex-col h-[calc(100vh-3.5rem)]">
       <SafeDraftEditor
         caseTitle={selectedCase.title}
@@ -33,6 +31,5 @@ export default function SafeDraftPage() {
         onBack={() => setLocation(`/case/${selectedCase.id}/drafting`)}
       />
     </div>
-    </BackendGate>
   );
 }
