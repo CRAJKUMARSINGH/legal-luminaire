@@ -64,7 +64,7 @@ For each adopted idea, record:
 ## Candidate surfaces (existing app areas to hang ideas on)
 
 These are the real, shipping surfaces in `artifacts/legal-luminaire/` that external ideas are most
-likely to enrich. Feature baseline: [key features.md](file:///e:/Rajkumar/legal-luminaire/logo-ideas/key%20features.md).
+likely to enrich. Feature baseline: [key features.md](<logo-ideas/key features.md>).
 
 | Surface | Route / area | Notes |
 |---|---|---|
