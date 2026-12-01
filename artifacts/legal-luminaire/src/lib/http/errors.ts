@@ -1,0 +1,38 @@
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly detail: string;
+  readonly requestId: string | null;
+  readonly url: string;
+
+  constructor(init: { status: number; code: string; detail: string; requestId: string | null; url: string }) {
+    super(`${init.status} ${init.code}: ${init.detail}`);
+    this.name = "ApiError";
+    Object.assign(this, init);
+  }
+
+  get isAuth(): boolean { return this.status === 401; }
+  get isForbidden(): boolean { return this.status === 403; }
+  get isTransient(): boolean { return this.status === 429 || this.status >= 500; }
+}
+
+export class ResponseParseError extends Error {
+  constructor(readonly url: string, readonly status: number, readonly issues: string[]) {
+    super(`Response from ${url} did not match schema: ${issues.slice(0, 3).join("; ")}`);
+    this.name = "ResponseParseError";
+  }
+}
+
+export class TimeoutError extends Error {
+  constructor(readonly url: string, readonly timeoutMs: number) {
+    super(`${url} exceeded ${timeoutMs}ms`);
+    this.name = "TimeoutError";
+  }
+}
+
+export class NetworkError extends Error {
+  constructor(readonly url: string, readonly cause?: unknown) {
+    super(`Network failure reaching ${url}`);
+    this.name = "NetworkError";
+  }
+}

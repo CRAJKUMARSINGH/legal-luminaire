@@ -65,7 +65,7 @@ _db_path: Optional[Path] = None
 def _path() -> Path:
     global _db_path
     if _db_path is None:
-        _db_path = Path(settings.auth_db_path)
+        _db_path = settings.auth_db_file
         _db_path.parent.mkdir(parents=True, exist_ok=True)
     return _db_path
 

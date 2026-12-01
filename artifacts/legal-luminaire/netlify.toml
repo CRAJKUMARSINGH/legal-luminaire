@@ -8,6 +8,10 @@
 # This variant installs with npm from this directory alone; it does not need
 # the pnpm workspace. vite.config.ts is self-contained (alias "@" -> ./src,
 # no cross-workspace imports), so a standalone build is valid.
+#
+# No [[headers]] blocks live here. The repo-root netlify.toml is the SINGLE
+# header source (E2): a duplicated copy drifts silently, and CI asserts the
+# CSP value at the root file only. Add headers there, not here.
 # ============================================================================
 
 [build]
@@ -24,35 +28,3 @@
   from   = "/*"
   to     = "/index.html"
   status = 200
-
-# --- Security headers (mirrored in public/_headers) -------------------------
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options        = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy        = "strict-origin-when-cross-origin"
-    Permissions-Policy     = "camera=(), microphone=(), geolocation=(), payment=()"
-
-# --- Caching ---------------------------------------------------------------
-# The SPA shell must never be cached, otherwise a deploy is invisible to
-# returning visitors until they hard-refresh.
-[[headers]]
-  for = "/index.html"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
-
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-# --- Content-Security-Policy ------------------------------------------------
-# unsafe-inline is required for Tailwind runtime styles; frame-ancestors 'none'
-# reinforces X-Frame-Options. connect-src allows the local FastAPI backend and
-# dev HMR websocket — the public static deploy has no backend origin.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Content-Security-Policy   = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:8000 ws://localhost:*; frame-ancestors 'none';"
-    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"

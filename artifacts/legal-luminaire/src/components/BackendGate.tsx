@@ -2,28 +2,29 @@ import type { ReactNode } from "react";
 import { useBackendAvailable } from "@/hooks/useBackendAvailable";
 
 /**
- * Renders `children` only when the local AI backend is reachable; otherwise
- * shows a bilingual "run the backend locally" notice. Used on the engine pages
- * that call /api/v1/... so the static demo never appears broken (D-2).
+ * Renders `children` once the engine probe succeeds; shows a bilingual notice
+ * with a Retry only when it fails. Children render while still "checking" so a
+ * slow network never flashes the notice (E4).
  */
 export function BackendGate({ children }: { children: ReactNode }) {
-  const state = useBackendAvailable();
-
-  if (state === "checking") {
-    return (
-      <p className="text-sm opacity-70" role="status">
-        Checking engine… / इंजन जाँचा जा रहा है…
-      </p>
-    );
-  }
+  const { state, retry } = useBackendAvailable();
 
   if (state === "down") {
     return (
       <div role="status" className="rounded border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900">
-        This feature needs the local backend. Run it on <code>127.0.0.1:8000</code> and set{" "}
-        <code>VITE_API_URL</code>. Demo content stays fully available.
+        The legal engine is not reachable right now. Start the backend, then retry — demo content
+        stays fully available.
         <br />
-        इस सुविधा के लिए स्थानीय बैकएंड आवश्यक है। डेमो सामग्री पूरी तरह उपलब्ध है।
+        इस समय कानूनी इंजन उपलब्ध नहीं है। बैकएंड प्रारंभ करें, फिर पुनः प्रयास करें — डेमो सामग्री पूरी तरह उपलब्ध है।
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => void retry()}
+            className="rounded border border-amber-500 px-3 py-1 font-medium hover:bg-amber-100"
+          >
+            Retry / पुनः प्रयास
+          </button>
+        </div>
       </div>
     );
   }

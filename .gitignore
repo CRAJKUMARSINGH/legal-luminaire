@@ -100,3 +100,6 @@ route-sweep.mjs
 artifacts/legal-luminaire/backend/check_imports.py
 artifacts/legal-luminaire/backend/scan_imports.py
 artifacts/legal-luminaire/preview-audit/
+
+# Runtime data root (E1) — mutable state, never commit
+artifacts/generated/

@@ -283,10 +283,14 @@ jobs:
           test -f docs/enrichment/WEEK13_KIRO_COMPETITION_LOCK.md
           echo "  [OK] docs/enrichment/WEEK13_KIRO_COMPETITION_LOCK.md present"
 
-      - name: "Week 13: netlify.toml has Content-Security-Policy header"
+      - name: "Security: CSP permits same-origin API and nothing else"
         run: |
-          grep -q "Content-Security-Policy" netlify.toml
-          echo "  [OK] CSP header present in netlify.toml"
+          set -e
+          CSP=$(grep -oP 'Content-Security-Policy = "\K[^"]+' netlify.toml)
+          echo "$CSP" | grep -q "connect-src 'self';" || { echo "FAIL: connect-src must be 'self' only"; exit 1; }
+          echo "$CSP" | grep -q "frame-ancestors 'none'" || { echo "FAIL: frame-ancestors missing"; exit 1; }
+          if echo "$CSP" | grep -q "127.0.0.1"; then echo "FAIL: dev origin left in production CSP"; exit 1; fi
+          echo "CSP: OK"
 
       - name: "Week 13: Protected source files integrity check"
         run: |
