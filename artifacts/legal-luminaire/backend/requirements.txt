@@ -35,7 +35,7 @@ google-generativeai>=0.8.0
 # Web search / verification
 tavily-python>=0.3.0
 requests>=2.32.4
-beautifulsoup4>=4.12.0
+beautifulsoup4>=4.15.0
 
 # Embeddings (OpenAI + SBERT local)
 openai>=1.50.0
