@@ -99,6 +99,8 @@ def _is_expensive_endpoint(path: str, method: str | None = None) -> bool:
         "/derivative",       # Draft Multiplication (LLM family generation)
     )
     if method in ("GET", "HEAD"):
+        if path.endswith("/health"):
+            return False          # health check is never rate-limited
         return any(m in path for m in _GET_HEAVY_MARKERS)
     return any(m in path for m in heavy_markers)  # POST/PUT/DELETE or unknown method
 
