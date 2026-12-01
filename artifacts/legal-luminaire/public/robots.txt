@@ -1,0 +1,7 @@
+# Legal Luminaire — robots.txt
+# Public static demo. All content is synthetic / demo material.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://legal-luminaire.netlify.app/sitemap.xml

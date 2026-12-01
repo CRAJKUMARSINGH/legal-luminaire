@@ -3,6 +3,13 @@
 #
 # Netlify UI: Base directory = (blank/empty)  ← MUST be blank
 # Build runs from repo root. pnpm activated via corepack (Node 22 image).
+#
+# Companion prod files:
+#   - artifacts/legal-luminaire/public/_redirects  (SPA + legacy flat paths)
+#   - artifacts/legal-luminaire/public/_headers    (same headers, sub-dir deploys)
+#   - artifacts/legal-luminaire/public/robots.txt
+#   - artifacts/legal-luminaire/public/sitemap.xml
+#   - artifacts/legal-luminaire/netlify.toml       (sub-directory deploy fallback)
 # ============================================================================
 
 [build]
@@ -32,6 +39,13 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy        = "strict-origin-when-cross-origin"
     Permissions-Policy     = "camera=(), microphone=(), geolocation=(), payment=()"
+
+# The SPA shell must never be cached, otherwise a deploy stays invisible to
+# returning visitors until they hard-refresh.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/assets/*"
