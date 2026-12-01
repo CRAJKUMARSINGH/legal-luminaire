@@ -48,7 +48,7 @@ rank-bm25>=0.2.2
 
 # Utilities
 python-dotenv>=1.1.0
-aiofiles>=23.0.0
+aiofiles>=25.1.0
 httpx>=0.28.1
 PyJWT[crypto]>=2.8.0
 scikit-learn>=1.5.0
