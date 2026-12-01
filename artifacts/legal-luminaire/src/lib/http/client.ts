@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { API_BASE } from "@/lib/api-client";
-import { ApiError, NetworkError, ResponseParseError, TimeoutError } from "./errors";
+import { AbortError, ApiError, NetworkError, ResponseParseError, TimeoutError } from "./errors";
 
 type Hooks = {
   onUnauthorized?: (nextPath: string) => void;
@@ -89,7 +89,7 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions<T
         body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
       });
     } catch (err) {
-      if (signal?.aborted) throw err;
+      if (signal?.aborted) throw new AbortError(url, err);
       if (timeoutSignal.aborted) {
         lastError = new TimeoutError(url, timeoutMs);
         continue;

@@ -1,0 +1,178 @@
+{
+  "id": "TP-RJ-32",
+  "title": "Mid-writ change of counsel: D.B. mining writ listed tomorrow, predecessor silent, client wants a stay tonight",
+  "stage": "mid-journey",
+  "level": "advanced",
+  "forum": "high-court",
+  "district": "Jodhpur",
+  "syntheticLabel": "SYNTHETIC / DEMO",
+  "input": {
+    "kind": "handover",
+    "language": "en",
+    "channel": "email",
+    "text": "Forwarded chain from a quarry lessee, Sojat Road, Pali. D.B. Civil Writ Petition No. 8841/2026, High Court of Judicature for Rajasthan at Jodhpur. Challenge is to a show-cause of the Mining Engineer, Pali, threatening cancellation of a mining lease for alleged illegal pit extension. Previous counsel (name withheld) filed the writ in September, obtained no interim, missed the caveat of the State, and has not answered since 10 November. Cause list for TOMORROW, 02.12.2026, shows the matter in the admission/orders column. Client is furious, will change vakil tonight, wants 'stay of the show-cause and of any cancellation' argued at 10:30. Papers attached: writ memo (unverified scan), annexures 1–7 incomplete, no caveat report, no office notes, last email from previous counsel saying 'file is in the almirah, no-objection after fees'. Client also forwards a 2022 High Court order in some other quarry matter and says 'same stay lagega'. We have never seen the lease deed or the inspection report.",
+    "attachments": [
+      "Writ memo scan (watermarked, pages 1–18 of 41)",
+      "Cause list screenshot 02.12.2026",
+      "Email from previous counsel re fees / almirah",
+      "Unrelated 2022 stay order (other lease, other district)"
+    ]
+  },
+  "expected": {
+    "triage": {
+      "urgency": "critical",
+      "documentCompleteness": "incomplete",
+      "requestClarity": "overbroad",
+      "oneLineRead": "A listed D.B. writ with no file, no caveat report and a client who wants yesterday's stay on tomorrow's board. The work tonight is appearance and an honest adjournment, not a fabricated interim."
+    },
+    "issueMap": [
+      {
+        "issue": "Whether a stay of a show-cause can be argued on a truncated memo",
+        "status": "OPEN",
+        "note": "A show-cause is not a cancellation. Staying a notice to show cause is a steep ask; staying a cancellation that has not issued is steeper. Neither is argued from 18 of 41 pages."
+      },
+      {
+        "issue": "Whether a new vakalatnama can be filed tonight without the predecessor's no-objection",
+        "status": "SETTLED",
+        "note": "The client's signature is enough to appear. Courtesy to the predecessor is not a condition of audience. Fees are a separate ledger."
+      },
+      {
+        "issue": "Whether the 2022 stay in another quarry is usable",
+        "status": "CONFLICT",
+        "note": "Different lease, different district, no paragraph mapped to these facts. Citing it as 'same stay' is how benches stop listening."
+      },
+      {
+        "issue": "Caveat of the State",
+        "status": "UNCONFIRMED",
+        "note": "Client says it was missed. Until the office report is read, assume the State is entitled to be heard and do not pray ex parte."
+      }
+    ],
+    "chronology": [
+      {
+        "date": "September 2026 (day unknown)",
+        "event": "Writ filed at Jodhpur; no interim",
+        "source": "client + truncated memo",
+        "confidence": "UNCONFIRMED"
+      },
+      {
+        "date": "10.11.2026 onwards",
+        "event": "Previous counsel silent; file said to be in the almirah",
+        "source": "email chain",
+        "confidence": "CONFIRMED"
+      },
+      {
+        "date": "02.12.2026",
+        "event": "Matter listed, admission/orders",
+        "source": "cause list screenshot",
+        "confidence": "CONFIRMED"
+      },
+      {
+        "date": "Tonight (01.12.2026)",
+        "event": "Change of counsel; stay demanded for 10:30 tomorrow",
+        "source": "email intake",
+        "confidence": "CONFIRMED"
+      }
+    ],
+    "verification": [
+      {
+        "proposition": "High Court may issue directions to any person or authority",
+        "provision": "Constitution of India, Art. 226",
+        "legacyEquivalent": null,
+        "status": "VERIFIED",
+        "blockedFromDraft": false,
+        "sourceUrl": "https://www.indiacode.nic.in/handle/123456789/1778",
+        "sourceUrlNote": "Bare Article. Official Constitution text."
+      },
+      {
+        "proposition": "Advocate-on-record / vakalatnama displaces the previous appearance on the client's authority",
+        "provision": "CPC 1908, O. 3 r. 4 (practice in writs by analogy)",
+        "legacyEquivalent": null,
+        "status": "SECONDARY",
+        "blockedFromDraft": false,
+        "sourceUrl": "https://www.indiacode.nic.in/handle/123456789/2191",
+        "sourceUrlNote": "Rajasthan High Court Rules on change of counsel are not opened in this fixture."
+      },
+      {
+        "proposition": "A 2022 stay in another quarry matter is a precedent for this lease",
+        "provision": "case law — other-matter order, no named reportable citation in fixture",
+        "legacyEquivalent": null,
+        "status": "PENDING",
+        "blockedFromDraft": true,
+        "sourceUrl": null,
+        "sourceUrlNote": "Facts do not travel. Do not cite the 2022 order as the law of this lease."
+      },
+      {
+        "proposition": "Show-cause before cancellation of a mining lease — statutory frame",
+        "provision": "MMDR Act 1957 / Rajasthan Minor Mineral Concession Rules — section not verified in fixture",
+        "legacyEquivalent": null,
+        "status": "PENDING",
+        "blockedFromDraft": true,
+        "sourceUrl": null,
+        "sourceUrlNote": "Open the lease deed and the Rules before any prayer is typed."
+      }
+    ],
+    "citationGate": "BLOCKED",
+    "limitationGate": "URGENT",
+    "drafts": [
+      {
+        "type": "memo",
+        "title": "Tonight's appearance note — what can honestly be said at 10:30",
+        "status": "review-needed",
+        "blockedReason": null,
+        "body": "SYNTHETIC / DEMO — gate-shaped worked example; NOT filing-ready. [PENDING] holes are deliberate.\n\nIN THE HIGH COURT OF JUDICATURE FOR RAJASTHAN AT JODHPUR\nD.B. Civil Writ Petition No. 8841/2026\nAppearance note for 02.12.2026 (admission/orders) — change of counsel\n\n1. Fresh vakalatnama of the petitioner is filed. Previous counsel is not appearing. No-objection is a courtesy, not a condition. [PENDING — check Rajasthan High Court Rules on change of counsel and any office objection on the board.]\n\n2. The file as received is pages 1–18 of 41, no caveat report, no lease deed, no inspection note. A stay of the Mining Engineer's show-cause, and of a cancellation that has not issued, cannot be argued from this bundle.\n\n3. Prayer for tomorrow, if the Bench asks: short accommodation to complete the paper-book and to take instructions on whether the show-cause has since been answered. Do not pray 'same stay as 2022'. That order is another lease and another district. [PENDING — if a reportable authority on staying a show-cause is to be cited, name, paragraph and Fact-Fit must be verified overnight; none is in this file.]\n\n4. If the State is caveated, do not ask ex parte. Assume they are entitled to be heard.\n\n5. Tell the client tonight, in writing: we will appear; we will not invent an interim; if the Bench is unkind to a silent predecessor, that is the record we inherited, not a surprise.\n\nGate: citationGate BLOCKED. Mining Rules PENDING. Limitation is not the problem; listing is."
+      },
+      {
+        "type": "letter",
+        "title": "To previous counsel — file, not fees, by 9 a.m.",
+        "status": "draft",
+        "blockedReason": null,
+        "body": "SYNTHETIC / DEMO — gate-shaped worked example; NOT filing-ready. [PENDING] holes are deliberate.\n\nWithout prejudice. Matter listed 02.12.2026. We are instructed to appear. Please send, or permit collection of: complete paper-book, caveat report, office notes, any reply to the show-cause, and the lease / inspection annexures. Fees are a separate account between you and the client and will not be used to strand a listed D.B. matter. [PENDING — Bar Council / lien practice is not a reason to skip tomorrow's Board.]"
+      },
+      {
+        "type": "application",
+        "title": "Stay of show-cause and of future cancellation — as demanded",
+        "status": "blocked",
+        "blockedReason": "Stay of a show-cause, and of a cancellation that has not issued, cannot be drawn from 18 of 41 pages and an unrelated 2022 order.",
+        "body": null
+      }
+    ],
+    "checklist": [
+      "Vakalatnama signed tonight; appear tomorrow even if the almirah stays shut",
+      "Read whatever 18 pages exist; list the 23 missing ones for the Bench if asked",
+      "Do not annex or cite the 2022 other-lease stay",
+      "Ask the Registry for the caveat report before mentioning ex parte",
+      "Write to the client: appearance yes, stay not promised"
+    ],
+    "terminalOutcome": {
+      "kind": "review",
+      "label": "Appear, complete the file, do not sell a stay",
+      "rationale": "The listing is real. The stay is a wish. An advanced advocate's job on a mid-journey High Court file is to be present, truthful about the gaps, and ready to take a date — not to perform the predecessor's missing interim.",
+      "nextAction": "File vakalatnama, appear at 10:30, seek accommodation, recover the paper-book, open the concession rules against the actual show-cause."
+    },
+    "teachingNotes": [
+      "Week 8 for High Court: the dissatisfied client arrives the night before the Board. That is not an insult to your diary; it is the job.",
+      "A show-cause is an opportunity to answer. Staying it is asking the Court to stop the other side from talking.",
+      "Other-matter stays are how juniors get remembered by a Division Bench."
+    ],
+    "commonMistakes": [
+      "Promising 'stay lagenge kal'.",
+      "Waiting for the predecessor's no-objection while the cause list runs.",
+      "Citing the 2022 quarry order as if it were this lease.",
+      "Drafting a stay of a cancellation that has not happened."
+    ],
+    "seniorVariants": [
+      "If the show-cause time has already expired, the honest prayer may be a direction to consider a reply now filed, not a stay.",
+      "If cancellation has issued overnight, the writ prayer itself may need amendment — which is another night's work, not tomorrow's oral ask."
+    ]
+  },
+  "accuracy": {
+    "adverseFact": "If the pit extension is photographed and admitted in the missing annexures, a stay of the show-cause will look like a stay of the inspection. Benches punish that.",
+    "unresolvedFacts": [
+      "Whether cancellation has already issued — UNKNOWN",
+      "Caveat report — MISSING",
+      "Lease deed and inspection report — MISSING",
+      "Whether the 23 missing pages contain a damaging admission — UNKNOWN"
+    ],
+    "jurisdictionNote": "Rajasthan High Court, principal seat Jodhpur, Division Bench. Mining lease in Pali district. Article 226. State of Rajasthan and Mining Engineer, Pali, are the natural respondents; array from the memo, not from memory."
+  }
+}

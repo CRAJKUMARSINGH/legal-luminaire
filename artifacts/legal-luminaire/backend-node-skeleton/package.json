@@ -1,0 +1,26 @@
+{
+  "name": "@legal-luminaire/backend-node-skeleton",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Node + Express (TypeScript) skeleton migrated from the FastAPI backend at artifacts/legal-luminaire/backend. NOT the canonical runtime (see docs/adr/ADR-009-canonical-runtime.md) — the FastAPI service remains the production API.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^25.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.2"
+  }
+}

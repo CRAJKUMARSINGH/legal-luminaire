@@ -285,9 +285,35 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. The non-negotiables:
 
 These rules are permanent and apply to every future change:
 
-1. **Rolling session log.** The project's session chat log is kept in [CREAT.MD](CREAT.MD) and refreshed **every 12 minutes** by a scheduled task. Newest entries go at the top; prior entries are never deleted.
-2. **Keep folders, even when empty.** Directories are never removed for being empty. Empty folders are preserved with a `.gitkeep` placeholder so they survive version control and cleanup.
-3. **Protected folders.** `Attached_Assets/` and `CODE-JUNCTION/` are protected: they must always exist and must never be altered adversely, even if empty.
+1. **Rolling session log.** The project's session chat log is kept in [CREAT.MD](CREAT.MD) and mirrored below in [Session Chat Log](#session-chat-log). It is refreshed **every 12 minutes** by a scheduled task. Newest entries go at the top; prior entries are never deleted.
+2. **Empty folders may be removed.** Directories are no longer kept solely because they are empty; empty folders may be deleted during cleanup. Use a `.gitkeep` placeholder only when a folder must survive version control while empty. The protected folders in rule 3 are the sole exception.
+3. **Protected folders.** `Attached_Assets/` and `CODE JUNCTION/` are protected: they must always exist and must never be altered adversely, even if empty.
+
+---
+
+## Session Chat Log
+
+The rolling session chat log lives in [CREAT.MD](CREAT.MD) and is mirrored here. Both are refreshed **every 12 minutes** by a scheduled task. Newest entries first; prior entries are never deleted.
+
+### Session: 2026-12-01 — Rolling log refresh 12:07 (no code changes)
+
+- Refreshed the rolling session log at 12:07 CST; **no code changes this session** and the latest commit remains `ae565d32`.
+- Local `main` is now in sync with `origin/main` (0 ahead / 0 behind) — the Netlify commit has been pushed. Untracked WIP (`TP-RJ-31`–`TP-RJ-33`, `Example33`–`Example41`, `backend-node-skeleton/`) remains uncommitted.
+- Standing orders unchanged: keep every folder (`.gitkeep` when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`.
+
+### Session: 2026-12-01 — Netlify production file set committed (log refresh 11:55)
+
+- New commit `ae565d32` (`feat(netlify): add complete Netlify production file set`) — first commit since `53c393e1`; adds the Netlify/`public` deploy file set (6 files, +154).
+- Refreshed the rolling session log at 11:55 CST; local `main` is ahead of `origin/main` by 1 (not yet pushed), and untracked WIP (`TP-RJ-31`–`TP-RJ-33`, `Example33`–`Example41`, `backend-node-skeleton/`) remains uncommitted.
+- Standing orders unchanged: keep every folder (`.gitkeep` when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`.
+
+### Session: 2026-12-01 — Rolling log refresh 11:43 (no code changes)
+
+- Refreshed the rolling session log at 11:43 CST; **no code changes this session** and the latest commit remains `53c393e1`.
+- Working tree still carries untracked WIP: tutorial pairs `TP-RJ-31`–`TP-RJ-33`, example pages `Example33`–`Example41`, the `backend-node-skeleton/` artifact, and new Netlify deploy files.
+- Standing orders unchanged: keep every folder (`.gitkeep` when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`.
+
+Older entries remain in [CREAT.MD](CREAT.MD).
 
 ---
 

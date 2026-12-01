@@ -11,6 +11,8 @@ import { CardSkeleton, Shimmer } from "@/components/ui/skeleton-loaders";
 
 // Lazy load components for code splitting
 const NotFound = lazy(() => import("@/pages/not-found"));
+// Auth — placeholder route so a 401 redirect lands on a real page (E8)
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
 // Week 1 — hidden /system/flags dev route (bilingual flag inspector)
 // Works under Netlify SPA redirects (/* → /index.html 200).
 const SystemFlagsPage = lazy(() => import("@/pages/SystemFlagsPage"));
@@ -43,6 +45,8 @@ const DraftFamilyPanel = lazy(() => import("@/pages/DraftFamilyPanel"));
 const DraftVariantsPage = lazy(() => import("@/pages/DraftVariantsPage"));
 // Week 12: Accuracy Academy
 const AccuracyAcademyPage = lazy(() => import("@/pages/AccuracyAcademyPage"));
+// Brief Drafting Studio — stage-wise drafting with tier-labelled sources (Lovable port)
+const BriefDraftPage = lazy(() => import("@/pages/BriefDraftPage"));
 
 // Statutory Competition Features (statutory feature parity)
 const CourtCaseTrackerPage    = lazy(() => import("@/pages/CourtCaseTrackerPage"));
@@ -263,155 +267,170 @@ export function Router() {
   return (
     <AppErrorBoundary componentName="RootLayout">
       <Layout>
-        <Switch>
-          <Route path="/" component={() => Wrap(<Home />, "HomePage")} />
+        {/*
+         * E10 — key={caseId} remounts ALL case-scoped pages exactly when the
+         * active case changes, and nothing else.  Without this key, a context
+         * update that touches CaseContext (a toast, isLoading flip, etc.)
+         * previously caused Router to reconcile against a new anonymous arrow
+         * component type and unmount/remount every live page, destroying local
+         * state, in-flight fetches, scroll positions and open panels.
+         *
+         * Stable per-route component identities (render props or module-scope
+         * functions) prevent the type-identity churn.  The key here is the
+         * deliberate remount on case switch.
+         */}
+        <Switch key={caseId}>
+          <Route path="/">{() => Wrap(<Home />, "HomePage")}</Route>
           {/* Week 1 — hidden dev route: bilingual feature-flag inspector */}
-          <Route path="/system/flags" component={() => Wrap(<SystemFlagsPage />, "SystemFlagsPage")} />
-          <Route path="/cases" component={() => <div className="p-6">{Wrap(<CaseSelector />, "CaseSelector")}</div>} />
-          <Route path="/intake" component={() => Wrap(<CaseIntakeAssistant />, "CaseIntakeAssistant")} />
-          <Route path="/new-case-ingest" component={() => Wrap(<OmniDropzone />, "OmniDropzone")} />
-          <Route path="/review-queue" component={() => <div className="p-0">{Wrap(<ReviewQueueView />, "ReviewQueueView")}</div>} />
-          <Route path="/improvement-lab" component={() => <div className="p-0">{Wrap(<ResearchImprovementView />, "ResearchImprovementView")}</div>} />
-          <Route path="/forensic-faq" component={() => Wrap(<ForensicFAQ />, "ForensicFAQ")} />
-          <Route path="/infra-arb" component={() => Wrap(<InfraArbBrowser />, "InfraArbBrowser")} />
-          <Route path="/infra-arb-claims" component={() => Wrap(<InfraArbClaimPage />, "InfraArbClaimPage")} />
-          <Route path="/demo-browser" component={() => Wrap(<DemoCaseBrowser />, "DemoCaseBrowser")} />
-          <Route path="/citation-search" component={() => Wrap(<CitationSearchPage />, "CitationSearchPage")} />
-          <Route path="/authority/:id" component={() => Wrap(<CitationAuthorityPage />, "CitationAuthorityPage")} />
-          <Route path="/copilot" component={() => Wrap(<CopilotPage />, "CopilotPage")} />
-          <Route path="/standards" component={() => <div className="p-0">{Wrap(<StandardsView />, "StandardsView")}</div>} />
+          <Route path="/system/flags">{() => Wrap(<SystemFlagsPage />, "SystemFlagsPage")}</Route>
+          <Route path="/cases">{() => <div className="p-6">{Wrap(<CaseSelector />, "CaseSelector")}</div>}</Route>
+          <Route path="/intake">{() => Wrap(<CaseIntakeAssistant />, "CaseIntakeAssistant")}</Route>
+          <Route path="/new-case-ingest">{() => Wrap(<OmniDropzone />, "OmniDropzone")}</Route>
+          <Route path="/review-queue">{() => <div className="p-0">{Wrap(<ReviewQueueView />, "ReviewQueueView")}</div>}</Route>
+          <Route path="/improvement-lab">{() => <div className="p-0">{Wrap(<ResearchImprovementView />, "ResearchImprovementView")}</div>}</Route>
+          <Route path="/forensic-faq">{() => Wrap(<ForensicFAQ />, "ForensicFAQ")}</Route>
+          <Route path="/infra-arb">{() => Wrap(<InfraArbBrowser />, "InfraArbBrowser")}</Route>
+          <Route path="/infra-arb-claims">{() => Wrap(<InfraArbClaimPage />, "InfraArbClaimPage")}</Route>
+          <Route path="/demo-browser">{() => Wrap(<DemoCaseBrowser />, "DemoCaseBrowser")}</Route>
+          <Route path="/citation-search">{() => Wrap(<CitationSearchPage />, "CitationSearchPage")}</Route>
+          <Route path="/authority/:id">{() => Wrap(<CitationAuthorityPage />, "CitationAuthorityPage")}</Route>
+          <Route path="/copilot">{() => Wrap(<CopilotPage />, "CopilotPage")}</Route>
+          <Route path="/standards">{() => <div className="p-0">{Wrap(<StandardsView />, "StandardsView")}</div>}</Route>
 
           {/* Defense Master Routes */}
-          <Route path="/cross-check-report" component={() => Wrap(<CrossCheckReport />, "CrossCheckReport")} />
-          <Route path="/verification-report" component={() => Wrap(<CrossCheckReport />, "CrossCheckReport")} />
-          <Route path="/defense-brief" component={() => Wrap(<DefenseBrief />, "DefenseBrief")} />
-          <Route path="/fsl-analysis" component={() => Wrap(<FslAnalysis />, "FslAnalysis")} />
-          <Route path="/standards-index" component={() => Wrap(<StandardsIndex />, "StandardsIndex")} />
-          <Route path="/filing-checklist" component={() => Wrap(<FilingChecklist />, "FilingChecklist")} />
+          <Route path="/cross-check-report">{() => Wrap(<CrossCheckReport />, "CrossCheckReport")}</Route>
+          <Route path="/verification-report">{() => Wrap(<CrossCheckReport />, "CrossCheckReport")}</Route>
+          <Route path="/defense-brief">{() => Wrap(<DefenseBrief />, "DefenseBrief")}</Route>
+          <Route path="/fsl-analysis">{() => Wrap(<FslAnalysis />, "FslAnalysis")}</Route>
+          <Route path="/standards-index">{() => Wrap(<StandardsIndex />, "StandardsIndex")}</Route>
+          <Route path="/filing-checklist">{() => Wrap(<FilingChecklist />, "FilingChecklist")}</Route>
 
           {/* Legacy flat case routes (e.g. /dashboard) → redirect into the active case. */}
           {LEGACY_FLAT_PATHS.map((p) => (
-            <Route key={p} path={p} component={() => <Redirect to={`/case/${caseId}${p}`} replace />} />
+            <Route key={p} path={p}>{() => <Redirect to={`/case/${caseId}${p}`} replace />}</Route>
           ))}
 
           {/* Cold-link normalisation: /case/undefined/* → /case/case-01/* */}
-          <Route
-            path="/case/undefined/*"
-            component={() => (
+          <Route path="/case/undefined/*">
+            {() => (
               <Redirect to={`/case/${DEFAULT_CASE_ID}${location.replace("/case/undefined", "")}`} replace />
             )}
-          />
+          </Route>
 
           {/* Document Review Routes */}
-          <Route path="/ldr-home" component={() => Wrap(<LDR_HomePage lang={ldrLang} />, "LDR_HomePage")} />
-          <Route path="/ldr-comparison" component={() => Wrap(<LDR_ComparisonPage lang={ldrLang} />, "LDR_ComparisonPage")} />
-          <Route path="/ldr-motion" component={() => Wrap(<LDR_MotionPage lang={ldrLang} />, "LDR_MotionPage")} />
-          <Route path="/ldr-packet" component={() => Wrap(<LDR_PacketPage packetId="A" lang={ldrLang} />, "LDR_PacketPage")} />
-          <Route path="/ldr-precedents" component={() => Wrap(<LDR_PrecedentsPage lang={ldrLang} />, "LDR_PrecedentsPage")} />
-          <Route path="/ldr-print" component={() => Wrap(<LDR_PrintPage lang={ldrLang} />, "LDR_PrintPage")} />
-          <Route path="/ldr-reply" component={() => Wrap(<LDR_ReplyPage lang={ldrLang} />, "LDR_ReplyPage")} />
-          <Route path="/ldr-standards" component={() => Wrap(<LDR_StandardsPage />, "LDR_StandardsPage")} />
-          <Route path="/ldr-timeline" component={() => Wrap(<LDR_TimelinePage lang={ldrLang} />, "LDR_TimelinePage")} />
-          <Route path="/ldr-verification" component={() => Wrap(<LDR_VerificationPage />, "LDR_VerificationPage")} />
+          <Route path="/ldr-home">{() => Wrap(<LDR_HomePage lang={ldrLang} />, "LDR_HomePage")}</Route>
+          <Route path="/ldr-comparison">{() => Wrap(<LDR_ComparisonPage lang={ldrLang} />, "LDR_ComparisonPage")}</Route>
+          <Route path="/ldr-motion">{() => Wrap(<LDR_MotionPage lang={ldrLang} />, "LDR_MotionPage")}</Route>
+          <Route path="/ldr-packet">{() => Wrap(<LDR_PacketPage packetId="A" lang={ldrLang} />, "LDR_PacketPage")}</Route>
+          <Route path="/ldr-precedents">{() => Wrap(<LDR_PrecedentsPage lang={ldrLang} />, "LDR_PrecedentsPage")}</Route>
+          <Route path="/ldr-print">{() => Wrap(<LDR_PrintPage lang={ldrLang} />, "LDR_PrintPage")}</Route>
+          <Route path="/ldr-reply">{() => Wrap(<LDR_ReplyPage lang={ldrLang} />, "LDR_ReplyPage")}</Route>
+          <Route path="/ldr-standards">{() => Wrap(<LDR_StandardsPage />, "LDR_StandardsPage")}</Route>
+          <Route path="/ldr-timeline">{() => Wrap(<LDR_TimelinePage lang={ldrLang} />, "LDR_TimelinePage")}</Route>
+          <Route path="/ldr-verification">{() => Wrap(<LDR_VerificationPage />, "LDR_VerificationPage")}</Route>
 
           {/* Precedent Search Routes */}
-          <Route path="/lps-home" component={() => Wrap(<LPS_HomePage onNavigate={handleLpsNavigate} />, "LPS_HomePage")} />
-          <Route path="/lps-defence" component={() => Wrap(<LPS_DefencePage />, "LPS_DefencePage")} />
-          <Route path="/lps-precedents" component={() => Wrap(<LPS_PrecedentsPage />, "LPS_PrecedentsPage")} />
-          <Route path="/lps-print" component={() => Wrap(<LPS_PrintLetterPage />, "LPS_PrintLetterPage")} />
-          <Route path="/lps-sample-analysis" component={() => Wrap(<LPS_SampleAnalysisPage />, "LPS_SampleAnalysisPage")} />
-          <Route path="/lps-standards" component={() => Wrap(<LPS_StandardsPage />, "LPS_StandardsPage")} />
+          <Route path="/lps-home">{() => Wrap(<LPS_HomePage onNavigate={handleLpsNavigate} />, "LPS_HomePage")}</Route>
+          <Route path="/lps-defence">{() => Wrap(<LPS_DefencePage />, "LPS_DefencePage")}</Route>
+          <Route path="/lps-precedents">{() => Wrap(<LPS_PrecedentsPage />, "LPS_PrecedentsPage")}</Route>
+          <Route path="/lps-print">{() => Wrap(<LPS_PrintLetterPage />, "LPS_PrintLetterPage")}</Route>
+          <Route path="/lps-sample-analysis">{() => Wrap(<LPS_SampleAnalysisPage />, "LPS_SampleAnalysisPage")}</Route>
+          <Route path="/lps-standards">{() => Wrap(<LPS_StandardsPage />, "LPS_StandardsPage")}</Route>
 
           {/* Case-scoped routes */}
-          <Route path="/case/:id/copilot"               component={() => CaseScoped(<CopilotPage />, "CopilotPage")} />
-          <Route path="/case/:id/citation-search"       component={() => CaseScoped(<CitationSearchPage />, "CitationSearchPage")} />
-          <Route path="/case/:id/dashboard"             component={() => <div className="p-6">{CaseScoped(<DynamicDashboardView />, "DynamicDashboardView")}</div>} />
-          <Route path="/case/:id/chat"                  component={() => <div className="flex flex-col h-full">{CaseScoped(<ChatView />, "ChatView")}</div>} />
-          <Route path="/case/:id/case-law"              component={() => <div className="p-0">{CaseScoped(<CaseLawView />, "CaseLawView")}</div>} />
-          <Route path="/case/:id/case-research"         component={() => CaseScoped(<CaseResearch />, "CaseResearch")} />
-          <Route path="/case/:id/cross-reference"       component={() => CaseScoped(<CrossReferenceMatrix />, "CrossReferenceMatrix")} />
-          <Route path="/case/:id/ai-research"           component={() => CaseScoped(<AIResearchEngine />, "AIResearchEngine")} />
-          <Route path="/case/:id/ai-draft-engine"       component={() => CaseScoped(<AIDraftEngine />, "AIDraftEngine")} />
-          <Route path="/case/:id/standards"             component={() => <div className="p-0">{CaseScoped(<StandardsView />, "StandardsView")}</div>} />
-          <Route path="/case/:id/timeline"              component={() => <div className="p-0">{CaseScoped(<TimelineView />, "TimelineView")}</div>} />
-          <Route path="/case/:id/documents"             component={() => <div className="p-0">{CaseScoped(<DocumentsView />, "DocumentsView")}</div>} />
-          <Route path="/case/:id/upload"                component={() => <div className="p-0">{CaseScoped(<UploadView />, "UploadView")}</div>} />
-          <Route path="/case/:id/drafting"              component={() => <div className="p-0">{CaseScoped(<DraftingView />, "DraftingView")}</div>} />
-          <Route path="/case/:id/draft-family"          component={() => CaseScoped(<DraftFamilyPanel />, "DraftFamilyPanel")} />
+          <Route path="/case/:id/copilot"              >{() => CaseScoped(<CopilotPage />, "CopilotPage")}</Route>
+          <Route path="/case/:id/citation-search"      >{() => CaseScoped(<CitationSearchPage />, "CitationSearchPage")}</Route>
+          <Route path="/case/:id/dashboard"            >{() => <div className="p-6">{CaseScoped(<DynamicDashboardView />, "DynamicDashboardView")}</div>}</Route>
+          <Route path="/case/:id/chat"                 >{() => <div className="flex flex-col h-full">{CaseScoped(<ChatView />, "ChatView")}</div>}</Route>
+          <Route path="/case/:id/case-law"             >{() => <div className="p-0">{CaseScoped(<CaseLawView />, "CaseLawView")}</div>}</Route>
+          <Route path="/case/:id/case-research"        >{() => CaseScoped(<CaseResearch />, "CaseResearch")}</Route>
+          <Route path="/case/:id/cross-reference"      >{() => CaseScoped(<CrossReferenceMatrix />, "CrossReferenceMatrix")}</Route>
+          <Route path="/case/:id/ai-research"          >{() => CaseScoped(<AIResearchEngine />, "AIResearchEngine")}</Route>
+          <Route path="/case/:id/ai-draft-engine"      >{() => CaseScoped(<AIDraftEngine />, "AIDraftEngine")}</Route>
+          <Route path="/case/:id/standards"            >{() => <div className="p-0">{CaseScoped(<StandardsView />, "StandardsView")}</div>}</Route>
+          <Route path="/case/:id/timeline"             >{() => <div className="p-0">{CaseScoped(<TimelineView />, "TimelineView")}</div>}</Route>
+          <Route path="/case/:id/documents"            >{() => <div className="p-0">{CaseScoped(<DocumentsView />, "DocumentsView")}</div>}</Route>
+          <Route path="/case/:id/upload"               >{() => <div className="p-0">{CaseScoped(<UploadView />, "UploadView")}</div>}</Route>
+          <Route path="/case/:id/drafting"             >{() => <div className="p-0">{CaseScoped(<DraftingView />, "DraftingView")}</div>}</Route>
+          <Route path="/case/:id/draft-family"         >{() => CaseScoped(<DraftFamilyPanel />, "DraftFamilyPanel")}</Route>
           {/* Pleading Chain retired (ADR-011): keep this case-scoped route
               reachable so legacy bookmarks still get the bilingual retirement
               page and a Safe Draft link. It makes no variants API calls. */}
-          <Route path="/case/:id/draft-variants"        component={() => CaseScoped(<DraftVariantsPage />, "DraftVariantsPage")} />
-          <Route path="/case/:id/matter-drafting-studio" component={() => <div className="p-0">{CaseScoped(<MatterDraftingStudio />, "MatterDraftingStudio")}</div>} />
-          <Route path="/case/:id/draft-template-library" component={() => CaseScoped(<DraftTemplateLibraryPage />, "DraftTemplateLibraryPage")} />
-          <Route path="/case/:id/safe-draft"            component={() => CaseScoped(<SafeDraftPage />, "SafeDraftPage")} />
-          <Route path="/case/:id/notice-reply"          component={() => CaseScoped(<NoticeReplyPage />, "NoticeReplyPage")} />
-          <Route path="/case/:id/discharge-print"       component={() => CaseScoped(<DischargeApplicationPrint />, "DischargeApplicationPrint")} />
-          <Route path="/case/:id/verification"          component={() => CaseScoped(<VerificationPanel />, "VerificationPanel")} />
-          <Route path="/case/:id/filing-checklist"      component={() => CaseScoped(<FilingChecklist />, "FilingChecklist")} />
-          <Route path="/case/:id/discharge-application" component={() => CaseScoped(<DischargeApplication />, "DischargeApplication")} />
-          <Route path="/case/:id/defence-reply"         component={() => CaseScoped(<DefenceReply />, "DefenceReply")} />
-          <Route path="/case/:id/oral-arguments"        component={() => CaseScoped(<OralArguments />, "OralArguments")} />
+          <Route path="/case/:id/draft-variants"       >{() => CaseScoped(<DraftVariantsPage />, "DraftVariantsPage")}</Route>
+          <Route path="/case/:id/matter-drafting-studio">{() => <div className="p-0">{CaseScoped(<MatterDraftingStudio />, "MatterDraftingStudio")}</div>}</Route>
+          <Route path="/case/:id/draft-template-library">{() => CaseScoped(<DraftTemplateLibraryPage />, "DraftTemplateLibraryPage")}</Route>
+          <Route path="/case/:id/safe-draft"           >{() => CaseScoped(<SafeDraftPage />, "SafeDraftPage")}</Route>
+          <Route path="/case/:id/notice-reply"         >{() => CaseScoped(<NoticeReplyPage />, "NoticeReplyPage")}</Route>
+          <Route path="/case/:id/discharge-print"      >{() => CaseScoped(<DischargeApplicationPrint />, "DischargeApplicationPrint")}</Route>
+          <Route path="/case/:id/verification"         >{() => CaseScoped(<VerificationPanel />, "VerificationPanel")}</Route>
+          <Route path="/case/:id/filing-checklist"     >{() => CaseScoped(<FilingChecklist />, "FilingChecklist")}</Route>
+          <Route path="/case/:id/discharge-application">{() => CaseScoped(<DischargeApplication />, "DischargeApplication")}</Route>
+          <Route path="/case/:id/defence-reply"        >{() => CaseScoped(<DefenceReply />, "DefenceReply")}</Route>
+          <Route path="/case/:id/oral-arguments"       >{() => CaseScoped(<OralArguments />, "OralArguments")}</Route>
           {/* Week 10: Chronology Studio & Deadline Board */}
-          <Route path="/case/:id/chronology"           component={() => CaseScoped(<ChronologyPage />, "ChronologyPage")} />
-          <Route path="/case/:id/deadlines"            component={() => CaseScoped(<DeadlinePage />, "DeadlinePage")} />
+          <Route path="/case/:id/chronology"          >{() => CaseScoped(<ChronologyPage />, "ChronologyPage")}</Route>
+          <Route path="/case/:id/deadlines"           >{() => CaseScoped(<DeadlinePage />, "DeadlinePage")}</Route>
           {/* Week 12: Accuracy Academy */}
-          <Route path="/academy"                       component={() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")} />
-          <Route path="/accuracy-academy"              component={() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")} />
-          <Route path="/case/:id/academy"              component={() => CaseScoped(<AccuracyAcademyPage />, "AccuracyAcademyPage")} />
+          <Route path="/academy"                      >{() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
+          <Route path="/accuracy-academy"             >{() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
+          <Route path="/case/:id/academy"             >{() => CaseScoped(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
+          {/* Brief Drafting Studio — stage-wise brief with tier-labelled sources */}
+          <Route path="/brief-draft"                  >{() => Wrap(<BriefDraftPage />, "BriefDraftPage")}</Route>
           {/* Statutory Competition Features */}
-          <Route path="/court-tracker"        component={() => Wrap(<CourtCaseTrackerPage />,   "CourtCaseTrackerPage")} />
-          <Route path="/client-matter"        component={() => Wrap(<ClientMatterPage />,        "ClientMatterPage")} />
-          <Route path="/litigation-workflow"  component={() => Wrap(<LitigationWorkflowPage />,  "LitigationWorkflowPage")} />
-          <Route path="/ai-agents"            component={() => Wrap(<AIAgentsDashboardPage />,   "AIAgentsDashboardPage")} />
-          <Route path="/how-to-use"           component={() => Wrap(<HowToUsePage />,            "HowToUsePage")} />
-          <Route path="/about"                component={() => Wrap(<AboutCreatorPage />,        "AboutCreatorPage")} />
+          <Route path="/court-tracker"       >{() => Wrap(<CourtCaseTrackerPage />,   "CourtCaseTrackerPage")}</Route>
+          <Route path="/client-matter"       >{() => Wrap(<ClientMatterPage />,        "ClientMatterPage")}</Route>
+          <Route path="/litigation-workflow" >{() => Wrap(<LitigationWorkflowPage />,  "LitigationWorkflowPage")}</Route>
+          <Route path="/ai-agents"           >{() => Wrap(<AIAgentsDashboardPage />,   "AIAgentsDashboardPage")}</Route>
+          <Route path="/how-to-use"          >{() => Wrap(<HowToUsePage />,            "HowToUsePage")}</Route>
+          <Route path="/about"              >{() => Wrap(<AboutCreatorPage />,        "AboutCreatorPage")}</Route>
           {/* Bilingual Generator */}
-          <Route path="/bilingual-generator"  component={() => Wrap(<BilingualGeneratorPage />,  "BilingualGeneratorPage")} />
+          <Route path="/bilingual-generator" >{() => Wrap(<BilingualGeneratorPage />,  "BilingualGeneratorPage")}</Route>
           {/* Bilingual Draft Studio — side-by-side editing with discrepancy check + citation gate */}
-          <Route path="/bilingual-draft"      component={() => Wrap(<BilingualDraftPage />,       "BilingualDraftPage")} />
-          <Route path="/case/:id/bilingual-draft" component={() => CaseScoped(<BilingualDraftPage />,   "BilingualDraftPage")} />
+          <Route path="/bilingual-draft"     >{() => Wrap(<BilingualDraftPage />,       "BilingualDraftPage")}</Route>
+          <Route path="/case/:id/bilingual-draft">{() => CaseScoped(<BilingualDraftPage />,   "BilingualDraftPage")}</Route>
           {/* Chamber Mode — multi-lawyer role-based access */}
-          <Route path="/chamber"              component={() => Wrap(<ChamberModePage />,          "ChamberModePage")} />
+          <Route path="/chamber"             >{() => Wrap(<ChamberModePage />,          "ChamberModePage")}</Route>
           {/* Court Formatter — court-specific caption + cause title */}
-          <Route path="/court-formatter"      component={() => Wrap(<CourtFormatterPage />,       "CourtFormatterPage")} />
-          <Route path="/case/:id/court-formatter" component={() => CaseScoped(<CourtFormatterPage />,   "CourtFormatterPage")} />
+          <Route path="/court-formatter"     >{() => Wrap(<CourtFormatterPage />,       "CourtFormatterPage")}</Route>
+          <Route path="/case/:id/court-formatter">{() => CaseScoped(<CourtFormatterPage />,   "CourtFormatterPage")}</Route>
           {/* LDR Common — shared LDR section (legacy alias) */}
-          <Route path="/ldr-common"           component={() => Wrap(<LDR_CommonPage lang="both" />, "LDR_CommonPage")} />
-          <Route path="/manual"               component={() => Wrap(<HowToUsePage />,            "HowToUsePage")} />
-          <Route path="/creator"              component={() => Wrap(<AboutCreatorPage />,         "AboutCreatorPage")} />
-          <Route path="/user-manual-pdf"      component={() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")} />
-          <Route path="/manual-pdf"           component={() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")} />
+          <Route path="/ldr-common"          >{() => Wrap(<LDR_CommonPage lang="both" />, "LDR_CommonPage")}</Route>
+          <Route path="/manual"              >{() => Wrap(<HowToUsePage />,            "HowToUsePage")}</Route>
+          <Route path="/creator"             >{() => Wrap(<AboutCreatorPage />,         "AboutCreatorPage")}</Route>
+          <Route path="/user-manual-pdf"     >{() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")}</Route>
+          <Route path="/manual-pdf"          >{() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")}</Route>
           {/* Week 01 Kiro — Drafting Intake Examples */}
-          <Route path="/intake-examples"      component={() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")} />
-          <Route path="/drafting-examples"    component={() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")} />
+          <Route path="/intake-examples"     >{() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")}</Route>
+          <Route path="/drafting-examples"   >{() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")}</Route>
           {/* Rajasthan Tutorial Samples — 30 intake → repository-draw pairs */}
-          <Route path="/tutorial-pairs"       component={() => Wrap(<TutorialPairsPage />,        "TutorialPairsPage")} />
-          <Route path="/tutorial-pairs/:id"   component={() => Wrap(<TutorialPairDraftPage />,   "TutorialPairDraftPage")} />
+          <Route path="/tutorial-pairs"      >{() => Wrap(<TutorialPairsPage />,        "TutorialPairsPage")}</Route>
+          <Route path="/tutorial-pairs/:id"  >{() => Wrap(<TutorialPairDraftPage />,   "TutorialPairDraftPage")}</Route>
           {/* Week 04 Drafting Intake Examples — one page; old URLs kept as redirects */}
-          <Route path="/example/:id" component={() => Wrap(<ExamplePage />, "ExamplePage")} />
+          <Route path="/example/:id">{() => Wrap(<ExamplePage />, "ExamplePage")}</Route>
           {["33", "34", "35", "36", "37", "38", "39", "40", "41"].map((n) => (
-            <Route key={n} path={`/example-${n}`} component={() => <Redirect to={`/example/${n}`} replace />} />
+            <Route key={n} path={`/example-${n}`}>{() => <Redirect to={`/example/${n}`} replace />}</Route>
           ))}
           {featureFlags.hybridStandardsValidity && (
-            <Route path="/case/:id/standards-validity"  component={() => CaseScoped(<StandardsValidity />, "StandardsValidity")} />
+            <Route path="/case/:id/standards-validity" >{() => CaseScoped(<StandardsValidity />, "StandardsValidity")}</Route>
           )}
           {featureFlags.hybridSessionWorkspace && (
-            <Route path="/case/:id/session-workspace"   component={() => CaseScoped(<SessionWorkspace />, "SessionWorkspace")} />
+            <Route path="/case/:id/session-workspace"  >{() => CaseScoped(<SessionWorkspace />, "SessionWorkspace")}</Route>
           )}
           {featureFlags.hybridDraftViewer && (
-            <Route path="/draft/:id"                    component={() => Wrap(<DraftViewer />, "DraftViewer")} />
+            <Route path="/draft/:id"                   >{() => Wrap(<DraftViewer />, "DraftViewer")}</Route>
           )}
           {(featureFlags.enableCitationGraph || featureFlags.enableCitationExtraction) && (
-            <Route path="/case/:id/citation-graph"    component={() => CaseScoped(<CitationGraphPage />, "CitationGraphPage")} />
+            <Route path="/case/:id/citation-graph"   >{() => CaseScoped(<CitationGraphPage />, "CitationGraphPage")}</Route>
           )}
           {(featureFlags.enableCaseSimilarity || featureFlags.enableQueryUnderstanding) && (
-            <Route path="/case/:id/case-similarity"   component={() => CaseScoped(<CaseSimilarityPage />, "CaseSimilarityPage")} />
+            <Route path="/case/:id/case-similarity"  >{() => CaseScoped(<CaseSimilarityPage />, "CaseSimilarityPage")}</Route>
           )}
           {(featureFlags.enableJudgeAnalytics || featureFlags.enableCourtAnalytics) && (
-            <Route path="/case/:id/judge-analytics"   component={() => CaseScoped(<JudgeAnalyticsPage />, "JudgeAnalyticsPage")} />
+            <Route path="/case/:id/judge-analytics"  >{() => CaseScoped(<JudgeAnalyticsPage />, "JudgeAnalyticsPage")}</Route>
           )}
-          <Route component={() => Wrap(<NotFound />, "NotFound")} />
+          {/* Auth — 401 redirect target (E8). Must precede the NotFound catch-all. */}
+          <Route path="/login">{() => Wrap(<LoginPage />, "LoginPage")}</Route>
+          <Route>{() => Wrap(<NotFound />, "NotFound")}</Route>
         </Switch>
       </Layout>
     </AppErrorBoundary>

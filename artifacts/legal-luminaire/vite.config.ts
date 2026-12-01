@@ -44,7 +44,10 @@ export default defineConfig({
     port: 5173,
     host: "0.0.0.0",
     proxy: {
-      "/api/legal": {
+      // The backend mounts every route at /api/v1, so the dev proxy must
+      // forward the whole /api prefix (not the old /api/legal key, which
+      // matched nothing).
+      "/api": {
         target: process.env.VITE_BACKEND_URL || "http://127.0.0.1:8000",
         changeOrigin: true,
       },
@@ -56,17 +59,5 @@ export default defineConfig({
   optimizeDeps: {
     include: ["react", "react-dom", "wouter", "@radix-ui/react-dialog",
       "@radix-ui/react-select", "lucide-react", "clsx", "tailwind-merge", "date-fns"]
-  },
-  test: {
-    globals: true,
-    environment: "node",
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-    coverage: {
-      provider: "v8",
-      reporter: ["text", "json", "html"],
-      include: ["src/lib/modules/**/*.ts"],
-      exclude: ["src/lib/modules/**/index.ts"],
-    },
-    alias: { "@": path.resolve(__dirname, "src") },
   },
 });

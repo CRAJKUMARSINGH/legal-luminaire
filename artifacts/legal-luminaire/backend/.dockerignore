@@ -1,0 +1,18 @@
+# P-06 — keep the Docker build context lean
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+tests/
+.env
+.env.*
+chroma_db/
+uploaded_cases/
+*.sqlite3
+*.sqlite
+*.db
+.git
+.gitignore
+*.md
+docs/
+archive/

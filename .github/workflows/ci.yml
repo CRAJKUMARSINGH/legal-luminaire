@@ -292,6 +292,24 @@ jobs:
           if echo "$CSP" | grep -q "127.0.0.1"; then echo "FAIL: dev origin left in production CSP"; exit 1; fi
           echo "CSP: OK"
 
+      - name: "Security: API proxy precedes the SPA catch-all"
+        run: |
+          set -e
+          grep -qE 'from[[:space:]]*=[[:space:]]*"/api/\*"' netlify.toml \
+            || { echo "FAIL: no /api/* proxy rule in netlify.toml"; exit 1; }
+          awk '/from[[:space:]]*=[[:space:]]*"\/api\/\*"/{if(!a)a=NR} /from[[:space:]]*=[[:space:]]*"\/\*"/{if(!s)s=NR} END{exit !(a && s && a < s)}' netlify.toml \
+            || { echo "FAIL: the /api/* proxy must precede the SPA catch-all"; exit 1; }
+          echo "API proxy order: OK"
+
+      - name: "Deploy: base directory must be blank (single root netlify.toml)"
+        run: |
+          set -e
+          if [ -f artifacts/legal-luminaire/netlify.toml ]; then
+            echo "FAIL: artifacts/legal-luminaire/netlify.toml exists — it ships no CSP/HSTS headers. Delete it and leave the Netlify base directory blank."
+            exit 1
+          fi
+          echo "Single netlify.toml: OK"
+
       - name: "Week 13: Protected source files integrity check"
         run: |
           set -e

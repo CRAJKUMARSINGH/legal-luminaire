@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import secrets
 import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
@@ -210,6 +211,16 @@ from api.auth import auth_middleware  # noqa: E402
 @app.middleware("http")
 async def _auth_middleware_wrapper(request: Request, call_next):
     return await auth_middleware(request, call_next)
+
+
+# P-07 — propagate / generate a request id on every response so that
+# ApiError.requestId is never null and a bug report can be traced.
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or secrets.token_hex(8)
+    response = await call_next(request)
+    response.headers["X-Request-Id"] = rid
+    return response
 
 
 @app.middleware("http")

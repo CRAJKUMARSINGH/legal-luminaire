@@ -133,6 +133,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: "/infra-arb-claims", label: "Infra Arb Claims", labelEn: "Infra Arb Claims (TC-22-26)", icon: Scale, caseScoped: false, badge: "ARB" },
       { path: "/bilingual-draft", label: "द्विभाषी ड्राफ्ट", labelEn: "Bilingual Draft Studio", icon: Languages, caseScoped: false, badge: "NEW" },
       { path: "/court-formatter", label: "कोर्ट फॉर्मैटर", labelEn: "Court Formatter", icon: Gavel, caseScoped: false, badge: "NEW" },
+      { path: "/brief-draft", label: "ब्रीफ ड्राफ्टिंग", labelEn: "Brief Drafting Studio", icon: FileText, caseScoped: false, badge: "NEW" },
     ],
   },
   {

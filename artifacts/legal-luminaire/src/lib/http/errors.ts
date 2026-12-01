@@ -36,3 +36,11 @@ export class NetworkError extends Error {
     this.name = "NetworkError";
   }
 }
+
+/** Caller-initiated cancellation — the caller's own AbortSignal fired. */
+export class AbortError extends Error {
+  constructor(readonly url: string, readonly cause?: unknown) {
+    super(`Request to ${url} was aborted by the caller`);
+    this.name = "AbortError";
+  }
+}

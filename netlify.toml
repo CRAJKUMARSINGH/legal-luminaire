@@ -28,6 +28,17 @@
   NPM_FLAGS       = "--version"
   CI              = "true"
 
+# API proxy — MUST precede the SPA catch-all: Netlify evaluates these rules
+# top-to-bottom and first match wins, and netlify.toml rules shadow
+# public/_redirects entirely. Same-origin keeps the CSP at connect-src 'self'
+# and keeps SameSite=Lax cookies valid (no CORS, no SameSite=None). Do NOT set
+# Domain= on ll_session — the browser only ever sees this Netlify origin.
+[[redirects]]
+  from   = "/api/*"
+  to     = "https://legal-luminaire-api.fly.dev/api/:splat"
+  status = 200
+  force  = true
+
 # SPA catch-all — every client-side route returns index.html
 [[redirects]]
   from   = "/*"
@@ -63,3 +74,12 @@
   [headers.values]
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none';"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+
+# Deploy previews proxy to the staging backend so a PR can be smoke-tested
+# without touching production data (runbook P-01).
+[context.deploy-preview]
+  [[context.deploy-preview.redirects]]
+    from   = "/api/*"
+    to     = "https://legal-luminaire-api-staging.fly.dev/api/:splat"
+    status = 200
+    force  = true
