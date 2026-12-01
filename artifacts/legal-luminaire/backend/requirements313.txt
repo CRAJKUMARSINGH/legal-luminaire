@@ -14,7 +14,7 @@ crewai>=1.0.0
 crewai-tools>=1.0.0
 
 # Core dependencies also needed in this venv
-fastapi>=0.111.0
+fastapi>=0.165.0
 uvicorn[standard]>=0.29.0
 pydantic>=2.7.0
 python-dotenv>=1.1.0
