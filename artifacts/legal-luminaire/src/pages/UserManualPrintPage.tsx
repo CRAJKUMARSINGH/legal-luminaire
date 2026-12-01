@@ -6,6 +6,7 @@
 import { Button } from "@/components/ui/button";
 import { Printer, BookOpen, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
+import { ALL_DEMO_CASES } from "@/data/all-demo-cases";
 
 const SECTIONS = [
   {
@@ -209,7 +210,7 @@ export default function UserManualPrintPage() {
           <div className="flex justify-center gap-3 mt-4 text-xs flex-wrap">
             <span className="px-2 py-1 rounded bg-amber-100 text-amber-800 font-semibold">SYNTHETIC / DEMO DATA</span>
             <span className="px-2 py-1 rounded bg-green-100 text-green-800">Hindi + English</span>
-            <span className="px-2 py-1 rounded bg-blue-100 text-blue-800">61 Demo Cases</span>
+            <span className="px-2 py-1 rounded bg-blue-100 text-blue-800">{ALL_DEMO_CASES.length} Demo Cases</span>
             <span className="px-2 py-1 rounded bg-primary/10 text-primary">12 Statutory Features</span>
           </div>
           <p className="text-xs text-muted-foreground mt-4">

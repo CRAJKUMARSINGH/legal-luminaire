@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DraftSkeleton } from "@/components/ui/skeleton-loaders";
+import { BackendGate } from "@/components/BackendGate";
 
 type RunStatus = "idle" | "uploading" | "running" | "done" | "error";
 type TabId = "draft" | "chat" | "verify";
@@ -222,6 +223,7 @@ export default function AIDraftEngine() {
   };
 
   return (
+    <BackendGate>
     <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -592,5 +594,6 @@ python main.py`}</pre>
         </div>
       )}
     </div>
+    </BackendGate>
   );
 }

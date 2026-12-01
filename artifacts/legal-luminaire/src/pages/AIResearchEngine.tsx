@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ResearchSkeleton } from "@/components/ui/skeleton-loaders";
 import { DocumentProgressIndicator } from "@/components/DocumentProgressIndicator";
+import { BackendGate } from "@/components/BackendGate";
 
 // ── Default query for Case 01 ─────────────────────────────────────────────────
 const DEFAULT_QUERY: ResearchQuery = {
@@ -139,6 +140,7 @@ export default function AIResearchEngine() {
     : accuracyReport.overallScore >= 40 ? "text-amber-600" : "text-red-600";
 
   return (
+    <BackendGate>
     <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
 
       {/* Week 3: Document Pipeline Progress Indicator */}
@@ -502,5 +504,6 @@ export default function AIResearchEngine() {
         </>
       )}
     </div>
+    </BackendGate>
   );
 }

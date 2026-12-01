@@ -91,7 +91,7 @@ export default function VerificationPage() {
             <h2 className="text-base font-bold text-[#18294F] border-b border-[#B48C1E] pb-1 mb-3 flex items-center gap-2">
               <span className="bg-[#18294F] text-[#B48C1E] text-xs px-2 py-0.5 rounded font-semibold">AGENTS 1–4</span>
               Indian &amp; International Standards
-              <span className="ml-auto text-xs font-normal text-[#18294F]/60">23 standards reviewed</span>
+              <span className="ml-auto text-xs font-normal text-[#18294F]/60">{STANDARDS_RESULTS.length} standards reviewed</span>
             </h2>
             <div className="space-y-2">
               {STANDARDS_RESULTS.map((r) => (

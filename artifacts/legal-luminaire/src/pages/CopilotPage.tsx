@@ -11,6 +11,7 @@ import { CitationChip } from "@/features/copilot/CitationChip";
 import { integrationFlags } from "@/lib/featureFlags";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/api-client";
+import { BackendGate } from "@/components/BackendGate";
 
 interface CopilotMessage {
   id: string;
@@ -335,6 +336,7 @@ export function CopilotPage() {
   };
 
   return (
+    <BackendGate>
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
@@ -623,5 +625,6 @@ export function CopilotPage() {
         </div>
       </div>
     </div>
+    </BackendGate>
   );
 }

@@ -12,6 +12,7 @@ import {
   HardHat, Layers, CheckCircle2,
 } from "lucide-react";
 import { Link } from "wouter";
+import { ALL_DEMO_CASES } from "@/data/all-demo-cases";
 
 // ── Creator Data ──────────────────────────────────────────────────────────
 const CREATOR = {
@@ -259,7 +260,7 @@ export default function AboutCreatorPage() {
         </Link>
         <Link href="/demo-browser">
           <Button variant="outline" className="w-full gap-1.5">
-            <Scale className="h-4 w-4" /> 61 Demo Cases
+            <Scale className="h-4 w-4" /> {ALL_DEMO_CASES.length} Demo Cases
           </Button>
         </Link>
         <Link href="/ai-agents">

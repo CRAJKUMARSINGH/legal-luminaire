@@ -10,6 +10,7 @@ import { useCaseContext } from "@/context/CaseContext";
 import { NAV_GROUPS, ALL_NAV_ITEMS } from "@/config/navigation";
 import { Badge } from "@/components/ui/badge";
 import { CopilotPanel } from "@/features/copilot";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,6 +25,9 @@ export function Layout({ children }: LayoutProps) {
     n => n.path !== "/" &&
       (location === n.path || location === `/case/${selectedCase.id}${n.path}`)
   ) || ALL_NAV_ITEMS.find(n => n.path === "/");
+
+  // G-6: per-page <title> ("Dashboard · Legal Luminaire") for tabs/bookmarks.
+  useDocumentTitle(currentNav?.labelEn);
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">

@@ -21,6 +21,7 @@ import { DraftGenerator } from "@/components/draft-generator";
 import { RAJASTHAN_TUTORIAL_PAIRS } from "@/data/rajasthan-tutorial-pairs";
 import type { DraftState } from "@/data/tutorial-pair-types";
 import { ArrowLeft, FileText, Server } from "lucide-react";
+import { BackendGate } from "@/components/BackendGate";
 
 const PRODUCTIVE = new Set<DraftState>(["draft", "review-needed", "ready-for-supervising-advocate"]);
 
@@ -68,6 +69,7 @@ export default function TutorialPairDraftPage() {
 
   if (!pair) {
     return (
+      <BackendGate>
       <div className="p-6 max-w-2xl mx-auto space-y-4" role="status">
         <h1 className="text-xl font-semibold text-foreground">Tutorial pair not found</h1>
         <p className="text-sm text-muted-foreground">
@@ -79,12 +81,14 @@ export default function TutorialPairDraftPage() {
           </Button>
         </Link>
       </div>
+      </BackendGate>
     );
   }
 
   const e = pair.expected;
 
   return (
+    <BackendGate>
     <div className="space-y-6 p-6 max-w-7xl mx-auto">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="space-y-1">
@@ -214,5 +218,6 @@ export default function TutorialPairDraftPage() {
         </div>
       </div>
     </div>
+    </BackendGate>
   );
 }

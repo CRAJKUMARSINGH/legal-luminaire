@@ -344,6 +344,29 @@ export function SafeDraftEditor({
         <p className="hidden print:block">Printing blocked by the Citation Gate.</p>
       ) : (
         <article className="hidden print:block">
+          {/* G-6: PENDING citations hard-block printing entirely (see banner
+              above); this watermark covers the still-exportable case where the
+              draft carries unverified SECONDARY citations. */}
+          {gateResult.matches.some((m) => m.status === "WARN") && (
+            <p
+              aria-hidden
+              style={{
+                position: "fixed",
+                top: "38%",
+                left: 0,
+                right: 0,
+                textAlign: "center",
+                fontSize: "54pt",
+                fontWeight: 700,
+                letterSpacing: "0.1em",
+                color: "rgba(155, 44, 44, 0.14)",
+                transform: "rotate(-18deg)",
+                pointerEvents: "none",
+              }}
+            >
+              UNVERIFIED
+            </p>
+          )}
           <h1>{title}</h1>
           <p>Fact-Fit Gate status · {gateResult.overallStatus}</p>
           <p>Advocate review required before filing · दाखिल करने से पहले अधिवक्ता की समीक्षा आवश्यक है।</p>

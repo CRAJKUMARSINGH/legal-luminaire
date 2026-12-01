@@ -68,16 +68,8 @@ const IntakeExamplesPage      = lazy(() => import("@/pages/IntakeExamplesPage"))
 const TutorialPairsPage       = lazy(() => import("@/pages/TutorialPairsPage"));
 const TutorialPairDraftPage   = lazy(() => import("@/pages/TutorialPairDraftPage"));
 
-// Week 04 Drafting Intake Examples EX-033..EX-041
-const Example33Page = lazy(() => import("@/pages/Example33Page"));
-const Example34Page = lazy(() => import("@/pages/Example34Page"));
-const Example35Page = lazy(() => import("@/pages/Example35Page"));
-const Example36Page = lazy(() => import("@/pages/Example36Page"));
-const Example37Page = lazy(() => import("@/pages/Example37Page"));
-const Example38Page = lazy(() => import("@/pages/Example38Page"));
-const Example39Page = lazy(() => import("@/pages/Example39Page"));
-const Example40Page = lazy(() => import("@/pages/Example40Page"));
-const Example41Page = lazy(() => import("@/pages/Example41Page"));
+// Week 04 Drafting Intake Examples EX-033..EX-041 — one data-driven page (D-3)
+const ExamplePage = lazy(() => import("@/pages/ExamplePage"));
 
 // Phase 3-6 Intelligence Pages
 const CitationGraphPage = lazy(() => import("@/pages/CitationGraphPage"));
@@ -396,16 +388,11 @@ export function Router() {
           {/* Rajasthan Tutorial Samples — 30 intake → repository-draw pairs */}
           <Route path="/tutorial-pairs"       component={() => Wrap(<TutorialPairsPage />,        "TutorialPairsPage")} />
           <Route path="/tutorial-pairs/:id"   component={() => Wrap(<TutorialPairDraftPage />,   "TutorialPairDraftPage")} />
-          {/* Week 04 Drafting Intake Examples */}
-          <Route path="/example-33" component={() => Wrap(<Example33Page />, "Example33Page")} />
-          <Route path="/example-34" component={() => Wrap(<Example34Page />, "Example34Page")} />
-          <Route path="/example-35" component={() => Wrap(<Example35Page />, "Example35Page")} />
-          <Route path="/example-36" component={() => Wrap(<Example36Page />, "Example36Page")} />
-          <Route path="/example-37" component={() => Wrap(<Example37Page />, "Example37Page")} />
-          <Route path="/example-38" component={() => Wrap(<Example38Page />, "Example38Page")} />
-          <Route path="/example-39" component={() => Wrap(<Example39Page />, "Example39Page")} />
-          <Route path="/example-40" component={() => Wrap(<Example40Page />, "Example40Page")} />
-          <Route path="/example-41" component={() => Wrap(<Example41Page />, "Example41Page")} />
+          {/* Week 04 Drafting Intake Examples — one page; old URLs kept as redirects */}
+          <Route path="/example/:id" component={() => Wrap(<ExamplePage />, "ExamplePage")} />
+          {["33", "34", "35", "36", "37", "38", "39", "40", "41"].map((n) => (
+            <Route key={n} path={`/example-${n}`} component={() => <Redirect to={`/example/${n}`} replace />} />
+          ))}
           {featureFlags.hybridStandardsValidity && (
             <Route path="/case/:id/standards-validity"  component={() => CaseScoped(<StandardsValidity />, "StandardsValidity")} />
           )}
