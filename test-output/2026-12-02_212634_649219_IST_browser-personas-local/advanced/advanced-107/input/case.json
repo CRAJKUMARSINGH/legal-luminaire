@@ -1,0 +1,20 @@
+{
+  "id": "advanced-107",
+  "level": "advanced",
+  "seed": 2106,
+  "genre": "insurance-claim",
+  "stage": "Arguments",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case advanced-107. An insurer disputes notice timing after a warehouse flood. Set out the chronology and competing readings of the notification clause. Fictional record contains 20 indexed items.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sampled_routes": [
+    "/brief-workspace",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/verification"
+  ],
+  "draft_engine": "local"
+}

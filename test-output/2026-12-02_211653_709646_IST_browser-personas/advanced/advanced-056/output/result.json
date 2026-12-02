@@ -1,0 +1,36 @@
+{
+  "id": "advanced-056",
+  "status": "passed",
+  "routes_rendered": [
+    "/demo-browser",
+    "/academy",
+    "/case/case-01/deadlines",
+    "/case/case-01/dashboard",
+    "/cases",
+    "/",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/drafting",
+    "/how-to-use",
+    "/tutorial-pairs",
+    "/case/case-01/verification"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case advanced-056. An award allowed delay costs for two of four extensions. Outline possible challenge issues and distinguish the record from assumptions. Fictional record contains 9 indexed items.",
+      "stage": "Appeal",
+      "matter_type": "Arbitration",
+      "language": "Hindi",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 27.297
+}

@@ -1,0 +1,27 @@
+{
+  "id": "advanced-021",
+  "level": "advanced",
+  "seed": 2020,
+  "genre": "employment-wages",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case advanced-021. A worker alleges three missed wage payments. Compare attendance records with payroll and draft a request for reconciliation. Fictional record contains 17 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/verification",
+    "/case/case-01/deadlines",
+    "/demo-browser",
+    "/case/case-01/dashboard",
+    "/case/case-01/drafting",
+    "/tutorial-pairs",
+    "/case/case-01/filing-checklist",
+    "/brief-workspace",
+    "/cases",
+    "/how-to-use",
+    "/"
+  ]
+}

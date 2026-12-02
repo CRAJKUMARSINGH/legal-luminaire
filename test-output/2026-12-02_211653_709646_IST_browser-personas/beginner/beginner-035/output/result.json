@@ -1,0 +1,35 @@
+{
+  "id": "beginner-035",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/drafting",
+    "/how-to-use",
+    "/case/case-01/verification",
+    "/",
+    "/tutorial-pairs",
+    "/case/case-01/deadlines",
+    "/case/case-01/dashboard",
+    "/demo-browser",
+    "/brief-workspace",
+    "/cases",
+    "/academy"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case beginner-035. An insurer disputes notice timing after a warehouse flood. Set out the chronology and competing readings of the notification clause. Fictional record contains 13 indexed items.",
+      "stage": "Arguments",
+      "matter_type": "General",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for insurance-claim. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for insurance-claim. Confirm the chronology and supporting records before review.",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 16.719
+}

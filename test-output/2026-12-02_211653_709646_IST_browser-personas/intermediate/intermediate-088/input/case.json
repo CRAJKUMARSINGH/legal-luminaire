@@ -1,0 +1,27 @@
+{
+  "id": "intermediate-088",
+  "level": "intermediate",
+  "seed": 1087,
+  "genre": "criminal-discharge",
+  "stage": "Charge / Discharge",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case intermediate-088. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 9 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/tutorial-pairs",
+    "/",
+    "/academy",
+    "/brief-workspace",
+    "/case/case-01/deadlines",
+    "/case/case-01/drafting",
+    "/demo-browser",
+    "/cases",
+    "/case/case-01/filing-checklist",
+    "/how-to-use",
+    "/case/case-01/verification"
+  ]
+}

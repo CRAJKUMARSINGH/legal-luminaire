@@ -1,0 +1,35 @@
+{
+  "id": "intermediate-088",
+  "status": "passed",
+  "routes_rendered": [
+    "/tutorial-pairs",
+    "/",
+    "/academy",
+    "/brief-workspace",
+    "/case/case-01/deadlines",
+    "/case/case-01/drafting",
+    "/demo-browser",
+    "/cases",
+    "/case/case-01/filing-checklist",
+    "/how-to-use",
+    "/case/case-01/verification"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case intermediate-088. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 9 indexed items.",
+      "stage": "Charge / Discharge",
+      "matter_type": "General",
+      "language": "Bilingual",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for criminal-discharge. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "Synthetic review brief for criminal-discharge. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 16.953
+}

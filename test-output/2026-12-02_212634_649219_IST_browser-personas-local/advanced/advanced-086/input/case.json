@@ -1,0 +1,20 @@
+{
+  "id": "advanced-086",
+  "level": "advanced",
+  "seed": 2085,
+  "genre": "consumer-defect",
+  "stage": "FIR / Complaint",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-086. A retailer declined to replace a faulty refrigerator. Outline a complaint using the receipt, repair visits, and requested remedy. Fictional record contains 9 indexed items.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sampled_routes": [
+    "/cases",
+    "/demo-browser",
+    "/tutorial-pairs"
+  ],
+  "draft_engine": "local"
+}

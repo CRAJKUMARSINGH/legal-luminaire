@@ -1,0 +1,36 @@
+{
+  "id": "advanced-150",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/drafting",
+    "/",
+    "/academy",
+    "/case/case-01/deadlines",
+    "/demo-browser",
+    "/cases",
+    "/case/case-01/verification",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/dashboard",
+    "/tutorial-pairs",
+    "/brief-workspace"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case advanced-150. A tender committee rejected a technical bid after changing its interpretation of a certificate. Summarize the record and each party's position. Fictional record contains 11 indexed items.",
+      "stage": "Arguments",
+      "matter_type": "Writ",
+      "language": "Hindi",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 27.11
+}

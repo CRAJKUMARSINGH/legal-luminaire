@@ -1,0 +1,20 @@
+{
+  "id": "advanced-061",
+  "level": "advanced",
+  "seed": 2060,
+  "genre": "contract-payment",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-061. A contractor delivered repaired pumps. Two invoices are disputed. Draft a notice that separates admitted work from contested extras. Fictional record contains 5 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/verification",
+    "/academy",
+    "/how-to-use"
+  ],
+  "draft_engine": "local"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "intermediate-076",
+  "level": "intermediate",
+  "seed": 1075,
+  "genre": "criminal-discharge",
+  "stage": "Charge / Discharge",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case intermediate-076. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 4 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/brief-workspace",
+    "/",
+    "/tutorial-pairs"
+  ],
+  "draft_engine": "local"
+}

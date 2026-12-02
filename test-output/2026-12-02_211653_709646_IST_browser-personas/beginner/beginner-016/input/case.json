@@ -1,0 +1,27 @@
+{
+  "id": "beginner-016",
+  "level": "beginner",
+  "seed": 15,
+  "genre": "criminal-discharge",
+  "stage": "Charge / Discharge",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case beginner-016. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 10 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/tutorial-pairs",
+    "/",
+    "/case/case-01/drafting",
+    "/case/case-01/filing-checklist",
+    "/demo-browser",
+    "/cases",
+    "/case/case-01/verification",
+    "/how-to-use",
+    "/brief-workspace",
+    "/case/case-01/dashboard",
+    "/case/case-01/deadlines"
+  ]
+}

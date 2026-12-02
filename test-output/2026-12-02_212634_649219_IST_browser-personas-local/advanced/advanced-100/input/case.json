@@ -1,0 +1,20 @@
+{
+  "id": "advanced-100",
+  "level": "advanced",
+  "seed": 2099,
+  "genre": "criminal-discharge",
+  "stage": "Charge / Discharge",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-100. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 11 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/brief-workspace",
+    "/tutorial-pairs",
+    "/case/case-01/deadlines"
+  ],
+  "draft_engine": "local"
+}

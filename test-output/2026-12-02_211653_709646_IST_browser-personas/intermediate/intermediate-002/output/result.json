@@ -1,0 +1,35 @@
+{
+  "id": "intermediate-002",
+  "status": "passed",
+  "routes_rendered": [
+    "/",
+    "/tutorial-pairs",
+    "/cases",
+    "/case/case-01/drafting",
+    "/brief-workspace",
+    "/case/case-01/dashboard",
+    "/case/case-01/verification",
+    "/case/case-01/filing-checklist",
+    "/demo-browser",
+    "/academy",
+    "/how-to-use"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case intermediate-002. A retailer declined to replace a faulty refrigerator. Outline a complaint using the receipt, repair visits, and requested remedy. Fictional record contains 21 indexed items.",
+      "stage": "FIR / Complaint",
+      "matter_type": "General",
+      "language": "Bilingual",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for consumer-defect. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "Synthetic review brief for consumer-defect. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 17.125
+}

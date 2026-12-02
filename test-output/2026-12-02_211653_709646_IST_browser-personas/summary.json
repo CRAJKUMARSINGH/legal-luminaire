@@ -1,0 +1,34 @@
+{
+  "started_at": "2026-12-02T15:46:53.709646+00:00",
+  "finished_at": "2026-12-02T16:03:54.798365+00:00",
+  "revision": "4b4a7c4811b18169a3236277642ac8e8139f7758",
+  "environment": {
+    "os": "Windows-10-10.0.26100-SP0",
+    "python": "3.11.9",
+    "chromium": "158.0.8127.37",
+    "workers": 6
+  },
+  "build_index_sha256": "d831266c61f8621e568f449bb16388ca23e89969d35c64ff1b988e0e71ec7cf7",
+  "data": "Synthetic case facts and mocked brief responses. Browser UI and downloaded files are observed.",
+  "planned_by_level": {
+    "beginner": 50,
+    "intermediate": 100,
+    "advanced": 150
+  },
+  "completed": 300,
+  "passed": 300,
+  "failed": [],
+  "draft_engine": "mock",
+  "passed_by_level": {
+    "advanced": 150,
+    "beginner": 50,
+    "intermediate": 100
+  },
+  "languages": {
+    "Bilingual": 100,
+    "English": 100,
+    "Hindi": 100
+  },
+  "genres": 12,
+  "case_stages": 8
+}

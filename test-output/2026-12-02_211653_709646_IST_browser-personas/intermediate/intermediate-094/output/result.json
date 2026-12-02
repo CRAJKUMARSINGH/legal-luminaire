@@ -1,0 +1,35 @@
+{
+  "id": "intermediate-094",
+  "status": "passed",
+  "routes_rendered": [
+    "/how-to-use",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/verification",
+    "/brief-workspace",
+    "/case/case-01/deadlines",
+    "/cases",
+    "/tutorial-pairs",
+    "/",
+    "/case/case-01/dashboard",
+    "/demo-browser",
+    "/academy"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case intermediate-094. Residents allege runoff after a site expansion. Organize inspection dates, sampling records, and gaps in the chain of custody. Fictional record contains 22 indexed items.",
+      "stage": "Trial / Evidence",
+      "matter_type": "Writ",
+      "language": "Bilingual",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for environmental-review. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "Synthetic review brief for environmental-review. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 19.438
+}

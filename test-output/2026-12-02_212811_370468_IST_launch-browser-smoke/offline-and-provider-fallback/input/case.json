@@ -1,0 +1,10 @@
+{
+  "suite": "scripts/test_launch_browser.py",
+  "build": "node_modules/.ll-persona-local-final",
+  "checks": [
+    "local review",
+    "mock provider success and fallback",
+    "citation gate",
+    "axe"
+  ]
+}

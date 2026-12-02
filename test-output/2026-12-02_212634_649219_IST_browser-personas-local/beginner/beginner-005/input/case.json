@@ -1,0 +1,20 @@
+{
+  "id": "beginner-005",
+  "level": "beginner",
+  "seed": 4,
+  "genre": "family-maintenance",
+  "stage": "Trial / Evidence",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case beginner-005. Two parents dispute school costs and monthly income. Organize the documents needed for a maintenance hearing. Fictional record contains 15 indexed items.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sampled_routes": [
+    "/tutorial-pairs",
+    "/academy",
+    "/cases"
+  ],
+  "draft_engine": "local"
+}

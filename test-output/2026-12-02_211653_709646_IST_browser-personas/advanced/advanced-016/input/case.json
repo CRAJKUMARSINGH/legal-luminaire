@@ -1,0 +1,27 @@
+{
+  "id": "advanced-016",
+  "level": "advanced",
+  "seed": 2015,
+  "genre": "criminal-discharge",
+  "stage": "Charge / Discharge",
+  "matter_type": "General",
+  "language": "English",
+  "facts": "Synthetic case advanced-016. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 14 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/deadlines",
+    "/cases",
+    "/",
+    "/demo-browser",
+    "/case/case-01/filing-checklist",
+    "/brief-workspace",
+    "/how-to-use",
+    "/academy",
+    "/tutorial-pairs",
+    "/case/case-01/verification",
+    "/case/case-01/dashboard"
+  ]
+}

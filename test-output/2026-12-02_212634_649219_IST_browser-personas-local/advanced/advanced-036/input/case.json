@@ -1,0 +1,20 @@
+{
+  "id": "advanced-036",
+  "level": "advanced",
+  "seed": 2035,
+  "genre": "commercial-delivery",
+  "stage": "Appeal",
+  "matter_type": "General",
+  "language": "English",
+  "facts": "Synthetic case advanced-036. The fictional trial order found only part of a shipment late. Identify issues for appeal and list the documents needed to check the deadline. Fictional record contains 4 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/academy",
+    "/demo-browser",
+    "/cases"
+  ],
+  "draft_engine": "local"
+}

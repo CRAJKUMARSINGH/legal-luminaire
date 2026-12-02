@@ -1,0 +1,35 @@
+{
+  "id": "beginner-029",
+  "status": "passed",
+  "routes_rendered": [
+    "/cases",
+    "/demo-browser",
+    "/case/case-01/drafting",
+    "/case/case-01/filing-checklist",
+    "/tutorial-pairs",
+    "/case/case-01/deadlines",
+    "/how-to-use",
+    "/case/case-01/dashboard",
+    "/academy",
+    "/",
+    "/case/case-01/verification"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case beginner-029. Two parents dispute school costs and monthly income. Organize the documents needed for a maintenance hearing. Fictional record contains 7 indexed items.",
+      "stage": "Trial / Evidence",
+      "matter_type": "General",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for family-maintenance. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for family-maintenance. Confirm the chronology and supporting records before review.",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 19.235
+}

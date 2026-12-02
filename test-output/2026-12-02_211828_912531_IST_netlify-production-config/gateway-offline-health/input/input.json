@@ -1,0 +1,8 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/.netlify/functions/api-gateway/api/v1/health"
+  },
+  "backend_configured": false,
+  "expected_status": 503
+}

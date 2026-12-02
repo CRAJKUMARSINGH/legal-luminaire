@@ -1,0 +1,27 @@
+{
+  "id": "advanced-090",
+  "level": "advanced",
+  "seed": 2089,
+  "genre": "public-procurement",
+  "stage": "Arguments",
+  "matter_type": "Writ",
+  "language": "Bilingual",
+  "facts": "Synthetic case advanced-090. A tender committee rejected a technical bid after changing its interpretation of a certificate. Summarize the record and each party's position. Fictional record contains 11 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/brief-workspace",
+    "/cases",
+    "/case/case-01/drafting",
+    "/demo-browser",
+    "/case/case-01/filing-checklist",
+    "/how-to-use",
+    "/academy",
+    "/case/case-01/deadlines",
+    "/case/case-01/verification",
+    "/",
+    "/tutorial-pairs"
+  ]
+}

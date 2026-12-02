@@ -1,0 +1,20 @@
+{
+  "id": "advanced-081",
+  "level": "advanced",
+  "seed": 2080,
+  "genre": "employment-wages",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-081. A worker alleges three missed wage payments. Compare attendance records with payroll and draft a request for reconciliation. Fictional record contains 21 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/",
+    "/brief-workspace",
+    "/case/case-01/filing-checklist"
+  ],
+  "draft_engine": "local"
+}

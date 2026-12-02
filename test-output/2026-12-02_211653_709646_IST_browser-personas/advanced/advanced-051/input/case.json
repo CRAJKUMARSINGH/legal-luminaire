@@ -1,0 +1,27 @@
+{
+  "id": "advanced-051",
+  "level": "advanced",
+  "seed": 2050,
+  "genre": "criminal-bail",
+  "stage": "Bail",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case advanced-051. A fictional accused has a fixed residence and no prior record. The prosecution alleges witness contact. Summarize both sides of a bail request. Fictional record contains 14 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/verification",
+    "/how-to-use",
+    "/tutorial-pairs",
+    "/brief-workspace",
+    "/academy",
+    "/case/case-01/filing-checklist",
+    "/demo-browser",
+    "/case/case-01/deadlines",
+    "/case/case-01/drafting",
+    "/case/case-01/dashboard",
+    "/cases"
+  ]
+}

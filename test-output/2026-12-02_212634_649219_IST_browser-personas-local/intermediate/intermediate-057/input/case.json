@@ -1,0 +1,20 @@
+{
+  "id": "intermediate-057",
+  "level": "intermediate",
+  "seed": 1056,
+  "genre": "employment-wages",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case intermediate-057. A worker alleges three missed wage payments. Compare attendance records with payroll and draft a request for reconciliation. Fictional record contains 9 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/cases",
+    "/demo-browser",
+    "/how-to-use"
+  ],
+  "draft_engine": "local"
+}

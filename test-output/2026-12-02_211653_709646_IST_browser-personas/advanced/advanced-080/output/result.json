@@ -1,0 +1,36 @@
+{
+  "id": "advanced-080",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/dashboard",
+    "/tutorial-pairs",
+    "/case/case-01/filing-checklist",
+    "/demo-browser",
+    "/brief-workspace",
+    "/cases",
+    "/how-to-use",
+    "/academy",
+    "/case/case-01/deadlines",
+    "/",
+    "/case/case-01/drafting"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case advanced-080. An award allowed delay costs for two of four extensions. Outline possible challenge issues and distinguish the record from assumptions. Fictional record contains 5 indexed items.",
+      "stage": "Appeal",
+      "matter_type": "Arbitration",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for construction-arbitration. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for construction-arbitration. Confirm the chronology and supporting records before review.",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 18.109
+}

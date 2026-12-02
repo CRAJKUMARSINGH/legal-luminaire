@@ -1,0 +1,27 @@
+{
+  "id": "beginner-033",
+  "level": "beginner",
+  "seed": 32,
+  "genre": "employment-wages",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case beginner-033. A worker alleges three missed wage payments. Compare attendance records with payroll and draft a request for reconciliation. Fictional record contains 4 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/cases",
+    "/tutorial-pairs",
+    "/demo-browser",
+    "/academy",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/dashboard",
+    "/",
+    "/how-to-use",
+    "/case/case-01/drafting",
+    "/case/case-01/deadlines",
+    "/case/case-01/verification"
+  ]
+}
