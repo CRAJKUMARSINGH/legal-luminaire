@@ -264,7 +264,6 @@ export default function Home() {
             <div className="flex-1">
               <p className="font-semibold text-foreground flex items-center gap-2">
                 Rajasthan Tutorial Samples
-                <Badge variant="outline" className="text-[10px]">30 pairs</Badge>
               </p>
               <p className="text-xs text-muted-foreground">
                 District &amp; High Court intake → repository-draw samples (beginner → expert).

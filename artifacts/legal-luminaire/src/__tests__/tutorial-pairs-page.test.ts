@@ -4,7 +4,7 @@
  * The repo has no DOM render harness (no jsdom/testing-library), so this is a
  * static proof of the full chain, mirroring __tests__/landing-link-integrity:
  *   Home.tsx  --href="/tutorial-pairs"-->  routes.tsx  --path-->  TutorialPairsPage
- *   TutorialPairsPage  --imports-->  RAJASTHAN_TUTORIAL_PAIRS (30 pairs)
+ *   TutorialPairsPage  --imports-->  RAJASTHAN_TUTORIAL_PAIRS
  */
 import { describe, it, expect } from "vitest";
 import TutorialPairsPage from "@/pages/TutorialPairsPage";
@@ -13,9 +13,11 @@ import { RAJASTHAN_TUTORIAL_PAIRS } from "@/data/rajasthan-tutorial-pairs";
 import { read, resolves } from "./helpers/route-universe";
 
 describe("tutorial samples visible through the landing page", () => {
-  it("the samples page compiles and is wired to the 30-pair corpus", () => {
+  it("the samples page compiles and includes the latest tutorial pairs", () => {
     expect(TutorialPairsPage).toBeDefined();
-    expect(RAJASTHAN_TUTORIAL_PAIRS.length).toBe(30);
+    expect(RAJASTHAN_TUTORIAL_PAIRS.map(({ id }) => id)).toEqual(
+      Array.from({ length: 33 }, (_, index) => `TP-RJ-${String(index + 1).padStart(2, "0")}`),
+    );
   });
 
   it("routes.tsx serves /tutorial-pairs via TutorialPairsPage", () => {

@@ -1,10 +1,28 @@
 import { defineConfig } from "vite";
+import { readFile, writeFile } from "node:fs/promises";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const outputDirectory = path.resolve(__dirname, "dist/public");
+const netlifyBackend = process.env.NETLIFY_BACKEND_ORIGIN?.trim();
+let netlifyApiRewrite: string | undefined;
+if (netlifyBackend) {
+  const backend = new URL(netlifyBackend);
+  if (backend.protocol !== "https:" || backend.pathname !== "/" ||
+      backend.username || backend.password || backend.search || backend.hash) {
+    throw new Error("NETLIFY_BACKEND_ORIGIN must be an HTTPS origin without credentials or a path.");
+  }
+  netlifyApiRewrite = `/api/* ${backend.origin}/api/:splat 200!`;
+}
+const backendProxy = {
+  "/api": {
+    target: process.env.VITE_BACKEND_URL || "http://127.0.0.1:8000",
+    changeOrigin: true,
+  },
+};
 
 export default defineConfig({
   plugins: [
@@ -16,6 +34,16 @@ export default defineConfig({
       }
     }),
     tailwindcss(),
+    {
+      name: "netlify-api-rewrite",
+      apply: "build",
+      async writeBundle({ dir }) {
+        if (!netlifyApiRewrite) return;
+        const redirects = path.join(dir ?? outputDirectory, "_redirects");
+        const existing = await readFile(redirects, "utf8");
+        await writeFile(redirects, `${netlifyApiRewrite}\n${existing}`);
+      },
+    },
   ],
   resolve: {
     alias: { "@": path.resolve(__dirname, "src") },
@@ -23,16 +51,18 @@ export default defineConfig({
   },
   root: __dirname,
   build: {
-    outDir: path.resolve(__dirname, "dist/public"),
+    outDir: outputDirectory,
     emptyOutDir: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ["react", "react-dom"],
-          router: ["wouter"],
-          ui: ["@radix-ui/react-dialog", "@radix-ui/react-select", "lucide-react"],
-          utils: ["clsx", "tailwind-merge", "date-fns"],
-        }
+        manualChunks(id) {
+          const module = id.replaceAll("\\", "/");
+          if (/\/node_modules\/(?:react|react-dom|scheduler)\//.test(module)) return "react-runtime";
+          if (/\/node_modules\/(?:@radix-ui\/[^/]+|lucide-react)\//.test(module)) return "ui";
+          if (/\/node_modules\/(?:clsx|tailwind-merge|date-fns)\//.test(module)) return "utils";
+          if (/\/node_modules\/wouter\//.test(module)) return "router";
+        },
+        onlyExplicitManualChunks: true,
       }
     },
     // Production source maps multiplied the already large multi-route bundle
@@ -43,16 +73,12 @@ export default defineConfig({
   server: {
     port: 5173,
     host: "0.0.0.0",
-    proxy: {
-      "/api/legal": {
-        target: process.env.VITE_BACKEND_URL || "http://127.0.0.1:8000",
-        changeOrigin: true,
-      },
-    },
+    proxy: backendProxy,
     fs: {
       allow: [__dirname, path.resolve(__dirname, "../../node_modules")],
     },
   },
+  preview: { proxy: backendProxy },
   optimizeDeps: {
     include: ["react", "react-dom", "wouter", "@radix-ui/react-dialog",
       "@radix-ui/react-select", "lucide-react", "clsx", "tailwind-merge", "date-fns"]

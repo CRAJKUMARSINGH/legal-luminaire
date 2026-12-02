@@ -51,8 +51,8 @@ export function Layout({ children }: LayoutProps) {
               {selectedCase.isDemo && (
                 <Badge variant="fatal" className="text-[10px] font-black tracking-wider border-dashed">
                   SYNTHETIC
-                  <span className="opacity-70 ml-0.5">/ कृत्रिम</span>
-                  <span className="ml-1 opacity-60">DEMO</span>
+                  <span className="ml-0.5">/ कृत्रिम</span>
+                  <span className="ml-1">DEMO</span>
                 </Badge>
               )}
             </div>
@@ -61,13 +61,13 @@ export function Layout({ children }: LayoutProps) {
             {(isDemoMode || selectedCase.isDemo) && (
               <span
                 data-testid="demo-badge"
-                className="inline-flex items-center gap-1 text-[9px] font-black tracking-widest bg-amber-500 text-white px-2.5 py-1 rounded-full shadow-lg"
+                className="inline-flex items-center gap-1 text-[9px] font-black tracking-widest bg-amber-300 text-amber-950 px-2.5 py-1 rounded-full shadow-lg"
                 title="कृत्रिम / डेमो डेटा — Synthetic demo data, not for filing"
               >
                 SYNTHETIC / DEMO
               </span>
             )}
-            <span className="hidden md:inline text-[9px] font-black tracking-widest bg-emerald-600 text-white px-2.5 py-1 rounded-full shadow-lg">
+            <span className="hidden md:inline text-[9px] font-black tracking-widest bg-emerald-700 text-white px-2.5 py-1 rounded-full shadow-lg">
               NATIONAL BETA 2026
             </span>
             <span className="hidden md:inline text-[10px] bg-accent text-accent-foreground px-2.5 py-1 rounded-full font-bold">

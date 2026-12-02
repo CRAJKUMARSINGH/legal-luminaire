@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/ui/empty-state";
+import { DraftOutputPreview } from "@/components/DraftOutputPreview";
 import { DraftSkeleton } from "@/components/ui/skeleton-loaders";
 import { BackendGate } from "@/components/BackendGate";
 
@@ -316,7 +317,8 @@ python main.py`}</pre>
 
       {/* ── DRAFT TAB ── */}
       {tab === "draft" && (
-        <div className="space-y-4">
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          <div className="min-w-0 space-y-4">
           {/* File upload */}
           <div className="bg-card border border-border rounded-xl p-4 space-y-3">
             <h2 className="text-sm font-semibold flex items-center gap-2">
@@ -439,18 +441,22 @@ python main.py`}</pre>
             </div>
           )}
 
-          {/* Output */}
+          </div>
+          <div className="min-w-0 xl:sticky xl:top-4">
+          {!result?.draft && (
+            <DraftOutputPreview text="" emptyMessage="Run research or drafting to see the output here." />
+          )}
           {result?.draft && (
             <div ref={outputRef} className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="flex items-center justify-between p-4 border-b border-border bg-muted/30">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-border bg-muted/30">
                 <div>
-                  <h2 className="text-sm font-bold">Generated Output</h2>
+                  <h2 className="text-sm font-bold">Output preview</h2>
                   <p className="text-xs text-muted-foreground">
                     {result.doc_count > 0 ? `RAG: ${result.doc_count} chunks · ` : ""}
-                    {mode === "draft" ? "Court-ready Hindi discharge application" : "Research report"}
+                    {mode === "draft" ? "Generated Hindi draft for review" : "Research report"}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button onClick={copyDraft} variant="outline" size="sm" className="gap-1.5 text-xs">
                     <Copy className="w-3 h-3" /> Copy
                   </Button>
@@ -462,13 +468,14 @@ python main.py`}</pre>
                   </Button>
                 </div>
               </div>
-              <div className="p-5 max-h-[70vh] overflow-y-auto">
-                <pre className="hindi-text text-sm leading-loose whitespace-pre-wrap font-serif text-foreground">
+              <div role="region" aria-label="Draft text" tabIndex={0} className="p-5 max-h-[70vh] overflow-auto">
+                <pre className="hindi-text text-sm leading-loose whitespace-pre-wrap break-words font-serif text-foreground">
                   {result.draft}
                 </pre>
               </div>
             </div>
           )}
+          </div>
         </div>
       )}
 

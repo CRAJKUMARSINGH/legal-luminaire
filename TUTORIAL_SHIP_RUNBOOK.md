@@ -1,5 +1,17 @@
 # Tutorial ship runbook
 
+## Current workflow
+
+The library uses 33 canonical Rajasthan JSON fixtures shared by Brief Workspace and Tutorial Samples. CI validates the fixture manifest, trap index, and offline hand-off.
+
+Run `node scripts/smoke-api.mjs <frontend-origin>` from the repository root to check proxy routing, provider configuration, and index readiness. Add `--require-auth` for deployments that require sign-in or API credentials for case access. The check sends no credentials or case data.
+
+For a Netlify preview with a hosted FastAPI backend, set `NETLIFY_BACKEND_ORIGIN` to the backend's approved HTTPS origin in that preview's build environment. Leave `VITE_API_URL` unset for same-origin `/api/v1` requests. The build adds the API rewrite ahead of the SPA catch-all. For Vite dev or preview, set `VITE_BACKEND_URL` to the backend origin if it differs from `http://127.0.0.1:8000`.
+
+On a temporary deployment, first check that `GET /api/v1/health` returns HTTP 200 with JSON and `status: "ok"`. An HTML response usually means the frontend's SPA rewrite handled the request. Verify that the worked example remains visible offline and that Retry enables the live drafting panel when the backend returns. Use a synthetic Hindi brief to verify the selected stage, Devanagari preview, and review Markdown. Verify a `PENDING` source blocks the download. Record which target and backend were exercised, and whether the provider was live or mocked.
+
+## Historical launch plan
+
 Consolidated plan for landing the Rajasthan tutorial corpus (30 pairs) on `main`,
 closing the missing-live-URL gap, and gating the drafting hand-off.
 

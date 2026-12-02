@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { useBackendAvailable } from "@/hooks/useBackendAvailable";
 
 /**
@@ -7,7 +8,7 @@ import { useBackendAvailable } from "@/hooks/useBackendAvailable";
  * that call /api/v1/... so the static demo never appears broken (D-2).
  */
 export function BackendGate({ children }: { children: ReactNode }) {
-  const state = useBackendAvailable();
+  const { state, retry } = useBackendAvailable();
 
   if (state === "checking") {
     return (
@@ -19,11 +20,13 @@ export function BackendGate({ children }: { children: ReactNode }) {
 
   if (state === "down") {
     return (
-      <div role="status" className="rounded border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900">
-        This feature needs the local backend. Run it on <code>127.0.0.1:8000</code> and set{" "}
-        <code>VITE_API_URL</code>. Demo content stays fully available.
-        <br />
-        इस सुविधा के लिए स्थानीय बैकएंड आवश्यक है। डेमो सामग्री पूरी तरह उपलब्ध है।
+      <div className="space-y-2 rounded border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900">
+        <p role="status">
+          This feature needs a reachable Legal Luminaire backend. Demo content stays available.
+          <br />
+          <span lang="hi">इस सुविधा के लिए चालू बैकएंड आवश्यक है। डेमो सामग्री उपलब्ध है।</span>
+        </p>
+        <Button type="button" size="sm" variant="outline" onClick={retry}>Retry / पुनः प्रयास</Button>
       </div>
     );
   }

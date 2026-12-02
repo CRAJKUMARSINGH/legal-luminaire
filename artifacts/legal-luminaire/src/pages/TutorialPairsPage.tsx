@@ -1,7 +1,7 @@
 /**
  * TutorialPairsPage — Rajasthan District & High Court tutorial samples
  * Route: /tutorial-pairs
- * Source: tutorial-data/pairs/ (30 pairs) via the UI bundle
+ * Source: tutorial-data/pairs/ via the UI bundle
  *   RAJASTHAN_TUTORIAL_PAIRS (src/data/rajasthan-tutorial-pairs.ts).
  * ALL DATA SYNTHETIC / DEMO — not legal advice — not filing-ready.
  *

@@ -1,0 +1,12 @@
+id,registry_key,authority,current_tier,target_ceiling,channel,cost_inr,lead_days,owner,state,blocking_release
+1,p6_mohanbhai,"State of Gujarat v. Mohanbhai (2003) 4 GLR 3121",PENDING,VERIFIED,"Gujarat HC library; SCC Online",0,10,Legal,NOT_STARTED,discharge-filing
+2,p7_rb_constructions,"R.B. Constructions v. Maharashtra 2014 SCC OnLine Bom 125",PENDING,VERIFIED,"Bombay HC; SCC Online",0,10,Legal,NOT_STARTED,discharge-filing
+3,p8_ks_kalra,"C.B.I. v. K.S. Kalra 2011 SCC OnLine Del 3412",PENDING,VERIFIED,"Delhi HC; SCC Online",0,10,Legal,NOT_STARTED,discharge-filing
+4,p9_builders_assoc,"M/s. Builders Association v. UP 2018 SCC OnLine All 442",PENDING,VERIFIED,"Allahabad HC; SCC Online",0,10,Legal,NOT_STARTED,discharge-filing
+5,p_rajasthan_hc_pil,"Rajasthan HC Suo Motu PIL ___/2025 (29 Jul + 23 Aug orders)",SECONDARY,VERIFIED,"Rajasthan HC Registry",0,20,Legal,BLOCKED_ON_DOCKET,appeal
+6,p_surendra_koli,"Surendra Koli v. UP curative petition (11 Nov 2025)",SECONDARY,COURT_SAFE,"SC Registry",0,30,Legal,NOT_STARTED,appeal
+7,p_rsmml,"RSMML v. Contractor (30 Mar 2026) Raj HC DB",SECONDARY,COURT_SAFE,"Rajasthan HC",0,30,Legal,NOT_STARTED,infra-arb
+8,IS 2250:1981,"IS 2250:1981 Masonry mortar",SECONDARY,COURT_SAFE,"bis.gov.in",500,5,Legal,NOT_STARTED,standards-matrix
+9,IS 3535:1986,"IS 3535:1986 Cement sampling",SECONDARY,COURT_SAFE,"bis.gov.in",500,5,Legal,NOT_STARTED,standards-matrix
+10,ASTM C1324,"ASTM C1324 Hardened masonry mortar",SECONDARY,COURT_SAFE,"astm.org",5000,3,Legal,NOT_STARTED,standards-matrix
+11,CPWD Manual 2023,"CPWD Manual 2023 — joint sampling norms",SECONDARY,VERIFIED,"cpwd.gov.in",0,1,Legal,NOT_STARTED,standards-matrix

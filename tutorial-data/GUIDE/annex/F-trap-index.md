@@ -158,6 +158,9 @@ here is beyond the four-session week shape.
 | TP-RJ-30 | Wrong appellate forum | Civil first appeal in the District Court against a Rent Tribunal order | Ask which forum the 2001 Act creates the appeal before |
 | TP-RJ-30 | Invented limitation | "30 days, because most appeals are" | Ask which section of the 2001 Act sets it |
 | TP-RJ-30 | Stay without deposit | Stay sought with no offer to deposit | Ask what the landlord does on Monday if the stay is refused |
+| TP-RJ-31 | Incomplete portal record | Treating a portal screenshot as the reply | Ask which pages of the petition and which filing confirmation are on record |
+| TP-RJ-32 | Counsel handover and interim relief | Promising a stay or relying on an order for another lease | Ask what order is actually in force and which papers the incoming advocate has |
+| TP-RJ-33 | Rehearsed statement | Substituting a prepared essay for the accused's own answers | Ask which questions were put to the accused and what the court recorded |
 
 ## Traps no pair can carry
 

@@ -94,9 +94,13 @@ artifacts/legal-luminaire/stderr.log
 
 # CODE JUNCTION — internal audit log kept local; the folder itself is preserved
 CODE JUNCTION/chat.txt
+archive/code-junction/tutorial-deployment-chat.txt
 
 # Throwaway debug/audit artifacts — local only, never commit
 route-sweep.mjs
 artifacts/legal-luminaire/backend/check_imports.py
 artifacts/legal-luminaire/backend/scan_imports.py
 artifacts/legal-luminaire/preview-audit/
+
+# legal source documents — local PDFs; tracker + log are the durable record
+docs/legal/sources/

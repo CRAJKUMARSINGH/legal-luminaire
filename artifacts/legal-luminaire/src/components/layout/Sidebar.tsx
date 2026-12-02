@@ -42,7 +42,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           </div>
         </div>
         {item.badge && (
-          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-sm ${item.badge === "NEW" ? "bg-emerald-500 text-white" : item.badge === "DEMO" ? "bg-amber-500 text-white" : "bg-red-500 text-white"}`}>
+          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-sm ${item.badge === "NEW" ? "bg-emerald-700 text-white" : item.badge === "DEMO" ? "bg-amber-300 text-amber-950" : "bg-red-700 text-white"}`}>
             {item.badge}
           </span>
         )}
@@ -119,7 +119,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
                   <p className="text-[10px] text-sidebar-accent-foreground opacity-80">अधिवक्ता शोध मंच</p>
-                  <span className="text-[8px] bg-emerald-500/20 text-emerald-500 px-1 rounded border border-emerald-500/30 font-bold tracking-tighter animate-pulse">BETA</span>
+                  <span className="text-[8px] bg-emerald-900 text-emerald-100 px-1 rounded border border-emerald-500/30 font-bold tracking-tighter">BETA</span>
                 </div>
               </div>
             </div>

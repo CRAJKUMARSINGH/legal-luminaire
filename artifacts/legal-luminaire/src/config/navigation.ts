@@ -115,6 +115,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { path: "/bilingual-generator", label: "द्विभाषी जनरेटर", labelEn: "Bilingual Generator", icon: Languages, caseScoped: false, badge: "NEW" },
       { path: "/matter-drafting-studio", label: "वाद प्रारूप स्टूडियो", labelEn: "Matter Drafting Studio", icon: FileText, caseScoped: true, badge: "NEW" },
+      { path: "/brief-workspace", label: "केस सार", labelEn: "Brief Workspace", icon: FileText, caseScoped: false },
       { path: "/draft-template-library", label: "ड्राफ्ट टेम्पलेट लाइब्रेरी", labelEn: "Template Library", icon: BookOpen, caseScoped: true, badge: "NEW" },
       { path: "/ai-draft-engine", label: "AI ड्राफ्ट इंजन", labelEn: "AI Draft Engine",    icon: Sparkles, caseScoped: true },
       { path: "/safe-draft",      label: "सेफ ड्राफ्ट",   labelEn: "Safe Draft Editor", icon: ShieldCheck, caseScoped: true, badge: "NEW" },

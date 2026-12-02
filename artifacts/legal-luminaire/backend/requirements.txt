@@ -1,15 +1,15 @@
-fastapi>=0.115,<0.116
-starlette>=0.41,<0.42
+fastapi>=0.165.0,<0.166
+starlette>=1.6.0,<2
 uvicorn[standard]>=0.29.0
-python-multipart>=0.0.9
+python-multipart>=0.0.34,<0.1
 pydantic>=2.7.0
 pydantic-settings>=2.3.0
 
 # LangChain core — let crewai resolve compatible versions
-langchain>=0.3.21
+langchain>=1.3.9,<2
 langchain-openai>=0.2.0
 langchain-community>=0.3.21
-langchain-core>=0.3.0
+langchain-core>=1.3.3,<2
 langchain-text-splitters>=0.3.0
 
 # CrewAI multi-agent
@@ -17,15 +17,15 @@ langchain-text-splitters>=0.3.0
 # Run: py -3.13 -m venv .venv313 && .venv313\Scripts\pip install crewai crewai-tools
 # Installed: crewai==1.15.27, crewai-tools==1.15.27 in .venv313
 crewai>=1.0.0  # Python 3.13 venv only (.venv313)
-crewai-tools>=1.0.0  # Python 3.13 venv only (.venv313)
+crewai-tools>=1.15.1,<2  # Python 3.13 venv only (.venv313)
 
 # Vector DB — installed in .venv (Python 3.14): chromadb==1.5.9
-chromadb>=0.6.3
+chromadb>=1.5.9,<2
 
 # Document loaders
-pypdf>=5.4.0
+pypdf>=6.21.4,<8
 python-docx>=1.0.0
-pillow>=11.0.0
+pillow>=13.0.0,<14
 pytesseract>=0.3.10
 
 # Google Gemini (Omni-Modal extraction)
@@ -34,28 +34,28 @@ google-generativeai>=0.8.0
 
 # Web search / verification
 tavily-python>=0.3.0
-requests>=2.32.4
+requests>=2.33.0,<3
 beautifulsoup4>=4.12.0
 
 # Embeddings (OpenAI + SBERT local)
 openai>=1.50.0
 tiktoken>=0.7.0
-sentence-transformers>=3.4.1
+sentence-transformers>=5.6.0,<7
 langchain-huggingface>=0.1.0
 
 # Hybrid BM25 retrieval
 rank-bm25>=0.2.2
 
 # Utilities
-python-dotenv>=1.1.0
+python-dotenv>=1.2.2,<2
 aiofiles>=23.0.0
 httpx>=0.28.1
-PyJWT[crypto]>=2.8.0
+PyJWT[crypto]>=2.15.0,<3
 scikit-learn>=1.5.0
 numpy>=1.26.0
-fpdf2>=2.8.0
+fpdf2>=2.8.8,<3
 
 # Week 5: Testing dependencies
-pytest>=8.2.0
-pytest-asyncio>=0.23.0
-anyio>=4.4.0
+pytest>=9.0.3,<10
+pytest-asyncio>=1.3.0,<2
+anyio>=4.14.2,<5

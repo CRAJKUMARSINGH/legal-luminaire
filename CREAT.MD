@@ -2,6 +2,28 @@
 
 Newest entries first. This file is the project's session chat log and is refreshed automatically every 12 minutes by a scheduled task (see [README.md](README.md) §Standing Orders). Prior entries are never deleted.
 
+### Session: 2026-12-02 — Archive guidance applied
+
+- Added removal of browser-saved Brief Workspace examples and a read-only API deployment smoke command from the reviewed archive patches. Removed five redundant archive copies after checking their contents against `ae565d3`.
+
+### Session: 2026-12-02 — Platform enrichment inbox cleanup
+
+- Moved reviewed evidence to `archive/code-junction/` and open patches to its `backlog/` folder. The `CODE JUNCTION/` inbox retains `.gitkeep` for new platform handoffs.
+- Carried forward the deployment health check, offline tutorial guidance, and the Hindi stage/export verification in the active runbook and browser smoke test.
+
+### Session: 2026-12-02 — CODE JUNCTION enrichment
+
+- Applied the compatible backend retry, request tracing, route rendering, workspace lookup, and CSP parity patches. Added a Markdown download for the paired-example library.
+- Recorded the decision for every source file in the [CODE JUNCTION enrichment review](docs/CODE_JUNCTION_ENRICHMENT.md).
+
+### Session: 2026-12-02 — Agent work reconciliation
+
+- Fetched GitHub, fast-forwarded the working branch ten commits to `origin/main` (`ae565d3`), and reapplied the local drafting work. Resolved overlap in the route table and tutorial hand-off. The detached Kilo checkout was clean.
+- Consolidated the two brief entry points into Brief Workspace. Kept the prior prototype URL and browser-saved pairs compatible, and used the existing citation gate for review export. Verified the brief provider receives redacted inputs in a mocked backend test.
+- Imported three validated December tutorial pairs from `errata-and-brief-draft`. The library and drafting workspace now share the same JSON fixtures for all 33 Rajasthan examples. The live hand-off requires a healthy backend and the worked example remains available offline.
+- Kept the FastAPI runtime and its current storage contracts. The side branch's Node skeleton, storage migration, and deploy proxy still need independent validation. The legal source promotion record remains pending.
+- TypeScript, Ruff, the production build, 431 frontend tests, backend regression tests, and the Chrome smoke test passed. Generation tests used synthetic fixtures and a mocked provider.
+
 ### Session: 2026-11-30 — Tutorial hand-off gate, live URL & demo-count reconciliation
 
 - **Path B for the tutorial hand-off** landed as `cac5cc9`: `artifacts/legal-luminaire/src/pages/TutorialPairDraftPage.tsx` now gates the live engine panel behind an explicit `VITE_API_URL` and shows a "requires local backend" notice instead of POSTing into the SPA catch-all — the public static deploy can't reach `POST /api/v1/legal/draft` and the CSP only allows `127.0.0.1:8000`.

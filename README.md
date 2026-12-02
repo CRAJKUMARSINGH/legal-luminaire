@@ -67,6 +67,8 @@ Consider the forensic standards guard. In real construction-defect defence, the 
 
 ## 📸 Demo / Screenshots
 
+![Legal Luminaire home with the citation-tier legend and synthetic demo entry points](docs/submission/screenshots/01_home_dashboard.png)
+
 | | |
 |---|---|
 | ![Document ingest with PII redaction before AI processing](docs/submission/screenshots/02_smart_ingest_redaction.png) | ![Copilot answering from source-cited holdings](docs/submission/screenshots/03_grounded_copilot.png) |
@@ -209,7 +211,8 @@ The seeder uploads one labelled synthetic report into the `synthetic-constructio
 | `CORS_ORIGINS` | Allowed frontend origins | Production |
 | `APP_ENV` | `development` or `production` | Deployment |
 | `HALLUCINATION_THRESHOLD` | Block output above this ungrounded ratio | Optional (default 0.25) |
-| `VITE_API_URL` | FastAPI backend origin for live research/drafting (e.g. `http://127.0.0.1:8000`). Unset → `/api/v1`. The tutorial "Open in Drafting Studio" hand-off stays gated behind a "requires local backend" notice until this is set | Optional |
+| `VITE_API_URL` | Full API base for live research and drafting, e.g. `http://127.0.0.1:8000/api/v1`. Defaults to same-origin `/api/v1`. The tutorial hand-off checks backend health and keeps worked examples available offline. | Optional |
+| `NETLIFY_BACKEND_ORIGIN` | Approved HTTPS backend origin for Netlify builds. Adds a same-origin `/api/*` proxy before the frontend route fallback. | Optional |
 
 **Frontend feature flags** (all default **off**; override with `VITE_FF_*=true`):
 
@@ -288,6 +291,7 @@ These rules are permanent and apply to every future change:
 1. **Rolling session log.** The project's session chat log is kept in [CREAT.MD](CREAT.MD) and refreshed **every 12 minutes** by a scheduled task. Newest entries go at the top; prior entries are never deleted.
 2. **Keep folders, even when empty.** Directories are never removed for being empty. Empty folders are preserved with a `.gitkeep` placeholder so they survive version control and cleanup.
 3. **Protected folders.** `Attached_Assets/` and `CODE-JUNCTION/` are protected: they must always exist and must never be altered adversely, even if empty.
+4. **Platform enrichment inbox.** `CODE JUNCTION/` is temporary space for new platform handoffs and patches awaiting review. Apply compatible guidance in the code, tests, or active runbooks. Keep unresolved patches and unique evidence needed to close them in the [enrichment archive](archive/code-junction). Remove verified duplicate copies and record the disposition in the [enrichment review](docs/CODE_JUNCTION_ENRICHMENT.md). Keep `.gitkeep` in the inbox.
 
 ---
 
