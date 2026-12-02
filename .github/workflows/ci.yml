@@ -286,30 +286,32 @@ jobs:
           test -f docs/enrichment/WEEK13_KIRO_COMPETITION_LOCK.md
           echo "  [OK] docs/enrichment/WEEK13_KIRO_COMPETITION_LOCK.md present"
 
-      - name: Verify Netlify Content-Security-Policy parity
+      - name: "Security: CSP permits same-origin API and nothing else"
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          import tomllib
+          set -e
+          CSP=$(grep -oP 'Content-Security-Policy = "\K[^"]+' netlify.toml)
+          echo "$CSP" | grep -q "connect-src 'self';" || { echo "FAIL: connect-src must be 'self' only"; exit 1; }
+          echo "$CSP" | grep -q "frame-ancestors 'none'" || { echo "FAIL: frame-ancestors missing"; exit 1; }
+          if echo "$CSP" | grep -q "127.0.0.1"; then echo "FAIL: dev origin left in production CSP"; exit 1; fi
+          echo "CSP: OK"
 
-          header = "Content-Security-Policy"
-          app = Path("artifacts/legal-luminaire")
-          policies = []
-          for path in (Path("netlify.toml"), app / "netlify.toml"):
-              config = tomllib.loads(path.read_text(encoding="utf-8"))
-              values = [entry["values"][header] for entry in config.get("headers", [])
-                        if entry["for"] == "/*" and header in entry["values"]]
-              assert len(values) == 1, f"Expected one site-wide CSP in {path}"
-              policies.extend(values)
+      - name: "Security: API proxy precedes the SPA catch-all"
+        run: |
+          set -e
+          grep -qE 'from[[:space:]]*=[[:space:]]*"/api/\*"' netlify.toml \
+            || { echo "FAIL: no /api/* proxy rule in netlify.toml"; exit 1; }
+          awk '/from[[:space:]]*=[[:space:]]*"\/api\/\*"/{if(!a)a=NR} /from[[:space:]]*=[[:space:]]*"\/\*"/{if(!s)s=NR} END{exit !(a && s && a < s)}' netlify.toml \
+            || { echo "FAIL: the /api/* proxy must precede the SPA catch-all"; exit 1; }
+          echo "API proxy order: OK"
 
-          published_headers = (app / "dist/public/_headers").read_text(encoding="utf-8")
-          matches = [line.strip().partition(":")[2].strip() for line in published_headers.splitlines()
-                     if line.strip().startswith(f"{header}:")]
-          assert len(matches) == 1, "Expected one CSP in the published _headers file"
-          assert policies[0] == policies[1] == matches[0], "Netlify CSP values differ"
-          directives = {directive.strip() for directive in policies[0].split(";")}
-          assert "frame-ancestors 'none'" in directives, "Site must keep its framing policy"
-          PY
+      - name: "Deploy: base directory must be blank (single root netlify.toml)"
+        run: |
+          set -e
+          if [ -f artifacts/legal-luminaire/netlify.toml ]; then
+            echo "FAIL: artifacts/legal-luminaire/netlify.toml exists — it ships no CSP/HSTS headers. Delete it and leave the Netlify base directory blank."
+            exit 1
+          fi
+          echo "Single netlify.toml: OK"
 
       - name: "Week 13: Protected source files integrity check"
         run: |

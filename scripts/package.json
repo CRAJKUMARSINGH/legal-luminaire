@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "research": "tsx research_daemon.ts",
+    "research:sync": "tsx phase2_improvement_pipeline.ts",
+    "research:dev": "tsx watch research_daemon.ts",
     "seed-demo": "tsx seed-demo-data.ts",
     "test:seed-demo": "tsx --test seed-demo-data.test.ts",
     "validate-tutorial-pairs": "tsx ./validate-tutorial-pairs.ts"

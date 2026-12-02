@@ -36,12 +36,14 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional
 
+from config import settings
+
 logger = logging.getLogger(__name__)
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
 _SERVICES_DIR = Path(__file__).parent
 _RULES_PATH   = _SERVICES_DIR / "limitation_rules.json"
-_CASES_DIR    = _SERVICES_DIR.parent / "uploaded_cases"
+_CASES_DIR    = settings.case_docs_path
 
 # ── Working-day approximation factor ──────────────────────────────────────────
 # No court-holiday calendar is embedded.  Rules with period_basis="working" use

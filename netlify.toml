@@ -6,10 +6,12 @@
 #
 # Companion prod files:
 #   - artifacts/legal-luminaire/public/_redirects  (SPA + legacy flat paths)
-#   - artifacts/legal-luminaire/public/_headers    (same headers, sub-dir deploys)
 #   - artifacts/legal-luminaire/public/robots.txt
 #   - artifacts/legal-luminaire/public/sitemap.xml
-#   - artifacts/legal-luminaire/netlify.toml       (sub-directory deploy fallback)
+#
+# This file is the ONLY header source. Do not add [[headers]] blocks elsewhere
+# (no public/_headers, no sub-directory netlify.toml) — CI asserts the CSP value
+# here, and a duplicate copy drifts silently.
 # ============================================================================
 
 [build]
@@ -25,6 +27,17 @@
   PNPM_FLAGS      = "--no-frozen-lockfile"
   NPM_FLAGS       = "--version"
   CI              = "true"
+
+# API proxy — MUST precede the SPA catch-all: Netlify evaluates these rules
+# top-to-bottom and first match wins, and netlify.toml rules shadow
+# public/_redirects entirely. Same-origin keeps the CSP at connect-src 'self'
+# and keeps SameSite=Lax cookies valid (no CORS, no SameSite=None). Do NOT set
+# Domain= on ll_session — the browser only ever sees this Netlify origin.
+[[redirects]]
+  from   = "/api/*"
+  to     = "https://legal-luminaire-api.fly.dev/api/:splat"
+  status = 200
+  force  = true
 
 # SPA catch-all — every client-side route returns index.html
 [[redirects]]
@@ -55,9 +68,18 @@
 # Content-Security-Policy — applied separately to allow precise control.
 # unsafe-inline required for Vite injected HMR scripts + Tailwind runtime styles.
 # frame-ancestors 'none' reinforces X-Frame-Options: DENY above.
-# connect-src allows FastAPI backend proxy and local HMR websocket.
+# connect-src 'self' only — the API is same-origin via the Netlify /api/* proxy.
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:8000 ws://localhost:*; frame-ancestors 'none';"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none';"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+
+# Deploy previews proxy to the staging backend so a PR can be smoke-tested
+# without touching production data (runbook P-01).
+[context.deploy-preview]
+  [[context.deploy-preview.redirects]]
+    from   = "/api/*"
+    to     = "https://legal-luminaire-api-staging.fly.dev/api/:splat"
+    status = 200
+    force  = true

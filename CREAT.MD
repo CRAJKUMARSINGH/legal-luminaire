@@ -1,6 +1,54 @@
 # CREAT.MD — Rolling continuity log
 
-Newest entries first. This file is the project's session chat log and is refreshed automatically every 12 minutes by a scheduled task (see [README.md](README.md) §Standing Orders). Prior entries are never deleted.
+Newest entries first. This file is the project's session chat log and is refreshed automatically every 12 minutes by a scheduled task (see [README.md](README.md) §Standing Orders). It is mirrored in [README.md](README.md) §Session Chat Log. Prior entries are never deleted.
+
+### Session: 2026-12-01 — Rolling log refresh 12:07 (no code changes)
+
+- Refreshed the rolling session chat log at 12:07 CST and mirrored the newest entry into [README.md](README.md) §Session Chat Log. **No code changes occurred this session.**
+- Latest commit remains `ae565d32` (`feat(netlify): add complete Netlify production file set`); no new commits since the 11:55 refresh. Local `main` is now **in sync with `origin/main`** (0 ahead / 0 behind) — the Netlify commit has been pushed.
+- Working tree still carries untracked work-in-progress: tutorial pairs `TP-RJ-31`–`TP-RJ-33`, example pages `Example33Page`–`Example41Page`, the `backend-node-skeleton/` artifact, and `CODE JUNCTION/Ll restructure.txt` — none committed.
+- Standing orders unchanged: keep every folder (with a `.gitkeep` placeholder when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`; never delete prior log entries.
+
+### Session: 2026-12-01 — Netlify production file set committed (log refresh 11:55)
+
+- **First new commit since `53c393e1`:** `ae565d32` (`feat(netlify): add complete Netlify production file set`) — adds `artifacts/legal-luminaire/netlify.toml`, `public/_headers`, `public/_redirects`, `public/robots.txt`, `public/sitemap.xml`, and a root `netlify.toml` (6 files, +154), committing the Netlify deploy files that were previously untracked WIP.
+- Refreshed the rolling session chat log at 11:55 CST and mirrored the newest entry into [README.md](README.md) §Session Chat Log.
+- Local `main` is now **ahead of `origin/main` by 1** (not yet pushed). Untracked WIP still present: tutorial pairs `TP-RJ-31`–`TP-RJ-33`, example pages `Example33Page`–`Example41Page`, the `backend-node-skeleton/` artifact, and `CODE JUNCTION/Ll restructure.txt` — none committed.
+- Standing orders unchanged: keep every folder (with a `.gitkeep` placeholder when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`; never delete prior log entries.
+
+### Session: 2026-12-01 — Rolling log refresh 11:43 (no code changes)
+
+- Refreshed the rolling session chat log at 11:43 CST and mirrored the newest entry into [README.md](README.md) §Session Chat Log. **No code changes occurred this session.**
+- Latest commit remains `53c393e1` (`fix(safe-draft): keep Safe Draft ungated so the offline launch smoke passes`); no new commits since the 11:39 refresh.
+- Working tree still carries untracked work-in-progress: tutorial pairs `TP-RJ-31`–`TP-RJ-33`, example pages `Example33Page`–`Example41Page`, the `backend-node-skeleton/` artifact, plus new Netlify deploy files (`_headers`, `robots.txt`, `sitemap.xml`) — none committed yet.
+- Standing orders unchanged: keep every folder (with a `.gitkeep` placeholder when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`; never delete prior log entries.
+
+### Session: 2026-12-01 — Rolling log refresh 11:39 (no code changes)
+
+- Refreshed the rolling session chat log at 11:39 CST and mirrored the newest entry into [README.md](README.md) §Session Chat Log. **No code changes occurred this session.**
+- Latest commit remains `53c393e1` (`fix(safe-draft): keep Safe Draft ungated so the offline launch smoke passes`); no new commits since the 10:55 refresh.
+- Working tree still carries the same untracked work-in-progress: tutorial pairs `TP-RJ-31`–`TP-RJ-33`, example pages `Example33Page`–`Example41Page`, and the `backend-node-skeleton/` artifact — none committed yet.
+- Standing orders unchanged: keep every folder (with a `.gitkeep` placeholder when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`; never delete prior log entries.
+
+### Session: 2026-12-01 — Rolling log refresh 10:55 (no code changes)
+
+- Refreshed the rolling session chat log at 10:55 CST and mirrored the newest entry into [README.md](README.md) §Session Chat Log. **No code changes occurred this session.**
+- Latest commit remains `53c393e1` (`fix(safe-draft): keep Safe Draft ungated so the offline launch smoke passes`); no new commits were made.
+- Working tree still carries the same untracked work-in-progress: tutorial pairs `TP-RJ-31`–`TP-RJ-33`, example pages `Example33Page`–`Example41Page`, and the `backend-node-skeleton/` artifact — none committed yet.
+- Standing orders unchanged: keep every folder (with a `.gitkeep` placeholder when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`; never delete prior log entries.
+
+### Session: 2026-12-01 — Rolling log refresh 10:42 (no code changes)
+
+- Refreshed the rolling session chat log at 10:42 CST and mirrored the newest entry into [README.md](README.md) §Session Chat Log. **No code changes occurred this session.**
+- Latest commit remains `53c393e1` (`fix(safe-draft): keep Safe Draft ungated so the offline launch smoke passes`); no new commits were made.
+- Working tree still carries untracked work-in-progress: tutorial pairs `TP-RJ-31`–`TP-RJ-33`, example pages `Example33Page`–`Example41Page`, and the `backend-node-skeleton/` migration artifact — none committed yet.
+- Standing orders unchanged: keep every folder (with a `.gitkeep` placeholder when empty); protect `Attached_Assets/` and `CODE-JUNCTION/`; never delete prior log entries.
+
+### Session: 2026-12-01 — App-skeleton migration (Python → Node/Express) + single-branch consolidation
+
+- **Migrated the app skeleton Python → TypeScript.** Ported the FastAPI backend skeleton (`artifacts/legal-luminaire/backend/main.py` + `api/routes*`) to a Node + Express (TypeScript) skeleton at `artifacts/legal-luminaire/backend-node-skeleton/`: app factory, CORS, auth middleware, body `case_id` authorisation, rate-limit middleware, config, runtime state, and all 20 `/api/v1` routers registered (real `/health` handler; every other handler is a `TODO(port)` stub). It is deliberately **not** a pnpm workspace member and sits outside the frontend's `src/**` tsconfig include, so CI is unaffected. Per ADR-009 the FastAPI service remains the canonical API; the Node skeleton is a non-canonical migration artifact.
+- **Consolidated to a single branch.** Verified every non-`main` branch was already contained in `main` (zero commits ahead) so no merge was required. Deleted all non-`main` local branches and all non-`main` remote branches (codex + 12 Dependabot); `origin` now serves only `refs/heads/main` (`53c393e1`).
+- **Standing orders reaffirmed:** rolling session log kept in `CREAT.MD` **and** `README.md`, refreshed every 12 minutes; folders are always kept even when empty; protected folders `Attached_Assets/` and `CODE-JUNCTION/` must always exist and never be altered adversely.
 
 ### Session: 2026-12-02 — Archive guidance applied
 

@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export type CaseFile = {
   name: string;
   size: number;
@@ -126,7 +128,13 @@ export type CaseRecord = {
   claims?: CaseClaimRecord[];
 };
 
-const CASES_KEY = "legal_luminaire_cases_v1";
+// v2: records live inside a versioned envelope. v1 was a bare, unvalidated
+// array — one malformed record replaced the entire matter list with the default
+// case, silently, and there was no way to tell an old store from a new one.
+const KEY = "ll.cases.v2";
+const LEGACY_KEY = "legal_luminaire_cases_v1";
+const QUARANTINE = "ll.cases.quarantine";
+const VERSION = 2;
 const SELECTED_KEY = "legal_luminaire_selected_case_v1";
 
 export const DEFAULT_CASE_ID = "case-01";
@@ -157,27 +165,108 @@ export function getChargesArray(record: CaseRecord): string[] {
   return [record.charges];
 }
 
+/** Minimal invariants every stored record must satisfy. `looseObject` keeps the
+ *  rest of the rich CaseRecord shape untouched, so a valid record round-trips. */
+const CaseRecordSchema = z.looseObject({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  createdAt: z.string().datetime().catch(() => new Date().toISOString()),
+  files: z.array(z.unknown()).default([]),
+  caseLaw: z.array(z.unknown()).default([]),
+  timeline: z.array(z.unknown()).default([]),
+  citations: z.array(z.unknown()).default([]),
+  charges: z.union([z.string(), z.array(z.string())]).optional(),
+});
+
+export type CaseLoadReport = {
+  loaded: CaseRecord[];
+  dropped: { id: string; reason: string }[];
+};
+
+/** Set when the stored envelope is from a *newer* build — never write over it. */
+let readOnly = false;
+export const isReadOnly = () => readOnly;
+
+function quarantine(raw: string, reason: string) {
+  try {
+    localStorage.setItem(QUARANTINE, JSON.stringify({ at: new Date().toISOString(), reason, raw }));
+  } catch {
+    /* quarantine is best-effort — never let it break the load */
+  }
+}
+
+function repair(r: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...r };
+  if (typeof out.charges === "string") out.charges = [out.charges];
+  if (Array.isArray(out.caseLaw)) {
+    out.caseLaw = out.caseLaw.filter(
+      (c) => c && typeof c === "object" && typeof (c as { status?: unknown }).status === "string",
+    );
+  }
+  return out;
+}
+
+export function loadCasesWithReport(): CaseLoadReport {
+  const legacy = localStorage.getItem(LEGACY_KEY);
+  const raw = localStorage.getItem(KEY) ?? legacy;
+  if (!raw) return { loaded: [], dropped: [] };
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    quarantine(raw, "invalid JSON");
+    return { loaded: [], dropped: [] };
+  }
+
+  // v1 was a bare array; anything object-shaped is an envelope.
+  const envelope = Array.isArray(parsed)
+    ? { v: VERSION, cases: parsed as unknown[] }
+    : (parsed as { v?: number; cases?: unknown[] });
+  const version = envelope.v ?? 1;
+
+  if (version > VERSION) {
+    // A newer build wrote this store — do not overwrite it.
+    readOnly = true;
+    quarantine(raw, `store v${version} is newer than v${VERSION}`);
+    return { loaded: [], dropped: [] };
+  }
+  readOnly = false;
+
+  const loaded: CaseRecord[] = [];
+  const dropped: { id: string; reason: string }[] = [];
+
+  for (const candidate of envelope.cases ?? []) {
+    const fixed =
+      candidate && typeof candidate === "object"
+        ? repair(candidate as Record<string, unknown>)
+        : candidate;
+    const result = CaseRecordSchema.safeParse(fixed);
+    if (result.success) loaded.push(result.data as unknown as CaseRecord);
+    else
+      dropped.push({
+        id: String((candidate as { id?: unknown })?.id ?? "unknown"),
+        reason: result.error.issues[0]?.message ?? "schema mismatch",
+      });
+  }
+
+  if (dropped.length) quarantine(raw, `dropped ${dropped.length} record(s)`);
+
+  // Migrate the legacy bare array to the v2 envelope once, on first read.
+  if (legacy && !localStorage.getItem(KEY) && loaded.length) {
+    localStorage.setItem(KEY, JSON.stringify({ v: VERSION, cases: loaded }));
+    localStorage.removeItem(LEGACY_KEY);
+  }
+
+  return { loaded, dropped };
+}
+
 /** Seed key — bump version to force re-seed when new cases are added */
 const SEED_KEY = "legal_luminaire_seeded_v3";
 
 export function loadCases(): CaseRecord[] {
-  try {
-    const raw = localStorage.getItem(CASES_KEY);
-    const seeded = localStorage.getItem(SEED_KEY);
-
-    // Lazy import to avoid circular deps — infra cases seeded on first load
-    if (!seeded) {
-      // Will be seeded by CaseContext on mount via seedInfraCases()
-      if (!raw) return [defaultCase];
-    }
-
-    if (!raw) return [defaultCase];
-    const parsed = JSON.parse(raw) as CaseRecord[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return [defaultCase];
-    return parsed;
-  } catch {
-    return [defaultCase];
-  }
+  const { loaded } = loadCasesWithReport();
+  return loaded.length === 0 ? [defaultCase] : loaded;
 }
 
 export function markSeeded() {
@@ -189,7 +278,20 @@ export function isSeeded(): boolean {
 }
 
 export function saveCases(cases: CaseRecord[]) {
-  localStorage.setItem(CASES_KEY, JSON.stringify(cases));
+  if (readOnly) throw new Error("Case data is from a newer build. Reload before saving.");
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: VERSION, cases }));
+    return;
+  } catch (err) {
+    if (!(err instanceof DOMException) || err.name !== "QuotaExceededError") throw err;
+  }
+  // Browser storage is full — drop file payloads on non-demo records, retry once.
+  const slim = cases.map((c) => (c.isDemo ? c : { ...c, files: [] }));
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: VERSION, cases: slim }));
+  } catch {
+    throw new Error("Browser storage is full — export a case, then delete one to continue.");
+  }
 }
 
 export function loadSelectedCaseId(): string {

@@ -15,8 +15,8 @@ from pathlib import Path
 def test_stadium_collapse_document():
     """TC-01 Stadium Collapse defence document exists and contains key content."""
     stadium_doc_path = (
-        Path(__file__).parent.parent
-        / "uploaded_cases"
+        Path(__file__).resolve().parents[4]
+        / "artifacts" / "generated" / "case-docs"
         / "TC-01"
         / "Comprehensive_Legal_Defence_Report_Stadium_Collapse.md"
     )

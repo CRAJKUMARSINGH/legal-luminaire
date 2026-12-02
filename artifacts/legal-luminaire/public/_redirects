@@ -1,9 +1,12 @@
 # Legal Luminaire — Netlify redirects (shipped into the publish root)
 #
-# Works for both deploy modes: root netlify.toml (Base directory blank) and
-# the sub-directory fallback artifacts/legal-luminaire/netlify.toml.
-# Values match the [[redirects]] block in netlify.toml; when both are present
-# Netlify applies netlify.toml first, then falls back to this file.
+# Shipped into the publish root. Only the root netlify.toml exists (the
+# sub-directory fallback was removed in E8 — Base directory must be blank).
+# Netlify evaluates netlify.toml [[redirects]] BEFORE this file, and the
+# netlify.toml `/*` catch-all matches every path — so every rule below is
+# shadowed and never fires in a normal deploy. The real legacy-path handling is
+# the client-side LEGACY_FLAT_PATHS map (src/config/navigation.ts), which
+# redirects once the SPA shell has loaded. Kept here for reference only.
 #
 # ── Legacy case-scoped flat paths → Case selector (W14 hardening)
 #    Old deep-links without /case/:id prefix land on the case browser first

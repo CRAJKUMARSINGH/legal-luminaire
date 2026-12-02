@@ -142,6 +142,12 @@ hand-off live:
 +| `VITE_API_URL` | FastAPI backend origin for live research/drafting (e.g. `http://127.0.0.1:8000`). Unset → `/api/v1`. The tutorial "Open in Drafting Studio" hand-off stays gated behind a "requires local backend" notice until this is set | Optional |
 ```
 
+> **CSP constraint (E8):** production ships `connect-src 'self'`, so setting
+> `VITE_API_URL` to another origin makes the browser block the call even though
+> `API_BASE` honours it. In production leave `VITE_API_URL` unset and rely on
+> the Netlify `/api/*` proxy; only set it for local dev against
+> `http://127.0.0.1:8000`.
+
 ---
 
 ## Post-deploy verification (in order)

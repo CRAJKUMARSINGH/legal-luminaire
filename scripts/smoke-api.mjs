@@ -1,48 +1,67 @@
-import { parseArgs } from "node:util";
+#!/usr/bin/env node
+/**
+ * P-02 — Smoke test for the deployed Netlify → Fly proxy path.
+ *
+ * Usage:
+ *   node scripts/smoke-api.mjs
+ *   PROXY_ORIGIN=https://deploy-preview-42--legal-luminaire.netlify.app node scripts/smoke-api.mjs
+ *   LL_API_KEY=sk-… node scripts/smoke-api.mjs
+ *
+ * Exit 0 = all checks pass. Exit 1 = at least one check failed.
+ *
+ * What it proves:
+ *   1. /api/v1/health returns JSON (not index.html — the SPA_FALLBACK guard)
+ *   2. The backend is live with OpenAI configured and Chroma ready
+ *   3. Anonymous access to /api/v1/cases is refused (auth layer is on)
+ *   4. Neither cookie carries a Domain= attribute (P-09 / cross-origin cookie guard)
+ */
 
-async function main() {
-  const { positionals, values } = parseArgs({
-    allowPositionals: true,
-    options: { "require-auth": { type: "boolean" } },
-  });
-  if (positionals.length !== 1) {
-    throw new Error("Usage: node scripts/smoke-api.mjs <frontend-origin> [--require-auth]");
-  }
+const PROXY = process.env.PROXY_ORIGIN ?? "https://legal-luminaire.netlify.app";
+const KEY   = process.env.LL_API_KEY;
 
-  const target = new URL(positionals[0]);
-  const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
-  if ((target.protocol !== "https:" && !(isLoopback && target.protocol === "http:")) ||
-      target.username || target.password || target.pathname !== "/" || target.search || target.hash) {
-    throw new Error("Provide an HTTPS origin or an HTTP loopback origin without credentials or a path.");
-  }
-
-  const request = (path) => fetch(new URL(path, target), {
-    headers: { Accept: "application/json" },
-    redirect: "error",
-    signal: AbortSignal.timeout(10_000),
-  });
-
-  const health = await request("/api/v1/health");
-  if (health.status !== 200 || !health.headers.get("content-type")?.includes("application/json")) {
-    throw new Error(`Expected JSON from /api/v1/health. Received HTTP ${health.status}; check API proxy routing.`);
-  }
-  const body = await health.json();
-  if (body?.status !== "ok" || body.openai_configured !== true || body.chroma_ready !== true) {
-    throw new Error("Health response must report status=ok, openai_configured=true, and chroma_ready=true.");
-  }
-
-  if (values["require-auth"]) {
-    const cases = await request("/api/v1/cases");
-    if (![401, 403].includes(cases.status)) {
-      throw new Error(`Expected anonymous case access to return 401 or 403. Received HTTP ${cases.status}.`);
-    }
-    await cases.body?.cancel();
-  }
-
-  console.log(`API deployment smoke check passed for ${target.origin}.`);
+let failed = false;
+function check(ok, msg) {
+  const icon = ok ? "ok  " : "FAIL";
+  console.log(`${icon} ${msg}`);
+  if (!ok) failed = true;
 }
 
-main().catch((error) => {
-  console.error(`API smoke check failed: ${error.message}`);
-  process.exitCode = 1;
+// ── 1. Health check — proves proxy is live and returns JSON ──────────────────
+const res = await fetch(`${PROXY}/api/v1/health`, {
+  headers: KEY ? { "X-API-Key": KEY } : {},
 });
+check(res.ok, `health status ${res.status}`);
+const contentType = res.headers.get("content-type") ?? "";
+check(
+  contentType.includes("json"),
+  `health is JSON (content-type: ${contentType || "(missing)"}) — SPA fallback guard`,
+);
+
+let body = {};
+try { body = await res.json(); } catch { check(false, "health body is valid JSON"); }
+
+check(body.openai_configured === true, "openai configured");
+check(body.chroma_ready      === true, "chroma ready");
+
+// ── 2. Auth layer — anonymous access to cases must be refused ────────────────
+const anon = await fetch(`${PROXY}/api/v1/cases`);
+check(anon.status === 401, `anonymous /api/v1/cases denied (got ${anon.status})`);
+
+// ── 3. Cookie Domain guard (P-09) ────────────────────────────────────────────
+// If the proxy is live the login endpoint issues the state cookie.
+// We only need to check headers — no actual OIDC flow needed.
+const loginHead = await fetch(`${PROXY}/api/v1/auth/login?return_to=%2F`, { redirect: "manual" });
+const setCookieHeaders = loginHead.headers.getSetCookie?.() ?? [];
+for (const hdr of setCookieHeaders) {
+  check(
+    !hdr.toLowerCase().includes("domain="),
+    `cookie must have no Domain= attribute: ${hdr.split(";")[0]}`,
+  );
+  check(
+    hdr.toLowerCase().includes("secure"),
+    `cookie must be Secure: ${hdr.split(";")[0]}`,
+  );
+}
+
+console.log(`\n${failed ? "SMOKE FAILED" : "SMOKE PASSED"} — ${PROXY}`);
+process.exit(failed ? 1 : 0);

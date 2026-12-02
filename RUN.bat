@@ -8,7 +8,7 @@ echo ========================================================
 echo.
 
 echo [1/2] Starting Backend API Server (Port 8000)...
-start "Legal Luminaire - API Backend" cmd /c "cd artifacts\api-server && set NODE_ENV=development&& pnpm run build && pnpm run start"
+start "Legal Luminaire - API Backend" cmd /c "cd artifacts\legal-luminaire\backend && call start.bat"
 
 echo [2/2] Starting Frontend App (Port 5173)...
 start "Legal Luminaire - Web Frontend" cmd /c "cd artifacts\legal-luminaire && pnpm run dev"

@@ -11,6 +11,8 @@ import { CardSkeleton, Shimmer } from "@/components/ui/skeleton-loaders";
 
 // Lazy load components for code splitting
 const NotFound = lazy(() => import("@/pages/not-found"));
+// Auth — placeholder route so a 401 redirect lands on a real page (E8)
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
 // Week 1 — hidden /system/flags dev route (bilingual flag inspector)
 // Works under Netlify SPA redirects (/* → /index.html 200).
 const SystemFlagsPage = lazy(() => import("@/pages/SystemFlagsPage"));
@@ -43,6 +45,8 @@ const DraftFamilyPanel = lazy(() => import("@/pages/DraftFamilyPanel"));
 const DraftVariantsPage = lazy(() => import("@/pages/DraftVariantsPage"));
 // Week 12: Accuracy Academy
 const AccuracyAcademyPage = lazy(() => import("@/pages/AccuracyAcademyPage"));
+// Brief Drafting Studio — stage-wise drafting with tier-labelled sources (Lovable port)
+const BriefDraftPage = lazy(() => import("@/pages/BriefDraftPage"));
 
 // Statutory Competition Features (statutory feature parity)
 const CourtCaseTrackerPage    = lazy(() => import("@/pages/CourtCaseTrackerPage"));
@@ -275,7 +279,19 @@ export function Router() {
   return (
     <AppErrorBoundary componentName="RootLayout">
       <Layout>
-        <Switch>
+        {/*
+         * E10 — key={caseId} remounts ALL case-scoped pages exactly when the
+         * active case changes, and nothing else.  Without this key, a context
+         * update that touches CaseContext (a toast, isLoading flip, etc.)
+         * previously caused Router to reconcile against a new anonymous arrow
+         * component type and unmount/remount every live page, destroying local
+         * state, in-flight fetches, scroll positions and open panels.
+         *
+         * Stable per-route component identities (render props or module-scope
+         * functions) prevent the type-identity churn.  The key here is the
+         * deliberate remount on case switch.
+         */}
+        <Switch key={caseId}>
           <Route path="/">{() => Wrap(<Home />, "HomePage")}</Route>
           {/* Week 1 — hidden dev route: bilingual feature-flag inspector */}
           <Route path="/system/flags">{() => Wrap(<SystemFlagsPage />, "SystemFlagsPage")}</Route>
@@ -289,7 +305,6 @@ export function Router() {
           <Route path="/infra-arb-claims">{() => Wrap(<InfraArbClaimPage />, "InfraArbClaimPage")}</Route>
           <Route path="/demo-browser">{() => Wrap(<DemoCaseBrowser />, "DemoCaseBrowser")}</Route>
           <Route path="/brief-workspace">{() => Wrap(<BriefWorkspacePage />, "BriefWorkspacePage")}</Route>
-          <Route path="/brief-draft"><Redirect to="/brief-workspace" replace /></Route>
           <Route path="/citation-search">{() => Wrap(<CitationSearchPage />, "CitationSearchPage")}</Route>
           <Route path="/authority/:id">{() => Wrap(<CitationAuthorityPage />, "CitationAuthorityPage")}</Route>
           <Route path="/copilot">{() => Wrap(<CopilotPage />, "CopilotPage")}</Route>
@@ -310,7 +325,9 @@ export function Router() {
 
           {/* Cold-link normalisation: /case/undefined/* → /case/case-01/* */}
           <Route path="/case/undefined/*">
-            {() => <Redirect to={`/case/${DEFAULT_CASE_ID}${location.replace("/case/undefined", "")}`} replace />}
+            {() => (
+              <Redirect to={`/case/${DEFAULT_CASE_ID}${location.replace("/case/undefined", "")}`} replace />
+            )}
           </Route>
 
           {/* Document Review Routes */}
@@ -334,71 +351,73 @@ export function Router() {
           <Route path="/lps-standards">{() => Wrap(<LPS_StandardsPage />, "LPS_StandardsPage")}</Route>
 
           {/* Case-scoped routes */}
-          <Route path="/case/:id/copilot">{() => CaseScoped(<CopilotPage />, "CopilotPage")}</Route>
-          <Route path="/case/:id/citation-search">{() => CaseScoped(<CitationSearchPage />, "CitationSearchPage")}</Route>
-          <Route path="/case/:id/dashboard">{() => <div className="p-6">{CaseScoped(<DynamicDashboardView />, "DynamicDashboardView")}</div>}</Route>
-          <Route path="/case/:id/chat">{() => <div className="flex flex-col h-full">{CaseScoped(<ChatView />, "ChatView")}</div>}</Route>
-          <Route path="/case/:id/case-law">{() => <div className="p-0">{CaseScoped(<CaseLawView />, "CaseLawView")}</div>}</Route>
-          <Route path="/case/:id/case-research">{() => CaseScoped(<CaseResearch />, "CaseResearch")}</Route>
-          <Route path="/case/:id/cross-reference">{() => CaseScoped(<CrossReferenceMatrix />, "CrossReferenceMatrix")}</Route>
-          <Route path="/case/:id/ai-research">{() => CaseScoped(<AIResearchEngine />, "AIResearchEngine")}</Route>
-          <Route path="/case/:id/ai-draft-engine">{() => CaseScoped(<AIDraftEngine />, "AIDraftEngine")}</Route>
-          <Route path="/case/:id/standards">{() => <div className="p-0">{CaseScoped(<StandardsView />, "StandardsView")}</div>}</Route>
-          <Route path="/case/:id/timeline">{() => <div className="p-0">{CaseScoped(<TimelineView />, "TimelineView")}</div>}</Route>
-          <Route path="/case/:id/documents">{() => <div className="p-0">{CaseScoped(<DocumentsView />, "DocumentsView")}</div>}</Route>
-          <Route path="/case/:id/upload">{() => <div className="p-0">{CaseScoped(<UploadView />, "UploadView")}</div>}</Route>
-          <Route path="/case/:id/drafting">{() => <div className="p-0">{CaseScoped(<DraftingView />, "DraftingView")}</div>}</Route>
-          <Route path="/case/:id/draft-family">{() => CaseScoped(<DraftFamilyPanel />, "DraftFamilyPanel")}</Route>
+          <Route path="/case/:id/copilot"              >{() => CaseScoped(<CopilotPage />, "CopilotPage")}</Route>
+          <Route path="/case/:id/citation-search"      >{() => CaseScoped(<CitationSearchPage />, "CitationSearchPage")}</Route>
+          <Route path="/case/:id/dashboard"            >{() => <div className="p-6">{CaseScoped(<DynamicDashboardView />, "DynamicDashboardView")}</div>}</Route>
+          <Route path="/case/:id/chat"                 >{() => <div className="flex flex-col h-full">{CaseScoped(<ChatView />, "ChatView")}</div>}</Route>
+          <Route path="/case/:id/case-law"             >{() => <div className="p-0">{CaseScoped(<CaseLawView />, "CaseLawView")}</div>}</Route>
+          <Route path="/case/:id/case-research"        >{() => CaseScoped(<CaseResearch />, "CaseResearch")}</Route>
+          <Route path="/case/:id/cross-reference"      >{() => CaseScoped(<CrossReferenceMatrix />, "CrossReferenceMatrix")}</Route>
+          <Route path="/case/:id/ai-research"          >{() => CaseScoped(<AIResearchEngine />, "AIResearchEngine")}</Route>
+          <Route path="/case/:id/ai-draft-engine"      >{() => CaseScoped(<AIDraftEngine />, "AIDraftEngine")}</Route>
+          <Route path="/case/:id/standards"            >{() => <div className="p-0">{CaseScoped(<StandardsView />, "StandardsView")}</div>}</Route>
+          <Route path="/case/:id/timeline"             >{() => <div className="p-0">{CaseScoped(<TimelineView />, "TimelineView")}</div>}</Route>
+          <Route path="/case/:id/documents"            >{() => <div className="p-0">{CaseScoped(<DocumentsView />, "DocumentsView")}</div>}</Route>
+          <Route path="/case/:id/upload"               >{() => <div className="p-0">{CaseScoped(<UploadView />, "UploadView")}</div>}</Route>
+          <Route path="/case/:id/drafting"             >{() => <div className="p-0">{CaseScoped(<DraftingView />, "DraftingView")}</div>}</Route>
+          <Route path="/case/:id/draft-family"         >{() => CaseScoped(<DraftFamilyPanel />, "DraftFamilyPanel")}</Route>
           {/* Pleading Chain retired (ADR-011): keep this case-scoped route
               reachable so legacy bookmarks still get the bilingual retirement
               page and a Safe Draft link. It makes no variants API calls. */}
-          <Route path="/case/:id/draft-variants">{() => CaseScoped(<DraftVariantsPage />, "DraftVariantsPage")}</Route>
+          <Route path="/case/:id/draft-variants"       >{() => CaseScoped(<DraftVariantsPage />, "DraftVariantsPage")}</Route>
           <Route path="/case/:id/matter-drafting-studio">{() => <div className="p-0">{CaseScoped(<MatterDraftingStudio />, "MatterDraftingStudio")}</div>}</Route>
           <Route path="/case/:id/draft-template-library">{() => CaseScoped(<DraftTemplateLibraryPage />, "DraftTemplateLibraryPage")}</Route>
-          <Route path="/case/:id/safe-draft">{() => CaseScoped(<SafeDraftPage />, "SafeDraftPage")}</Route>
-          <Route path="/case/:id/notice-reply">{() => CaseScoped(<NoticeReplyPage />, "NoticeReplyPage")}</Route>
-          <Route path="/case/:id/discharge-print">{() => CaseScoped(<DischargeApplicationPrint />, "DischargeApplicationPrint")}</Route>
-          <Route path="/case/:id/verification">{() => CaseScoped(<VerificationPanel />, "VerificationPanel")}</Route>
-          <Route path="/case/:id/filing-checklist">{() => CaseScoped(<FilingChecklist />, "FilingChecklist")}</Route>
+          <Route path="/case/:id/safe-draft"           >{() => CaseScoped(<SafeDraftPage />, "SafeDraftPage")}</Route>
+          <Route path="/case/:id/notice-reply"         >{() => CaseScoped(<NoticeReplyPage />, "NoticeReplyPage")}</Route>
+          <Route path="/case/:id/discharge-print"      >{() => CaseScoped(<DischargeApplicationPrint />, "DischargeApplicationPrint")}</Route>
+          <Route path="/case/:id/verification"         >{() => CaseScoped(<VerificationPanel />, "VerificationPanel")}</Route>
+          <Route path="/case/:id/filing-checklist"     >{() => CaseScoped(<FilingChecklist />, "FilingChecklist")}</Route>
           <Route path="/case/:id/discharge-application">{() => CaseScoped(<DischargeApplication />, "DischargeApplication")}</Route>
-          <Route path="/case/:id/defence-reply">{() => CaseScoped(<DefenceReply />, "DefenceReply")}</Route>
-          <Route path="/case/:id/oral-arguments">{() => CaseScoped(<OralArguments />, "OralArguments")}</Route>
+          <Route path="/case/:id/defence-reply"        >{() => CaseScoped(<DefenceReply />, "DefenceReply")}</Route>
+          <Route path="/case/:id/oral-arguments"       >{() => CaseScoped(<OralArguments />, "OralArguments")}</Route>
           {/* Week 10: Chronology Studio & Deadline Board */}
-          <Route path="/case/:id/chronology">{() => CaseScoped(<ChronologyPage />, "ChronologyPage")}</Route>
-          <Route path="/case/:id/deadlines">{() => CaseScoped(<DeadlinePage />, "DeadlinePage")}</Route>
+          <Route path="/case/:id/chronology"          >{() => CaseScoped(<ChronologyPage />, "ChronologyPage")}</Route>
+          <Route path="/case/:id/deadlines"           >{() => CaseScoped(<DeadlinePage />, "DeadlinePage")}</Route>
           {/* Week 12: Accuracy Academy */}
-          <Route path="/academy">{() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
-          <Route path="/accuracy-academy">{() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
-          <Route path="/case/:id/academy">{() => CaseScoped(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
+          <Route path="/academy"                      >{() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
+          <Route path="/accuracy-academy"             >{() => Wrap(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
+          <Route path="/case/:id/academy"             >{() => CaseScoped(<AccuracyAcademyPage />, "AccuracyAcademyPage")}</Route>
+          {/* Brief Drafting Studio — stage-wise brief with tier-labelled sources */}
+          <Route path="/brief-draft"                  >{() => Wrap(<BriefDraftPage />, "BriefDraftPage")}</Route>
           {/* Statutory Competition Features */}
-          <Route path="/court-tracker">{() => Wrap(<CourtCaseTrackerPage />,   "CourtCaseTrackerPage")}</Route>
-          <Route path="/client-matter">{() => Wrap(<ClientMatterPage />,        "ClientMatterPage")}</Route>
-          <Route path="/litigation-workflow">{() => Wrap(<LitigationWorkflowPage />,  "LitigationWorkflowPage")}</Route>
-          <Route path="/ai-agents">{() => Wrap(<AIAgentsDashboardPage />,   "AIAgentsDashboardPage")}</Route>
-          <Route path="/how-to-use">{() => Wrap(<HowToUsePage />,            "HowToUsePage")}</Route>
-          <Route path="/about">{() => Wrap(<AboutCreatorPage />,        "AboutCreatorPage")}</Route>
+          <Route path="/court-tracker"       >{() => Wrap(<CourtCaseTrackerPage />,   "CourtCaseTrackerPage")}</Route>
+          <Route path="/client-matter"       >{() => Wrap(<ClientMatterPage />,        "ClientMatterPage")}</Route>
+          <Route path="/litigation-workflow" >{() => Wrap(<LitigationWorkflowPage />,  "LitigationWorkflowPage")}</Route>
+          <Route path="/ai-agents"           >{() => Wrap(<AIAgentsDashboardPage />,   "AIAgentsDashboardPage")}</Route>
+          <Route path="/how-to-use"          >{() => Wrap(<HowToUsePage />,            "HowToUsePage")}</Route>
+          <Route path="/about"              >{() => Wrap(<AboutCreatorPage />,        "AboutCreatorPage")}</Route>
           {/* Bilingual Generator */}
-          <Route path="/bilingual-generator">{() => Wrap(<BilingualGeneratorPage />,  "BilingualGeneratorPage")}</Route>
+          <Route path="/bilingual-generator" >{() => Wrap(<BilingualGeneratorPage />,  "BilingualGeneratorPage")}</Route>
           {/* Bilingual Draft Studio — side-by-side editing with discrepancy check + citation gate */}
-          <Route path="/bilingual-draft">{() => Wrap(<BilingualDraftPage />,       "BilingualDraftPage")}</Route>
+          <Route path="/bilingual-draft"     >{() => Wrap(<BilingualDraftPage />,       "BilingualDraftPage")}</Route>
           <Route path="/case/:id/bilingual-draft">{() => CaseScoped(<BilingualDraftPage />,   "BilingualDraftPage")}</Route>
           {/* Chamber Mode — multi-lawyer role-based access */}
-          <Route path="/chamber">{() => Wrap(<ChamberModePage />,          "ChamberModePage")}</Route>
+          <Route path="/chamber"             >{() => Wrap(<ChamberModePage />,          "ChamberModePage")}</Route>
           {/* Court Formatter — court-specific caption + cause title */}
-          <Route path="/court-formatter">{() => Wrap(<CourtFormatterPage />,       "CourtFormatterPage")}</Route>
+          <Route path="/court-formatter"     >{() => Wrap(<CourtFormatterPage />,       "CourtFormatterPage")}</Route>
           <Route path="/case/:id/court-formatter">{() => CaseScoped(<CourtFormatterPage />,   "CourtFormatterPage")}</Route>
           {/* LDR Common — shared LDR section (legacy alias) */}
-          <Route path="/ldr-common">{() => Wrap(<LDR_CommonPage lang="both" />, "LDR_CommonPage")}</Route>
-          <Route path="/manual">{() => Wrap(<HowToUsePage />,            "HowToUsePage")}</Route>
-          <Route path="/creator">{() => Wrap(<AboutCreatorPage />,         "AboutCreatorPage")}</Route>
-          <Route path="/user-manual-pdf">{() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")}</Route>
-          <Route path="/manual-pdf">{() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")}</Route>
+          <Route path="/ldr-common"          >{() => Wrap(<LDR_CommonPage lang="both" />, "LDR_CommonPage")}</Route>
+          <Route path="/manual"              >{() => Wrap(<HowToUsePage />,            "HowToUsePage")}</Route>
+          <Route path="/creator"             >{() => Wrap(<AboutCreatorPage />,         "AboutCreatorPage")}</Route>
+          <Route path="/user-manual-pdf"     >{() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")}</Route>
+          <Route path="/manual-pdf"          >{() => Wrap(<UserManualPrintPage />,      "UserManualPrintPage")}</Route>
           {/* Week 01 Kiro — Drafting Intake Examples */}
-          <Route path="/intake-examples">{() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")}</Route>
-          <Route path="/drafting-examples">{() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")}</Route>
+          <Route path="/intake-examples"     >{() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")}</Route>
+          <Route path="/drafting-examples"   >{() => Wrap(<IntakeExamplesPage />,       "IntakeExamplesPage")}</Route>
           {/* Rajasthan Tutorial Samples — 30 intake → repository-draw pairs */}
-          <Route path="/tutorial-pairs">{() => Wrap(<TutorialPairsPage />,        "TutorialPairsPage")}</Route>
-          <Route path="/tutorial-pairs/:id">{() => Wrap(<TutorialPairDraftPage />,   "TutorialPairDraftPage")}</Route>
+          <Route path="/tutorial-pairs"      >{() => Wrap(<TutorialPairsPage />,        "TutorialPairsPage")}</Route>
+          <Route path="/tutorial-pairs/:id"  >{() => Wrap(<TutorialPairDraftPage />,   "TutorialPairDraftPage")}</Route>
           {/* Week 04 Drafting Intake Examples — one page; old URLs kept as redirects */}
           <Route path="/example/:id">{() => Wrap(<ExamplePage />, "ExamplePage")}</Route>
           {["33", "34", "35", "36", "37", "38", "39", "40", "41"].map((n) => (
@@ -425,6 +444,7 @@ export function Router() {
             {() => featureFlags.enableJudgeAnalytics || featureFlags.enableCourtAnalytics
               ? CaseScoped(<JudgeAnalyticsPage />, "JudgeAnalyticsPage") : <UnavailableFeature name="Judge Analytics" />}
           </Route>
+          <Route path="/login">{() => Wrap(<LoginPage />, "LoginPage")}</Route>
           <Route>{() => Wrap(<NotFound />, "NotFound")}</Route>
         </Switch>
       </Layout>

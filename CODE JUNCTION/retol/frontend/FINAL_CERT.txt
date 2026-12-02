@@ -1,0 +1,180 @@
+RETOOL PATCH CERTIFICATION REPORT  2 Dec 2026
+================================================
+
+PRE-FLIGHT
+  TypeScript : tsc --noEmit clean (0 errors)
+  Vite build : PASS  |  1583 modules  |  2.5 s
+
+1. FILE MANIFEST (31 files)
+  [PASS] index.html
+  [PASS] index.tsx
+  [PASS] App.tsx
+  [PASS] theme.css
+  [PASS] tailwind.css
+  [PASS] tailwind.config.ts
+  [PASS] tsconfig.json
+  [PASS] vite.config.ts
+  [PASS] vite-env.d.ts
+  [PASS] raw.d.ts
+  [PASS] package.json
+  [PASS] components\StarterCanvas.tsx
+  [PASS] pages\RemediationHub.tsx
+  [PASS] pages\data\remediationBundle.ts
+  [PASS] remediation-bundle\REMEDIATION-GUIDE-9.9.md
+  [PASS] remediation-bundle\patches\001-pnpm-cross-spawn-override.patch
+  [PASS] remediation-bundle\patches\002-python-requirements-pin.patch
+  [PASS] remediation-bundle\patches\003-netlify-api-health.patch
+  [PASS] remediation-bundle\patches\004-a11y-viewport-contrast.patch
+  [PASS] remediation-bundle\patches\005-single-main-landmark.patch
+  [PASS] remediation-bundle\patches\006-vite-manual-chunks.patch
+  [PASS] remediation-bundle\patches\007-feature-flag-graceful-pages.patch
+  [PASS] remediation-bundle\scripts\verify-remediation.sh
+  [PASS] public\remediation-files\REMEDIATION-GUIDE-9.9.md
+  [PASS] public\remediation-files\001-pnpm-cross-spawn-override.patch
+  [PASS] public\remediation-files\002-python-requirements-pin.patch
+  [PASS] public\remediation-files\003-netlify-api-health.patch
+  [PASS] public\remediation-files\004-a11y-viewport-contrast.patch
+  [PASS] public\remediation-files\005-single-main-landmark.patch
+  [PASS] public\remediation-files\006-vite-manual-chunks.patch
+  [PASS] public\remediation-files\007-feature-flag-graceful-pages.patch
+  [PASS] public\remediation-files\verify-remediation.sh
+
+2. App.tsx  ROUTER PATCH  (retool.md v1)
+  [PASS] react-router-dom import
+  [PASS] StarterCanvas import
+  [PASS] RemediationHub import
+  [PASS] <Routes> element
+  [PASS] / route exists
+  [PASS] /remediation route
+  [PASS] nav to=/
+  [PASS] nav to=/remediation
+  [FAIL] BrowserRouter NOT as code
+
+3. raw.d.ts
+  [PASS] declares *?raw
+  [PASS] exports string
+
+4. RemediationHub.tsx  v2  (Untitled-1.md)
+  [PASS] CopyButton function
+  [PASS] ClipboardCopy icon
+  [PASS] Check icon
+  [PASS] copyToClipboard async
+  [PASS] execCommand fallback
+  [PASS] downloadViaBlob function
+  [PASS] downloadText removed
+  [PASS] fileUrl CSP helper
+  [PASS] BASE_URL in fileUrl
+  [PASS] <a download> per-file links
+  [PASS] downloadViaBlob(fullBundleName)
+  [PASS] Copy combined bundle label
+  [PASS] preview Download is <a>
+  [PASS] preview CopyButton
+  [PASS] iframe warning note
+  [PASS] 6+ score waterfall rows
+  [PASS] Total row 6.9->9.9
+  [PASS] AlertTriangle honesty
+
+5. remediationBundle.ts  DATA LAYER
+  [PASS] GUIDE ?raw
+  [PASS] 7 patch ?raw imports
+  [PASS] verify .sh ?raw
+  [PASS] BundleFile interface
+  [PASS] 9 actual bundle entries
+  [PASS] fullBundleName
+  [PASS] buildCombinedBundle
+  [PASS] section delimiters
+
+6. index.tsx  ROOT MOUNT
+  [PASS] createRoot
+  [PASS] BrowserRouter
+  [PASS] theme.css import
+  [PASS] #root mount
+  [PASS] StrictMode
+
+7. index.html  PATCH A-1 (accessibility: zoom)
+  [PASS] viewport meta
+  [PASS] maximum-scale REMOVED
+  [PASS] user-scalable=no REMOVED
+  [PASS] initial-scale=1 kept
+  [PASS] #root div
+  [PASS] type=module script
+
+8. theme.css  DESIGN TOKENS
+  [PASS] token --background
+  [PASS] token --foreground
+  [PASS] token --muted-foreground
+  [PASS] token --primary
+  [PASS] token --radius
+  [PASS] token --font-sans
+  [PASS] token --font-mono
+  [PASS] token --border
+  [PASS] token --accent
+  [PASS] token --card
+  [PASS] .dark block
+  [PASS] Inter
+  [PASS] JetBrains Mono
+
+9. StarterCanvas.tsx  WEBGL CANVAS
+  [PASS] VERTEX_SHADER
+  [PASS] FRAGMENT_SHADER
+  [PASS] gl_FragColor
+  [PASS] compileShader
+  [PASS] createProgram
+  [PASS] setUniform
+  [PASS] COLOR_A/B/C
+  [PASS] STATIC_UNIFORMS
+  [PASS] fadeIn prop
+  [PASS] requestAnimationFrame
+  [PASS] pointermove
+  [PASS] WebGL getContext
+  [PASS] cancelAnimationFrame
+  [PASS] opacity isCanvasReady
+  [PASS] export StarterCanvas
+
+10. vite.config.ts  PATCH 006 (chunk split)
+  [PASS] manualChunks
+  [PASS] vendor-react
+  [PASS] vendor-charts
+  [PASS] vendor-icons
+  [PASS] vendor fallback
+  [PASS] no chunkWarningLimit
+
+11. package.json  DEPENDENCIES
+  [PASS] react ^19
+  [PASS] react-dom ^19
+  [PASS] react-router-dom ^6
+  [PASS] lucide-react
+  [PASS] type=module
+
+12. public/ == remediation-bundle/ MD5 PARITY
+  [PASS] 001-pnpm-cross-spawn-override identical
+  [PASS] 002-python-requirements-pin identical
+  [PASS] 003-netlify-api-health identical
+  [PASS] 004-a11y-viewport-contrast identical
+  [PASS] 005-single-main-landmark identical
+  [PASS] 006-vite-manual-chunks identical
+  [PASS] 007-feature-flag-graceful-pages identical
+  [PASS] verify-remediation.sh identical
+
+13. Build dist/  ARTIFACTS
+  [PASS] 2+ JS chunks
+  [PASS] CSS chunk
+  [PASS] vendor-react chunk
+  [PASS] index chunk
+  [PASS] index-BGjXAi5a.js < 500 kB [47.17 kB]
+  [PASS] vendor-D7gsSQ2g.js < 500 kB [12.63 kB]
+  [PASS] vendor-react-Dk3QgGTW.js < 500 kB [229.96 kB]
+  [PASS] /remediation in app JS
+  [PASS] score data in app JS
+  [PASS] clipboard in app JS
+  [PASS] remediation-files path
+  [PASS] WebGL shader in app JS
+  [PASS] router in vendor-react
+  [PASS] dist/index.html has assets
+
+================================================
+  PASS  : 140
+  FAIL  : 1
+  SCORE : 99.3 %
+  VERDICT: 1 CHECKS FAILED
+================================================
