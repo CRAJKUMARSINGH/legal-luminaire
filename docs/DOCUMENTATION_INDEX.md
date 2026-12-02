@@ -43,6 +43,7 @@ Get-ChildItem docs,audit-results,final-deliverables,design-deliverables -Recurse
 |---|---|---|
 | [docs/DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) | Developer onboarding & conventions | Canonical |
 | [docs/USER_MANUAL.md](USER_MANUAL.md) | End-user manual | Canonical |
+| [9.9 remediation guide](CODEX_TO_99_PATCH.md) and [release checklist](CODEX_99_CHECKLIST.md) | Release verification and audit evidence | Active |
 | [docs/INDEX.md](INDEX.md) | Existing docs entry point | Canonical |
 | [docs/CACHE_HYGIENE.md](CACHE_HYGIENE.md) | Build/cache hygiene rules | Canonical |
 | [docs/FEATURE_FLAGS_REFERENCE.md](FEATURE_FLAGS_REFERENCE.md) | Feature-flag reference | Canonical |
