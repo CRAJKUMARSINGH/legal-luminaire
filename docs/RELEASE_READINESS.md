@@ -38,7 +38,7 @@ Open blockers (**3**): `SE-01`, `SE-08`, and `LEGAL-11`.
 
 ### SE-01 — OIDC and case isolation
 **Priority:** P0 (confidential production)  
-**Detail:** `docs/blockers/SE-01-OIDC-CASE-ISOLATION.md`
+**Detail:** [SE-01 blocker record](blockers/SE-01-OIDC-CASE-ISOLATION.md)
 
 Scoped API keys (`LL_API_KEY_SCOPES`) are deployed as an interim control.
 Full OIDC (Authorization Code + PKCE, BFF server-side sessions, per-user case
@@ -51,7 +51,7 @@ two-user/two-case cross-access test matrix against a real database.
 
 ### Legal source closure — 11 outstanding items
 **Priority:** P0 (court-use exports)  
-**Detail:** `docs/blockers/LEGAL-SOURCE-CLOSURE.md`
+**Detail:** [Legal-source closure record](blockers/LEGAL-SOURCE-CLOSURE.md)
 
 4 PENDING citations and 4 standards require certified copies / official
 documents from courts, BIS, ASTM, and CPWD. 3 SECONDARY precedents require
@@ -65,7 +65,7 @@ review completed, and SE-01 also resolved.
 
 ### SE-08 — chromadb vulnerability exceptions
 **Priority:** P1  
-**Detail:** `docs/blockers/SE-08-CHROMADB-ADVISORIES.md`
+**Detail:** [SE-08 blocker record](blockers/SE-08-CHROMADB-ADVISORIES.md)
 
 4 advisories (2 Critical, 2 High) in `chromadb==1.5.9`. All assessed as
 unreachable: backend uses embedded `PersistentClient` only. No `HttpClient`,
