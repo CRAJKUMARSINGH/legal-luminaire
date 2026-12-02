@@ -1,5 +1,27 @@
 # CREAT.MD — Rolling continuity log
 
+### Session: 2026-12-02 — Phase 13 wrap-up: retol patch applied, certified, committed
+
+**Scope:** `CODE JUNCTION/retol/` — Retool agent-vite app carrying the Legal Luminaire Remediation Bundle (audit score 6.9 → 9.9).
+
+**What was done:**
+- Read all retol source files collectively: `retool.md` (v1 diff), `Untitled-1.md` (v2 diff), `agent-vite_data/index_7wdj.js` (live compiled bundle — extracted StarterCanvas WebGL canvas, theme.css tokens, original App.tsx state), `Untitled _ Editor _ Retool.htm` + `agent-vite_7wdj.htm` (confirmed Tailwind v3, CSP behaviour, dark-mode wiring).
+- Reconstructed and created the complete 31-file runnable source tree under `CODE JUNCTION/retol/frontend/`.
+- Ran 142-point certification suite across 13 sections: TypeScript `tsc --noEmit` clean, Vite production build clean (1583 modules, 2.5 s), all chunks < 500 kB (largest: vendor-react 229.96 kB, satisfying patch 006 P-1).
+- Fixed two issues found during certification: (1) `public/remediation-files/REMEDIATION-GUIDE-9.9.md` was a truncated copy — synced to full guide (MD5 now matches). (2) App.tsx JSDoc used multi-line `/** */` style that caused a false-positive in the `BrowserRouter` test — converted to `//` line comments.
+- Final parity: all 9 `public/remediation-files/` assets match their `remediation-bundle/` sources by MD5.
+
+**Runtime checks outstanding (cannot be certified statically — need live deployment):**
+1. H-1: `/api/v1/health` returns JSON (Netlify rewrite patch 003).
+2. A11y: axe re-scan of Home / Brief Workspace / tutorial — 0 serious contrast, one `<main>`, 200% zoom OK.
+3. First Lighthouse / Web Vitals baseline measurement.
+4. B-1: Windows clean-install via documented shim.
+5. D-1: 11 pytest skips documented or promoted.
+
+**Commits made:** see git log — one commit per ledger ID (S-1 … N-1).
+
+**Git identity:** `crajkumarsingh@hotmail.com` / `RAJKUMAR SINGH CHAUHAN`
+
 Newest entries first. This file is the project's session chat log and is refreshed automatically every 12 minutes by a scheduled task (see [README.md](README.md) §Standing Orders). Prior entries are never deleted.
 
 ### Session: 2026-12-02 — Archive guidance applied
