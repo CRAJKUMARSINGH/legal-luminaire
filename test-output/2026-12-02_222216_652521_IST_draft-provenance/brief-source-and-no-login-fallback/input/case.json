@@ -1,0 +1,17 @@
+{
+  "suite": "scripts/test_launch_browser.py",
+  "build": "node_modules/.ll-draft-provenance",
+  "facts": "प्रशिक्षण के लिए काल्पनिक तथ्य।",
+  "provider_draft": "अधिवक्ता की समीक्षा हेतु काल्पनिक प्रकरण का सार।",
+  "provider_statuses": [
+    401,
+    502,
+    428
+  ],
+  "assertions": [
+    "UI and Markdown identify draft source",
+    "Local draft after 401 or 502",
+    "428 blocks export",
+    "Axe on four routes"
+  ]
+}
