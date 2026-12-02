@@ -1,0 +1,70 @@
+PATCH 007 — Flag-gated 404s become graceful "feature disabled" pages (N-1)
+===========================================================================
+Target      : src/components/ (new DisabledFeaturePage component)
+              + the router wiring for the three flag-gated features:
+              Citation Graph, Case Similarity, Judge Analytics
+Evidence    : direct probes of those three features returned 404 with their feature
+              flags off. Deep links and stale bookmarks hit dead ends — violates the
+              master tester's "no dead ends" bar.
+Authoring   : written from audit evidence, not repo source — adapt names/props.
+Rollback    : delete the new component, revert the router hunk.
+
+NEW FILE — src/components/DisabledFeaturePage.tsx
+------------------------------------------------
+import { Link } from 'react-router-dom'
+import { SparklesOff } from 'lucide-react' // or any suitable icon the repo already uses
+
+interface DisabledFeaturePageProps {
+  title: string
+  explanation: string
+}
+
+export function DisabledFeaturePage({ title, explanation }: DisabledFeaturePageProps) {
+  return (
+    <section
+      aria-labelledby="disabled-feature-title"
+      className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-8 text-center"
+    >
+      <SparklesOff aria-hidden="true" className="h-10 w-10 opacity-50" />
+      <h1 id="disabled-feature-title" className="text-xl font-semibold">
+        {title} is not enabled
+      </h1>
+      <p className="max-w-prose text-sm opacity-80">{explanation}</p>
+      <Link to="/" className="underline underline-offset-4">
+        Back to Home
+      </Link>
+    </section>
+  )
+}
+
+ROUTER WIRING (pattern — merge with the existing flag logic, do not duplicate it)
+---------------------------------------------------------------------------------
+Where each gated route currently renders its page (or falls through to the 404):
+
+--- BEFORE ---
+<Route path="/citation-graph" element={<CitationGraphPage />} />
+
+--- AFTER ---
+<Route
+  path="/citation-graph"
+  element={
+    isFeatureEnabled('citationGraph') ? (
+      <CitationGraphPage />
+    ) : (
+      <DisabledFeaturePage
+        title="Citation Graph"
+        explanation="This feature is disabled in this deployment. Enable its feature flag to use it."
+      />
+    )
+  }
+/>
+
+Repeat for Case Similarity and Judge Analytics. Keep the existing flag source of
+truth (env var / config module) — this patch only changes what renders when the
+flag is OFF, never when it is ON.
+
+VERIFY
+  - Direct probes of all three routes render the disabled page (no 404, no blank
+    screen, no uncaught errors)
+  - With flags ON, the real pages render exactly as before (zero regression)
+  - Chrome smoke suite still passes

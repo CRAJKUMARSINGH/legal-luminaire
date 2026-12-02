@@ -1,0 +1,46 @@
+PATCH 006 — Split the 615.56 kB entry chunk below the 500 kB warning (P-1)
+===========================================================================
+Target      : artifacts/legal-luminaire/vite.config.ts  (+ route lazy-loading check)
+Evidence    : production entry chunk 615.56 kB minified / 183.25 kB gzip; Vite
+              reported its chunk-size warning. Web Vitals/Lighthouse never measured.
+Authoring   : written from audit evidence, not repo source.
+Rollback    : revert the config hunk.
+
+--- BEFORE (vite.config.ts, build section absent or minimal) ---
+export default defineConfig({
+  plugins: [react()],
+  // no build.rollupOptions
+})
+
+--- AFTER ---
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react')) return 'vendor-react'
+            if (id.includes('recharts')) return 'vendor-charts'
+            return 'vendor'
+          }
+        },
+      },
+    },
+  },
+})
+
+ADJUST the split keys to the repo's actual dependencies (open package.json first:
+e.g. if the app uses framer-motion or lucide-heavy screens, give them their own chunk).
+
+ALSO CHECK — route-level code splitting:
+- Large pages (Dashboard, BriefWorkspace) should be loaded with React.lazy + Suspense
+  in the router. If every route is statically imported, the manualChunks split alone
+  will not shrink the entry chunk below the warning.
+- Do NOT raise chunkWarningLimit to silence the warning: that hides the finding
+  instead of fixing it.
+
+VERIFY
+  pnpm build
+  # no "chunk size warning" line; record new entry size in the ledger
+  # spot-check: app still hydrates, no dynamic-import circular failures
