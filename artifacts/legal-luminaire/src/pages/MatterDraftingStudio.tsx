@@ -15,8 +15,10 @@ import {
   X,
 } from "lucide-react";
 import { useCaseContext } from "@/context/CaseContext";
+import { DraftOutputPreview } from "@/components/DraftOutputPreview";
 import { getTemplateById, type DraftTemplate } from "@/data/draft-template-library";
 import { fetchPublicText } from "@/lib/api-client";
+import { scanDraftForCitations } from "@/lib/citation-gate";
 
 type DraftLanguage = "en" | "hi" | "bilingual";
 type Category = "Criminal" | "Civil & Commercial";
@@ -499,6 +501,8 @@ export default function MatterDraftingStudio() {
   }, [storageKey, defaultMatterFacts, defaultApplicant, defaultOpposingParty]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectedTemplate  = TEMPLATES.find((t) => t.id === templateId) ?? TEMPLATES[0];
+  const draftGate = useMemo(() => scanDraftForCitations(draft), [draft]);
+  const canExport = Boolean(draft.trim()) && draftReviewed && !draftGate.hardBlock;
   const visibleTemplates  = TEMPLATES.filter((t) => categoryFilter === "All" || t.category === categoryFilter);
 
   const detectedDateCount = useMemo(() => {
@@ -558,7 +562,7 @@ export default function MatterDraftingStudio() {
   };
 
   const exportDraft = () => {
-    if (!draft || !draftReviewed) return;
+    if (!canExport) return;
     const blob   = new Blob([draft], { type: "text/plain;charset=utf-8" });
     const url    = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -751,11 +755,6 @@ export default function MatterDraftingStudio() {
                 <span>I reviewed and approved the visible source text for use in this draft.</span>
               </label>
             </div>
-          </section>
-
-          {/* ── RIGHT COLUMN ── */}
-          <section className="space-y-6">
-
             {/* Safety checks + generate */}
             <div className="rounded-2xl border bg-card p-5 shadow-sm">
               <div className="flex items-start justify-between gap-4">
@@ -793,26 +792,39 @@ export default function MatterDraftingStudio() {
                 <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">Review required</span>
               </div>
               <textarea
+                aria-label="Editable draft"
                 value={draft}
                 onChange={(e) => { setDraft(e.target.value); setDraftReviewed(false); }}
-                className="min-h-[34rem] w-full rounded-lg border bg-background px-3 py-3 font-mono text-xs leading-6"
+                className="min-h-64 w-full rounded-lg border bg-background px-3 py-3 font-mono text-xs leading-6"
                 placeholder="Your reviewed, editable matter-specific draft will appear here."
               />
               <label className="mt-4 flex items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-1" checked={draftReviewed} onChange={(e) => setDraftReviewed(e.target.checked)} disabled={!draft} />
                 <span>I reviewed the editable draft and confirm it is ready for my next professional review step.</span>
               </label>
+              {draftGate.hardBlock && (
+                <p role="status" className="mt-3 text-sm font-medium text-destructive">
+                  Export blocked. Resolve pending or fatal citations before exporting.
+                </p>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={saveState} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted">
                   <Save className="h-4 w-4" /> Save &amp; resume {savedAt && `(${savedAt})`}
                 </button>
-                <button type="button" onClick={exportDraft} disabled={!draft || !draftReviewed} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" onClick={exportDraft} disabled={!canExport} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50">
                   <Download className="h-4 w-4" /> Export reviewed text
                 </button>
               </div>
             </div>
 
           </section>
+          <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+            <DraftOutputPreview
+              text={draft}
+              emptyMessage="Approve the source text and create a draft, or enter text in the draft editor."
+              language={language === "bilingual" ? undefined : language}
+            />
+          </div>
         </div>
       </div>
     </div>

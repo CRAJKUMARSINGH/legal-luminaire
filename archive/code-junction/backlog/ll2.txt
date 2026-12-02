@@ -1,0 +1,1139 @@
+I read `ae565d3` and the surrounding tree. Straight answer first, then the file.
+
+**The patch landed only partly, and the important half is still missing.** What `ae565d3` actually did is add a Netlify file set — a sub-directory `netlify.toml` fallback, `_headers`, `robots.txt`, `sitemap.xml` — and stop the SPA shell being cached. What it did **not** do is make the deployed site able to reach the API. There is still no `/api/*` proxy, `connect-src` still only allows `http://127.0.0.1:8000`, and `useBackendAvailable` returns `"down"` the moment `VITE_API_URL` is unset — which it always is on Netlify. So every engine page on the public demo still renders "requires local backend".
+
+Nothing from the runbook or the errata has landed either: still `artifacts/legal-luminaire/`, `repo_paths.py` still `parent.parent.parent.parent`, `config.py` still resolving `chroma_path` relative to CWD, `case-store.ts` still a bare unvalidated array, `api-client.ts` still no `credentials: "include"`, no timeout, no 401 path. Three new errata surfaced that the patch itself introduced. All of it is in the file below.
+
+**`WEEKLY_PATCHES.md`** — 16 errata, 18 patches across 6 weeks, plus the verification gate and the risk table. Download button is in the panel above.
+
+Three things worth flagging about what the audit turned up:
+
+**E4 is the one that explains the demo.** `useBackendAvailable` initialises to `"down"` whenever `VITE_API_URL` is absent, and it is absent in the Netlify build. So the gate is not "checking and failing" — it is `"down"` before a single request goes out. `53c393e` correctly dropped Safe Draft from the gate, but the underlying hook still guarantees the notice on every engine page. The fix is a real probe, and the `content-type: text/html` check inside it is the same guard as `SPA_FALLBACK` in E5 — both exist to catch the catch-all answering `/api/*` with `index.html`.
+
+**E2 is a trap the last commit created.** The patch added CSP to three files: root `netlify.toml`, the sub-directory `netlify.toml`, and `public/_headers`. The Week 13 CI check greps the root file for the string `Content-Security-Policy` — so it passes while two copies drift. Collapse to one source, then assert the *value* (E3), including that `127.0.0.1` is gone.
+
+**E1 is a deploy bug, not a tidiness bug.** `chroma_path` returns `Path("./chroma_db")` and `auth_db_path` defaults to `"./auth.db"`, both resolved against CWD. Under `WORKDIR /app` that is `/app/chroma_db` — so setting `LL_DATA_DIR` and mounting a volume does nothing, and the corpus re-embeds on every redeploy. It also has to land before `repo_paths.py`'s `parent.parent.parent.parent` becomes wrong on the move to `apps/api`.
+
+E6 goes further than the earlier sketch on purpose: the store has no envelope at all (bare array, `legal_luminaire_cases_v1`), so the migration has to invent one and detect the legacy shape by `Array.isArray`, and the newer-version case needs the `readOnly` guard or the next write destroys the newer build's data.
+
+Want me to write out the `FilingChecklist` / annexure / docx export chain next, or the Redis limiter and `arq` queue that `--workers > 1` depends on?
+
+# Legal Luminaire — weekly correction patches
+
+**Audited at:** `ae565d3` (`feat(netlify): add complete Netlify production file set`)
+**Repo state:** pre-restructure. `artifacts/legal-luminaire/` layout intact, `backend/` not moved, `src/pages/` still 72 flat files.
+**Status of the runbook:** not started. **Status of the errata:** not applied.
+
+Read §1 before anything. Eleven of those sixteen errata are what make the later patches safe to apply; four are things the audited commit itself introduced.
+
+---
+
+## 0. State of play
+
+What `ae565d3` did:
+
+- added `artifacts/legal-luminaire/netlify.toml` (sub-directory deploy fallback)
+- added `public/_headers`, `public/robots.txt`, `public/sitemap.xml`
+- added `Cache-Control: max-age=0, must-revalidate` on `/index.html`
+- documented the companion files in root `netlify.toml`
+
+What it did not do, and what still blocks the product:
+
+| Finding | Evidence | Consequence |
+|---|---|---|
+| No `/api/*` proxy | root `netlify.toml` has only `/* → /index.html 200` | `API_BASE` = `/api/v1`, so every API call on the live site gets `index.html` with HTTP 200 |
+| CSP blocks any real API | `connect-src 'self' http://127.0.0.1:8000 ws://localhost:*` | even a working backend URL is refused by the browser |
+| Gate is flag-driven | `useBackendAvailable` → `useState(API ? "checking" : "down")` | `VITE_API_URL` unset ⇒ `"down"` ⇒ every engine page shows the local-backend notice |
+| No credential on requests | `apiRequest` passes no `credentials` | the new `ll_session` HttpOnly cookie can never authenticate a browser call |
+| Case store unvalidated | `loadCases()` casts `JSON.parse(raw) as CaseRecord[]` | a shape change silently corrupts a saved matter |
+| Backend paths CWD-relative | `chroma_path` → `Path(self.chroma_persist_dir)`; `auth_db_path: str = "./auth.db"` | in a container these land in `/app`, not the mounted volume |
+| Two lockfile policies | CI `--frozen-lockfile`, netlify `--no-frozen-lockfile` | both cannot be right |
+
+Keep `53c393e` as it stands: Safe Draft stays out of `BackendGate` (it is fully client-side). Every patch below preserves that.
+
+---
+
+## 1. Errata — land these first
+
+Each is one commit. E1–E4 corrupt data or break the container if deferred.
+
+### E1 — `config.py` data dirs resolve against CWD, not a data root
+
+`chroma_path` and `case_docs_path` return bare relative `Path`s and `auth_db_path` defaults to `"./auth.db"`. In `apps/api` under `WORKDIR /app` that is `/app/chroma_db` — the corpus re-embeds on every deploy and `[[mounts]]` is inert.
+
+Replace `backend/repo_paths.py` (currently `parent.parent.parent.parent`, which is correct *today* and off-by-one after any move):
+
+```python
+"""Resolve workspace paths by marker, not module position. Survives a move."""
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+
+_MARKERS = ("pnpm-workspace.yaml", ".git")
+
+
+@lru_cache(maxsize=1)
+def workspace_root() -> Path:
+    override = os.getenv("LL_WORKSPACE_ROOT")
+    if override:
+        return Path(override).resolve()
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if any((parent / m).exists() for m in _MARKERS):
+            return parent
+    raise RuntimeError(f"No workspace marker {_MARKERS} above {here}")
+
+
+def at(*parts: str) -> Path:
+    return workspace_root().joinpath(*parts)
+
+
+def real_cases_dir() -> Path:
+    return at("real_cases")
+
+
+def hemraj_case_dir() -> Path:
+    return real_cases_dir() / "CASE01_HEMRAJ_STATE_2025"
+```
+
+In `config.py`, add the data root and make the two properties absolute. `auth_db_path` stays a `str` so every existing call site compiles:
+
+```python
+from repo_paths import at
+```
+
+```python
+    # One directory for all mutable state. Container: LL_DATA_DIR=/data (a mount).
+    ll_data_dir: str = ""
+    auth_db_path: str = ""
+```
+
+```python
+    def model_post_init(self, __context) -> None:
+        if not self.auth_db_path:
+            self.auth_db_path = str(self.data_dir / "auth.sqlite3")
+
+    @property
+    def data_dir(self) -> Path:
+        p = Path(self.ll_data_dir) if self.ll_data_dir else at("artifacts", "generated")
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def _under_data(self, raw: str, name: str) -> Path:
+        p = Path(raw)
+        return p if p.is_absolute() else self.data_dir / name
+
+    @property
+    def chroma_path(self) -> Path:
+        return self._under_data(self.chroma_persist_dir, "chroma")
+
+    @property
+    def case_docs_path(self) -> Path:
+        return self._under_data(self.case_docs_dir, "case-docs")
+```
+
+Migrate the existing corpus once, or every case re-embeds:
+
+```bash
+mkdir -p artifacts/generated
+git mv artifacts/legal-luminaire/backend/uploaded_cases artifacts/generated/case-docs
+printf '\nartifacts/generated/\n' >> .gitignore
+```
+
+Evidence: `python -c "import config; print(config.settings.case_docs_path)"` prints an absolute path, and `pytest -q tests` still passes.
+
+### E2 — CSP and headers now live in three files
+
+`Content-Security-Policy` is in root `netlify.toml`, `artifacts/legal-luminaire/netlify.toml` and `public/_headers`. A one-file edit leaves two stale copies, and CI greps the root file for the literal string so it will not notice. Collapse to one source:
+
+- delete the `[[headers]]` blocks from `artifacts/legal-luminaire/netlify.toml` entirely
+- delete `public/_headers`
+- keep root `netlify.toml` as the only header source
+- add the drift check in E3
+
+### E3 — CI must assert the copies agree, not that a string exists
+
+Replace the Week 13 CSP grep with an assertion on the *value*:
+
+```yaml
+      - name: "Security: CSP permits same-origin API and nothing else"
+        run: |
+          set -e
+          CSP=$(grep -oP 'Content-Security-Policy = "\K[^"]+' netlify.toml)
+          echo "$CSP" | grep -q "connect-src 'self';" || { echo "FAIL: connect-src must be 'self' only"; exit 1; }
+          echo "$CSP" | grep -q "frame-ancestors 'none'" || { echo "FAIL: frame-ancestors missing"; exit 1; }
+          if echo "$CSP" | grep -q "127.0.0.1"; then echo "FAIL: dev origin left in production CSP"; exit 1; fi
+          echo "CSP: OK"
+```
+
+### E4 — `useBackendAvailable` is dead on the deployed site
+
+`useState(API ? "checking" : "down")` means no `VITE_API_URL` ⇒ permanent `"down"`. Once E5 is in place the origin is same-origin, so the flag is not needed at all — probe for real:
+
+```ts
+// src/hooks/useBackendAvailable.ts
+import { useCallback, useEffect, useState } from "react";
+
+const ENDPOINT = "/api/v1/health";
+const TTL_MS = 30_000;
+
+export type BackendAvailability = "checking" | "up" | "down";
+
+export function useBackendAvailable() {
+  const [state, setState] = useState<BackendAvailability>("checking");
+  const [checkedAt, setCheckedAt] = useState(0);
+
+  const probe = useCallback(async () => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    try {
+      const res = await fetch(ENDPOINT, { signal: ctrl.signal, credentials: "include" });
+      const type = res.headers.get("content-type") ?? "";
+      // A SPA catch-all answers unknown paths with HTML + 200. That is "down".
+      setState(res.ok && type.includes("json") ? "up" : "down");
+    } catch {
+      setState("down");
+    } finally {
+      clearTimeout(timer);
+      setCheckedAt(Date.now());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (checkedAt && Date.now() - checkedAt < TTL_MS && state !== "checking") return;
+    void probe();
+  }, [probe, checkedAt, state]);
+
+  return { state, retry: probe };
+}
+```
+
+`BackendGate` renders children while `"checking"` (never flash a notice on a slow network), shows the notice only on `"down"`, and offers a **Retry** button wired to `retry`. Keep the page list exactly as `53c393e` left it.
+
+### E5 — `api-client.ts` cannot authenticate and cannot time out
+
+Rewrite the transport. Every rule here exists because of a failure already seen in this repo.
+
+```ts
+// src/lib/http/errors.ts
+export class ApiError extends Error {
+  constructor(readonly init: { status: number; code: string; detail: string; requestId: string | null; url: string }) {
+    super(`${init.status} ${init.code}: ${init.detail}`);
+    this.name = "ApiError";
+  }
+  get isAuth() { return this.init.status === 401; }
+  get isTransient() { return this.init.status === 429 || this.init.status >= 500; }
+}
+export class ResponseParseError extends Error { name = "ResponseParseError"; }
+export class TimeoutError extends Error { name = "TimeoutError"; }
+export class NetworkError extends Error { name = "NetworkError"; }
+```
+
+```ts
+// src/lib/http/client.ts
+import { z } from "zod";
+import { API_BASE } from "@/lib/api-client";
+import { ApiError, NetworkError, ResponseParseError, TimeoutError } from "./errors";
+
+type Hooks = { onUnauthorized?: (next: string) => void };
+const hooks: Hooks = {};
+export function configureHttp(next: Hooks) { Object.assign(hooks, next); }
+
+const TIMEOUT = 20_000;
+
+async function readDetail(res: Response): Promise<string> {
+  const type = res.headers.get("content-type") ?? "";
+  try {
+    if (type.includes("json")) {
+      const j = (await res.json()) as { detail?: unknown };
+      return String(j.detail ?? res.statusText).slice(0, 500);
+    }
+    return (await res.text()).slice(0, 500);
+  } catch { return res.statusText; }
+}
+
+export async function apiFetch<T = unknown>(
+  path: string,
+  opts: { method?: string; body?: unknown; schema?: z.ZodType<T>; timeoutMs?: number; retries?: number } = {},
+): Promise<T> {
+  const { method = "GET", body, schema, timeoutMs = TIMEOUT, retries = 0 } = opts;
+  const url = `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+  const requestId = crypto.randomUUID();
+  const attempts = (method === "GET" ? retries : 0) + 1;
+  let last: unknown;
+
+  for (let i = 0; i < attempts; i++) {
+    if (i) await new Promise((r) => setTimeout(r, Math.min(8000, 300 * 2 ** (i - 1))));
+    const timeout = AbortSignal.timeout(timeoutMs);
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        credentials: "include",                      // ll_session is HttpOnly
+        signal: timeout,
+        headers: {
+          "X-Request-Id": requestId,
+          ...(body !== undefined && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
+      });
+    } catch (err) {
+      last = timeout.aborted ? new TimeoutError(url) : new NetworkError(url);
+      continue;
+    }
+
+    if (res.status === 401) {
+      if (typeof window !== "undefined") hooks.onUnauthorized?.(window.location.pathname + window.location.search);
+      throw new ApiError({ status: 401, code: "UNAUTHENTICATED", detail: await readDetail(res), requestId, url });
+    }
+    if (!res.ok) {
+      const error = new ApiError({ status: res.status, code: `HTTP_${res.status}`, detail: await readDetail(res), requestId, url });
+      if (error.isTransient && i + 1 < attempts) { last = error; continue; }
+      throw error;
+    }
+    // SPA catch-all guard: Netlify answers unknown paths with index.html + 200.
+    if ((res.headers.get("content-type") ?? "").includes("text/html")) {
+      throw new ApiError({ status: res.status, code: "SPA_FALLBACK", detail: `${url} returned HTML, not JSON — backend unreachable.`, requestId, url });
+    }
+    if (res.status === 204) return undefined as T;
+    const payload: unknown = await res.json().catch(() => { throw new ResponseParseError(`${url}: body was not JSON`); });
+    if (!schema) return payload as T;
+    const parsed = schema.safeParse(payload);
+    if (!parsed.success) throw new ResponseParseError(`${url}: ${parsed.error.issues[0]?.message}`);
+    return parsed.data;
+  }
+  throw last;
+}
+```
+
+Wire once in `main.tsx`:
+
+```ts
+import { configureHttp } from "@/lib/http/client";
+configureHttp({ onUnauthorized: (next) => window.location.assign(`/login?next=${encodeURIComponent(next)}`) });
+```
+
+Then convert call sites one at a time, `CaseContext` sync first, and delete `apiFetch`/`apiRequest` bodies from `api-client.ts` when the last caller is gone.
+
+The `SPA_FALLBACK` branch is the piece that would have caught the Netlify defect in a test rather than a bug report.
+
+### E6 — `case-store.ts` has no version and no validation
+
+The key is `legal_luminaire_cases_v1` holding a **bare array** — no envelope, no version, no schema. `JSON.parse(raw) as CaseRecord[]` and `catch { return [defaultCase] }` means one malformed record replaces the entire matter list with the default case, silently.
+
+Bump the key to `ll.cases.v2` with an envelope, migrate the v1 array on first read, validate per record, and quarantine rather than discard:
+
+```ts
+import { z } from "zod";
+
+const KEY = "ll.cases.v2";
+const LEGACY_KEY = "legal_luminaire_cases_v1";
+const QUARANTINE = "ll.cases.quarantine";
+const VERSION = 2;
+
+const CaseRecordSchema = z.looseObject({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  createdAt: z.string().datetime().catch(() => new Date().toISOString()),
+  files: z.array(z.unknown()).default([]),
+  caseLaw: z.array(z.unknown()).default([]),
+  timeline: z.array(z.unknown()).default([]),
+  citations: z.array(z.unknown()).default([]),
+  charges: z.union([z.string(), z.array(z.string())]).optional(),
+});
+export type CaseRecord = z.infer<typeof CaseRecordSchema>;
+
+let readOnly = false;
+export const isReadOnly = () => readOnly;
+
+function quarantine(raw: string, reason: string) {
+  try { localStorage.setItem(QUARANTINE, JSON.stringify({ at: new Date().toISOString(), reason, raw })); } catch {}
+}
+
+function repair(r: Record<string, unknown>) {
+  const out = { ...r };
+  if (typeof out.charges === "string") out.charges = [out.charges];
+  if (Array.isArray(out.caseLaw)) {
+    out.caseLaw = out.caseLaw.filter((c) => c && typeof c === "object" && typeof (c as { status?: unknown }).status === "string");
+  }
+  return out;
+}
+
+export function loadCasesWithReport() {
+  const legacy = localStorage.getItem(LEGACY_KEY);
+  const raw = localStorage.getItem(KEY) ?? legacy;
+  if (!raw) return { loaded: [] as CaseRecord[], dropped: [] as { id: string; reason: string }[] };
+
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { quarantine(raw, "invalid JSON"); return { loaded: [], dropped: [] }; }
+
+  // v1 was a bare array; anything object-shaped is an envelope.
+  const envelope = Array.isArray(parsed) ? { v: VERSION, cases: parsed } : (parsed as { v?: number; cases?: unknown[] });
+  const version = envelope.v ?? 1;
+
+  if (version > VERSION) {                       // newer build — never overwrite it
+    readOnly = true;
+    quarantine(raw, `store v${version} is newer than v${VERSION}`);
+    return { loaded: [], dropped: [] };
+  }
+  readOnly = false;
+
+  const loaded: CaseRecord[] = [];
+  const dropped: { id: string; reason: string }[] = [];
+
+  for (const candidate of envelope.cases ?? []) {
+    const fixed = candidate && typeof candidate === "object" ? repair(candidate as Record<string, unknown>) : candidate;
+    const result = CaseRecordSchema.safeParse(fixed);
+    if (result.success) loaded.push(result.data as CaseRecord);
+    else dropped.push({ id: String((candidate as { id?: unknown })?.id ?? "unknown"), reason: result.error.issues[0]?.message ?? "schema mismatch" });
+  }
+  if (dropped.length) quarantine(raw, `dropped ${dropped.length} record(s)`);
+  if (legacy && !localStorage.getItem(KEY) && loaded.length) {
+    localStorage.setItem(KEY, JSON.stringify({ v: VERSION, cases: loaded }));
+    localStorage.removeItem(LEGACY_KEY);
+  }
+  return { loaded, dropped };
+}
+
+export const loadCases = () => loadCasesWithReport().loaded;
+
+export function saveCases(cases: CaseRecord[]) {
+  if (readOnly) throw new Error("Case data is from a newer build. Reload before saving.");
+  localStorage.setItem(KEY, JSON.stringify({ v: VERSION, cases }));
+}
+```
+
+`CaseProvider` uses `loadCasesWithReport()` and toasts `dropped.length` with a pointer to `ll.cases.quarantine`.
+
+### E7 — `saveCases` has no quota path
+
+A 40 KB draft plus files exceeds 5 MB and `setItem` throws `QuotaExceededError`, which surfaces as an unhandled rejection. Slim non-demo payloads and retry once:
+
+```ts
+export function saveCases(cases: CaseRecord[]) {
+  if (readOnly) throw new Error("Case data is from a newer build. Reload before saving.");
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: VERSION, cases }));
+    return;
+  } catch (err) {
+    if (!(err instanceof DOMException) || err.name !== "QuotaExceededError") throw err;
+  }
+  const slim = cases.map((c) => (c as { isDemo?: boolean }).isDemo ? c : { ...c, files: [] });
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: VERSION, cases: slim }));
+  } catch {
+    throw new Error("Browser storage is full — export a case, then delete one to continue.");
+  }
+}
+```
+
+### E8 — `minimumReleaseAge: 0` with a false explanation
+
+The comment claims the gate "is restored for local dev by setting `PNPM_MINIMUM_RELEASE_AGE=1440` in your shell profile". There is no such env var — `minimumReleaseAge` is a workspace-manifest key only. So the gate is off everywhere and the comment hides it. Restore it and drop the claim:
+
+```yaml
+# Supply-chain age gate: a version must be 1 day old before install.
+minimumReleaseAge: 1440
+```
+
+Then regenerate the lockfile on Linux (§6, P-16).
+
+### E9 — runtime deps sit in `devDependencies`
+
+`artifacts/legal-luminaire/package.json` has `"dependencies": {}` and 60+ runtime packages under `devDependencies`. That breaks pruning, `pnpm deploy` and SCA severity mapping. Move them, keeping the genuinely dev-only ones out:
+
+```bash
+node - <<'JS'
+const fs = require("fs");
+const p = "artifacts/legal-luminaire/package.json";
+const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
+const DEV_ONLY = new Set([
+  "@types/node", "@types/react", "@types/react-dom", "@vitejs/plugin-react",
+  "@vitest/coverage-v8", "vitest", "vite", "@tailwindcss/vite", "tw-animate-css",
+]);
+for (const [k, v] of Object.entries(pkg.devDependencies ?? {})) {
+  if (DEV_ONLY.has(k)) continue;
+  (pkg.dependencies ??= {})[k] = v;
+  delete pkg.devDependencies[k];
+}
+fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + "\n");
+JS
+```
+
+### E10 — `component={() => element}` remounts every route
+
+An inline arrow is a new component type on each render, so `<Switch>` unmounts and remounts the page and local state dies. Hoist the array once and use `render`:
+
+```tsx
+const routes = [...adminRoutes, ...researchRoutes, ...draftingRoutes, ...reviewRoutes] as const;
+{routes.map(({ path, element }) => <Route key={path} path={path} render={() => element} />)}
+```
+
+### E11 — `vitest` has no DOM project
+
+`environment: "node"`, no `jsdom`, no `@testing-library/*`. 400+ tests, zero component renders. Two projects, node for logic and jsdom for `.test.tsx`, with thresholds that start where tests already exist (`src/lib/**` only) and ratchet up:
+
+```ts
+// vitest.config.ts
+import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
+
+export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  test: {
+    projects: [
+      { extends: true, test: { name: "unit", environment: "node", include: ["src/**/*.test.ts"] } },
+      { extends: true, test: { name: "dom", environment: "jsdom", include: ["src/**/*.test.tsx"], setupFiles: ["./src/test/setup.ts"] } },
+    ],
+    coverage: {
+      provider: "v8",
+      include: ["src/lib/**/*.ts"],
+      exclude: ["**/*.test.*", "**/index.ts", "src/test/**"],
+      thresholds: { lines: 40, functions: 40, branches: 30, statements: 40 },
+    },
+  },
+});
+```
+
+Widen `include` and raise by 5 in the PR that adds the first ten render tests, not before — a threshold that is red on arrival gets ignored.
+
+### E12 — coverage of the `E11` gap: the ten tests that matter
+
+In this order: export disabled while a `PENDING` citation exists · `CaseGate` recovery action on an empty store · `CitationGatePanel` block/warn/clear · bilingual discrepancy banner · `FilingChecklist` unchecked gating · `DeadlinePage` on an invalid date · `VerificationPanel` tier badges · `SafeDraftPage` autosave debounce · `not-found` · flags page defaults.
+
+### E13 — `docs/INDEX.md` and `docs/DOCUMENTATION_INDEX.md` both exist
+
+Two indexes, three PHASE2 completion docs, two rollback plans, two unwired inventories, three flag matrices (`FEATURE_FLAGS_MATRIX_W13.md`, `FEATURE_FLAGS_REFERENCE.md`, `hybrid_feature_matrix_export.csv`). Pick one of each, `git rm` the rest, repoint links.
+
+### E14 — two `CODE JUNCTION` folders, one `#`-prefixed file
+
+`CODE JUNCTION/` and `CODE-JUNCTION/` both exist, and `CODE JUNCTION/# CREAT.MD — Continuity Chat Log.MD` has a `#`, an em dash and a space. Merge to one, rename to `code-junction/CREAT-continuity-log.md`.
+
+### E15 — no `CODEOWNERS`, no PR template, no release flow
+
+3 tags, 0 releases, `homepage` unset. Nobody can tell what version they are on. See §6 P-17.
+
+### E16 — no contract package
+
+There is no `packages/contract`, no `openapi.json`, no generated client — `api-client.ts` hand-declares every response type. Defer the contract package until §5 has moved the backend; until then the `ResearchResponse` interface must be updated by hand whenever `api/models.py` changes, which is exactly what the contract package removes.
+
+---
+
+## Week 1 — make the deploy do the thing the product is for
+
+### P-01 · Netlify API proxy
+
+Same-origin proxy, not a cross-origin call: CSP stays `'self'`, `SameSite=Lax` cookies stay valid, no CORS, no `SameSite=None`.
+
+Redirect order is significant — the API rule must precede the catch-all.
+
+```toml
+# netlify.toml — insert ABOVE the SPA catch-all
+[[redirects]]
+  from   = "/api/*"
+  to     = "https://legal-luminaire-api.fly.dev/api/:splat"
+  status = 200
+  force  = true
+
+[context.deploy-preview]
+  [[context.deploy-preview.redirects]]
+    from   = "/api/*"
+    to     = "https://legal-luminaire-api-staging.fly.dev/api/:splat"
+    status = 200
+    force  = true
+```
+
+CSP becomes same-origin only (per E2, in the root file only):
+
+```toml
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none';"
+```
+
+Do **not** set `VITE_API_URL` — leaving it unset is what makes `API_BASE` resolve to `/api/v1` against the proxy.
+
+Evidence: `curl -sS -D- https://legal-luminaire.netlify.app/api/v1/health | grep -i content-type` returns `application/json`, not `text/html`.
+
+### P-02 · Smoke test for the deployed path
+
+`scripts/smoke-api.mjs`:
+
+```js
+#!/usr/bin/env node
+const PROXY = process.env.PROXY_ORIGIN ?? "https://legal-luminaire.netlify.app";
+const KEY = process.env.LL_API_KEY;
+let failed = false;
+const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failed = true; };
+
+const res = await fetch(`${PROXY}/api/v1/health`, { headers: KEY ? { "X-API-Key": KEY } : {} });
+check(res.ok, `health status ${res.status}`);
+check((res.headers.get("content-type") ?? "").includes("json"), "health is JSON (proxy live, not SPA fallback)");
+const body = await res.json().catch(() => ({}));
+check(body.openai_configured === true, "openai configured");
+check(body.chroma_ready === true, "chroma ready");
+
+const anon = await fetch(`${PROXY}/api/v1/cases`);
+check(anon.status === 401, `anonymous denied (got ${anon.status})`);
+
+process.exit(failed ? 1 : 0);
+```
+
+Wire as a `smoke` stage in the gate, `needs: ["build"]`.
+
+### P-03 · Retry button in `BackendGate`
+
+Per E4. Keep the page list from `53c393e`; add `Retry` wired to `retry`.
+
+**Week 1 exit criterion:** open a demo case on the live site → AI Draft Engine → no local-backend notice, and a draft comes back.
+
+---
+
+## Week 2 — make a saved matter survive a code change
+
+### P-04 · Apply E6 + E7 and surface the report
+
+`CaseProvider` switches to `loadCasesWithReport()`:
+
+```ts
+const [cases, setCases] = useState<CaseRecord[]>(() => {
+  const { loaded, dropped } = loadCasesWithReport();
+  if (dropped.length) {
+    queueMicrotask(() => toast({
+      title: `${dropped.length} saved case(s) could not be read`,
+      description: `Recovered ${loaded.length}. Raw data kept in ll.cases.quarantine.`,
+      variant: "destructive",
+    }));
+  }
+  return loaded;
+});
+```
+
+Tests (node env):
+
+```ts
+it("migrates a v1 bare array", () => { store.set("legal_luminaire_cases_v1", JSON.stringify([good])); expect(loadCases()[0].id).toBe("c1"); });
+it("salvages good records and reports bad ones", () => { store.set("ll.cases.v2", JSON.stringify({ v: 2, cases: [good, { id: "" }] })); expect(loadCasesWithReport()).toMatchObject({ dropped: [{ id: "unknown" }] }); });
+it("quarantines invalid JSON instead of throwing", () => { store.set("ll.cases.v2", "{nope"); expect(loadCases()).toEqual([]); expect(store.has("ll.cases.quarantine")).toBe(true); });
+it("refuses a newer store without wiping it", () => { store.set("ll.cases.v2", JSON.stringify({ v: 99, cases: [good] })); loadCasesWithReport(); expect(() => saveCases([good as never])).toThrow(); expect(store.get("ll.cases.v2")).toContain('"v":99'); });
+it("repairs a string charges field", () => { store.set("ll.cases.v2", JSON.stringify({ v: 2, cases: [{ ...good, charges: "302" }] })); expect(loadCases()[0].charges).toEqual(["302"]); });
+it("slims non-demo files on quota", () => { /* mock setItem to throw QuotaExceededError once */ });
+```
+
+### P-05 · `hit` on the wire and JSON cache round-trip
+
+Two bugs in one: `put_citation_lookups` stores `str(dict)` (a Python repr, unparseable) and the reader hands that string back to `decide()`.
+
+```python
+store.put_citation_lookups([(key, decision.outcome.value, json.dumps(decision.hit) if decision.hit else None, time.time() + 30 * 86400)])
+```
+
+```python
+cached = store.get_citation_lookups([key]).get(key)
+if cached is not None:
+    hit = json.loads(cached["hit"]) if cached.get("hit") else None
+    return decide(current, Outcome(cached["outcome"]), hit)
+```
+
+Add `hit: KanoonHit | None = None` to `CitationDecisionResponse` and `hit: z.record(z.string(), z.unknown()).optional()` to the Zod schema, or a promotion silently drops its evidence.
+
+---
+
+## Week 3 — make the backend deployable
+
+### P-06 · Apply E1, then `.dockerignore`
+
+```
+__pycache__/  *.pyc  .pytest_cache/  tests/  .env  chroma_db/  uploaded_cases/  *.sqlite3
+```
+
+### P-07 · Request-id middleware
+
+`ApiError.requestId` is populated from `X-Request-Id`; without this it is always null and a bug report is untraceable.
+
+```python
+@app.middleware("http")
+async def request_id(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or secrets.token_hex(8)
+    response = await call_next(request)
+    response.headers["X-Request-Id"] = rid
+    return response
+```
+
+### P-08 · `Dockerfile` — non-root, healthcheck, volume
+
+`Dockerfile.optimized` predates the auth layer and runs as root.
+
+```dockerfile
+FROM python:3.11-slim AS base
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential curl \
+ && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+FROM base AS runtime
+COPY . .
+RUN useradd -m -u 10001 appuser && mkdir -p /data && chown -R appuser /data /app
+USER appuser
+ENV LL_DATA_DIR=/data
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1
+# --workers 1: the rate limiter is per-process in-memory. See §6 P-18.
+CMD ["uvicorn","main:app","--host","0.0.0.0","--port","8000","--workers","1","--proxy-headers","--forwarded-allow-ips","*"]
+```
+
+`fly.toml` sets `[[mounts]] source = "ll_data" destination = "/data"`, `auto_stop_machines = false` (Chroma preload is ~40 s), `min_machines_running = 1`.
+
+### P-09 · Cookie attributes survive the proxy
+
+`__Host-ll_session` is correct (Secure, `Path=/`, no `Domain`). `ll_csrf` must match — no `Domain`, or the browser drops it because `fly.dev` is not a suffix of `netlify.app`:
+
+```python
+response.set_cookie("ll_csrf", token, httponly=False, secure=True, samesite="lax", path="/")
+```
+
+Assert in the smoke test: no `Domain=` on either cookie, `Secure` on both.
+
+---
+
+## Week 4 — make the gates real
+
+### P-10 · ESLint
+
+```bash
+pnpm --filter @workspace/legal-luminaire add -D eslint@^9 @eslint/js typescript-eslint eslint-plugin-react-hooks eslint-plugin-jsx-a11y
+```
+
+```js
+// eslint.config.js
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+
+export default tseslint.config(
+  { ignores: ["**/node_modules/**", "**/dist/**", "**/coverage/**", "archive/**", "docs/**", "**/*.config.{js,ts}", "scripts/**"] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks, "jsx-a11y": jsxA11y },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      ...jsxA11y.flatConfigs.recommended.rules,
+      "prefer-const": "error",
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports" }],
+      // the gate is the moat — a floating gate call must be visible
+      "no-restricted-syntax": ["error", {
+        selector: "ExpressionStatement > CallExpression[callee.name=/^scan|^verify/]",
+        message: "await the gate call or mark it void explicitly",
+      }],
+    },
+  },
+  { files: ["**/*.test.{ts,tsx}", "src/test/**"], rules: { "@typescript-eslint/no-explicit-any": "off" } },
+);
+```
+
+Second pass once the tree is quiet — `recommendedTypeChecked` on `src/lib/**` with `no-floating-promises`, `await-thenable`, `no-misused-promises`.
+
+### P-11 · Apply E11 + E12
+
+### P-12 · Replace the grep checks
+
+There are ~40 `grep -q "some string" file` steps. They assert text presence: rename a symbol and they break; break the behaviour and they pass. Replace the protected-file block with a real test:
+
+```ts
+// src/lib/__tests__/protected-files.test.ts
+import { existsSync } from "node:fs";
+const PROTECTED = [
+  "src/App.tsx", "src/main.tsx", "src/context/CaseContext.tsx",
+  "src/lib/citation-gate.ts", "src/lib/verification-engine.ts", "src/lib/case-store.ts",
+];
+it.each(PROTECTED)("%s exists", (f) => expect(existsSync(f)).toBe(true));
+it("CaseContext keeps a local fallback", async () => {
+  expect(await readFile("src/context/CaseContext.tsx", "utf8")).toContain("loadCases");
+});
+```
+
+Keep the shell checks only where they guard a *deploy artefact* (publish dir, `_redirects` content) — those are not reachable from a unit test.
+
+---
+
+## Week 5 — structure
+
+### P-13 · `apps/` move, phases 1–3 only
+
+E1 must be in before this. Then `git mv artifacts/legal-luminaire apps/web`, `git mv apps/web/backend apps/api`, and update in the **same commit**: `pnpm-workspace.yaml` globs (`artifacts/*` → `apps/*`, `packages/*`), `netlify.toml` publish dir, CI paths, `docker-compose.yml`, `.replit` entries. `@` stays `./src` so no import rewrites.
+
+### P-14 · Feature folders + route modules
+
+72 flat pages → `features/{drafting,ldr,lps,research,review,admin,standards}`. `LDR_*` (11) and `LPS_*` (6) move as whole families. `routes.tsx` splits per domain behind a registry; the nine hand-written `/example-33…41` redirects collapse to one `.map()`. Split `MatterDraftingStudio.tsx` (109 KB) by export boundary — data to `draft-template-data.ts`, `buildDraft` to `build-draft.ts`, JSX untouched in the same commit.
+
+### P-15 · Split `api/routes.py`
+
+67 KB, ~3.3× the next largest. Enumerate first, then move by prefix into `routes_{health,cases,research,chat}.py` with full paths (no `prefix=`, so URLs stay byte-identical), bodies into `services/`. Handler ceiling: 40 lines. Verify with `len(openapi["paths"])` equal to the pre-split count.
+
+---
+
+## Week 6 — hygiene and release
+
+### P-16 · Deps, engines, one lockfile, age gate
+
+E8 and E9, plus: `git rm artifacts/legal-luminaire/package-lock.json`, add `"engines": {"node": ">=22 <23", "pnpm": ">=10"}` and `.nvmrc`, `rm -rf node_modules apps/*/node_modules`, `pnpm install --no-frozen-lockfile` on Linux, then flip CI and netlify to `--frozen-lockfile` together.
+
+### P-17 · Governance
+
+`CODEOWNERS` on `auth/`, `citation-gate.ts`, `verification-engine.ts`, `case-store.ts`, `docs/adr/`, `pnpm-workspace.yaml`; PR template with an accuracy contract and a pasted-output evidence block; release-please with conventional-commit PR titles and squash-only merge.
+
+### P-18 · Redis limiter and job queue
+
+Required before `--workers > 1`. Per-process in-memory limiting means one worker today, so one core, so a multi-minute RAG run blocks every other request.
+
+---
+
+## Verification gate
+
+```bash
+set -euo pipefail
+grep -rn "artifacts/legal-luminaire" . --exclude-dir=node_modules --exclude-dir=archive --exclude-dir=.git || echo "OK: no stale paths"
+pnpm run typecheck
+pnpm --filter @workspace/legal-luminaire run lint
+pnpm --filter @workspace/legal-luminaire run test:coverage
+pnpm --filter @workspace/legal-luminaire run build
+(cd artifacts/legal-luminaire/backend && python -m pytest -q tests)
+PROXY_ORIGIN=https://deploy-preview-<n>--legal-luminaire.netlify.app node scripts/smoke-api.mjs
+```
+
+A Netlify deploy preview on the PR is what catches a broken publish dir or a stale CSP; the smoke test is what catches the SPA fallback.
+
+## Rollback
+
+Per-patch commits, `git revert <sha>` in reverse. Real blast radius is limited to P-04 (store schema), P-13 (the move) and P-15 (route split) — all single commits, all covered by the gate above.
+
+## What will bite you
+
+| Risk | Where | Mitigation |
+|---|---|---|
+| Proxy rule ordered after the catch-all | `netlify.toml` | API `[[redirects]]` must be first; smoke test asserts JSON |
+| CSP edit lands in one of three files | E2 | Collapse to root file; E3 asserts the value |
+| `VITE_API_URL` set to the fly origin | Netlify env | Leave unset so `API_BASE` stays `/api/v1` against the proxy |
+| Volume inert, corpus re-embeds each deploy | E1 + P-08 | `LL_DATA_DIR=/data` + mount; assert `chroma_ready` in smoke |
+| `ll_csrf` dropped by the browser | P-09 | No `Domain`; assert absence in smoke |
+| Case store emptied on first read | E6 | v1 array is migrated, not discarded; quarantine on failure |
+| Store from a newer build overwritten | E6 | `readOnly` flag; `saveCases` throws |
+| `pnpm --filter` finds nothing after the move | P-13 | Glob change in the same commit |
+| Lockfile churn hides the review | P-16 | Isolated commit, after all moves |
+| Route dropped in the split | P-15 | `openapi` path-count equality check in the PR |
+
+## Order
+
+E1–E7 in one sitting, before any week. Then P-01 → P-03 (Week 1 ships alone, it is the only change a visitor feels), P-04/P-05, P-06–P-09, P-10–P-12, P-13–P-15, P-16–P-18.
+
+Weeks 1–3 are worth doing whether or not the restructure ever happens. Weeks 4–6 are worth doing only if someone other than you will touch the repo.
+Week 1 — make the deploy do the thing the product is for
+
+### P-01 · Netlify API proxy
+
+Same-origin proxy, not a cross-origin call: CSP stays `'self'`, `SameSite=Lax` cookies stay valid, no CORS, no `SameSite=None`.
+
+Redirect order is significant — the API rule must precede the catch-all.
+
+```toml
+# netlify.toml — insert ABOVE the SPA catch-all
+[[redirects]]
+  from   = "/api/*"
+  to     = "https://legal-luminaire-api.fly.dev/api/:splat"
+  status = 200
+  force  = true
+
+[context.deploy-preview]
+  [[context.deploy-preview.redirects]]
+    from   = "/api/*"
+    to     = "https://legal-luminaire-api-staging.fly.dev/api/:splat"
+    status = 200
+    force  = true
+```
+
+CSP becomes same-origin only (per E2, in the root file only):
+
+```toml
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none';"
+```
+
+Do **not** set `VITE_API_URL` — leaving it unset is what makes `API_BASE` resolve to `/api/v1` against the proxy.
+
+Evidence: `curl -sS -D- https://legal-luminaire.netlify.app/api/v1/health | grep -i content-type` returns `application/json`, not `text/html`.
+
+### P-02 · Smoke test for the deployed path
+
+`scripts/smoke-api.mjs`:
+
+```js
+#!/usr/bin/env node
+const PROXY = process.env.PROXY_ORIGIN ?? "https://legal-luminaire.netlify.app";
+const KEY = process.env.LL_API_KEY;
+let failed = false;
+const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failed = true; };
+
+const res = await fetch(`${PROXY}/api/v1/health`, { headers: KEY ? { "X-API-Key": KEY } : {} });
+check(res.ok, `health status ${res.status}`);
+check((res.headers.get("content-type") ?? "").includes("json"), "health is JSON (proxy live, not SPA fallback)");
+const body = await res.json().catch(() => ({}));
+check(body.openai_configured === true, "openai configured");
+check(body.chroma_ready === true, "chroma ready");
+
+const anon = await fetch(`${PROXY}/api/v1/cases`);
+check(anon.status === 401, `anonymous denied (got ${anon.status})`);
+
+process.exit(failed ? 1 : 0);
+```
+
+Wire as a `smoke` stage in the gate, `needs: ["build"]`.
+
+### P-03 · Retry button in `BackendGate`
+
+Per E4. Keep the page list from `53c393e`; add `Retry` wired to `retry`.
+
+**Week 1 exit criterion:** open a demo case on the live site → AI Draft Engine → no local-backend notice, and a draft comes back.
+
+---
+
+Week 2 — make a saved matter survive a code change
+
+### P-04 · Apply E6 + E7 and surface the report
+
+`CaseProvider` switches to `loadCasesWithReport()`:
+
+```ts
+const [cases, setCases] = useState<CaseRecord[]>(() => {
+  const { loaded, dropped } = loadCasesWithReport();
+  if (dropped.length) {
+    queueMicrotask(() => toast({
+      title: `${dropped.length} saved case(s) could not be read`,
+      description: `Recovered ${loaded.length}. Raw data kept in ll.cases.quarantine.`,
+      variant: "destructive",
+    }));
+  }
+  return loaded;
+});
+```
+
+Tests (node env):
+
+```ts
+it("migrates a v1 bare array", () => { store.set("legal_luminaire_cases_v1", JSON.stringify([good])); expect(loadCases()[0].id).toBe("c1"); });
+it("salvages good records and reports bad ones", () => { store.set("ll.cases.v2", JSON.stringify({ v: 2, cases: [good, { id: "" }] })); expect(loadCasesWithReport()).toMatchObject({ dropped: [{ id: "unknown" }] }); });
+it("quarantines invalid JSON instead of throwing", () => { store.set("ll.cases.v2", "{nope"); expect(loadCases()).toEqual([]); expect(store.has("ll.cases.quarantine")).toBe(true); });
+it("refuses a newer store without wiping it", () => { store.set("ll.cases.v2", JSON.stringify({ v: 99, cases: [good] })); loadCasesWithReport(); expect(() => saveCases([good as never])).toThrow(); expect(store.get("ll.cases.v2")).toContain('"v":99'); });
+it("repairs a string charges field", () => { store.set("ll.cases.v2", JSON.stringify({ v: 2, cases: [{ ...good, charges: "302" }] })); expect(loadCases()[0].charges).toEqual(["302"]); });
+it("slims non-demo files on quota", () => { /* mock setItem to throw QuotaExceededError once */ });
+```
+
+### P-05 · `hit` on the wire and JSON cache round-trip
+
+Two bugs in one: `put_citation_lookups` stores `str(dict)` (a Python repr, unparseable) and the reader hands that string back to `decide()`.
+
+```python
+store.put_citation_lookups([(key, decision.outcome.value, json.dumps(decision.hit) if decision.hit else None, time.time() + 30 * 86400)])
+```
+
+```python
+cached = store.get_citation_lookups([key]).get(key)
+if cached is not None:
+    hit = json.loads(cached["hit"]) if cached.get("hit") else None
+    return decide(current, Outcome(cached["outcome"]), hit)
+```
+
+Add `hit: KanoonHit | None = None` to `CitationDecisionResponse` and `hit: z.record(z.string(), z.unknown()).optional()` to the Zod schema, or a promotion silently drops its evidence.
+
+---
+
+Week 3 — make
+Week 3 — make the backend deployable
+
+### P-06 · Apply E1, then `.dockerignore`
+
+```
+__pycache__/  *.pyc  .pytest_cache/  tests/  .env  chroma_db/  uploaded_cases/  *.sqlite3
+```
+
+### P-07 · Request-id middleware
+
+`ApiError.requestId` is populated from `X-Request-Id`; without this it is always null and a bug report is untraceable.
+
+```python
+@app.middleware("http")
+async def request_id(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or secrets.token_hex(8)
+    response = await call_next(request)
+    response.headers["X-Request-Id"] = rid
+    return response
+```
+
+### P-08 · `Dockerfile` — non-root, healthcheck, volume
+
+`Dockerfile.optimized` predates the auth layer and runs as root.
+
+```dockerfile
+FROM python:3.11-slim AS base
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential curl \
+ && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+FROM base AS runtime
+COPY . .
+RUN useradd -m -u 10001 appuser && mkdir -p /data && chown -R appuser /data /app
+USER appuser
+ENV LL_DATA_DIR=/data
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1
+# --workers 1: the rate limiter is per-process in-memory. See §6 P-16.
+CMD ["uvicorn","main:app","--host","0.0.0.0","--port","8000","--workers","1","--proxy-headers","--forwarded-allow-ips","*"]
+```
+
+`fly.toml` sets `[[mounts]] source = "ll_data" destination = "/data"`, `auto_stop_machines = false` (Chroma preload is ~40 s), `min_machines_running = 1`.
+
+### P-09 · Cookie attributes survive the proxy
+
+`__Host-ll_session` is correct (Secure, `Path=/`, no `Domain`). `ll_csrf` must match — no `Domain`, or the browser drops it because `fly.dev` is not a suffix of `netlify.app`:
+
+```python
+response.set_cookie("ll_csrf", token, httponly=False, secure=True, samesite="lax", path="/")
+```
+
+Assert in the smoke test: no `Domain=` on either cookie, `Secure` on both.
+
+---
+Week 4 — make the gates real
+
+### P-10 · ESLint
+
+```bash
+pnpm --filter @workspace/legal-luminaire add -D eslint@^9 @eslint/js typescript-eslint eslint-plugin-react-hooks eslint-plugin-jsx-a11y
+```
+
+```js
+// eslint.config.js
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+
+export default tseslint.config(
+  { ignores: ["**/node_modules/**", "**/dist/**", "**/coverage/**", "archive/**", "docs/**", "**/*.config.{js,ts}", "scripts/**"] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks, "jsx-a11y": jsxA11y },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      ...jsxA11y.flatConfigs.recommended.rules,
+      "prefer-const": "error",
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports" }],
+      // the gate is the moat — a floating gate call must be visible
+      "no-restricted-syntax": ["error", {
+        selector: "ExpressionStatement > CallExpression[callee.name=/^scan|^verify/]",
+        message: "await the gate call or mark it void explicitly",
+      }],
+    },
+  },
+  { files: ["**/*.test.{ts,tsx}", "src/test/**"], rules: { "@typescript-eslint/no-explicit-any": "off" } },
+);
+```
+
+Second pass once the tree is quiet — `recommendedTypeChecked` on `src/lib/**` with `no-floating-promises`, `await-thenable`, `no-misused-promises`.
+
+### P-11 · Apply E11 + E12
+
+### P-12 · Replace the grep checks
+
+There are ~40 `grep -q "some string" file` steps. They assert text presence: rename a symbol and they break; break the behaviour and they pass. Replace the protected-file block with a real test:
+
+```ts
+// src/lib/__tests__/protected-files.test.ts
+import { existsSync } from "node:fs";
+const PROTECTED = [
+  "src/App.tsx", "src/main.tsx", "src/context/CaseContext.tsx",
+  "src/lib/citation-gate.ts", "src/lib/verification-engine.ts", "src/lib/case-store.ts",
+];
+it.each(PROTECTED)("%s exists", (f) => expect(existsSync(f)).toBe(true));
+it("CaseContext keeps a local fallback", async () => {
+  expect(await readFile("src/context/CaseContext.tsx", "utf8")).toContain("loadCases");
+});
+```
+
+Keep the shell checks only where they guard a *deploy artefact* (publish dir, `_redirects` content) — those are not reachable from a unit test.
+
+---
+Week 5 — structure
+
+### P-13 · `apps/` move, phases 1–3 only
+
+E1 must be in before this. Then `git mv artifacts/legal-luminaire apps/web`, `git mv apps/web/backend apps/api`, and update in the **same commit**: `pnpm-workspace.yaml` globs (`artifacts/*` → `apps/*`, `packages/*`), `netlify.toml` publish dir, CI paths, `docker-compose.yml`, `.replit` entries. `@` stays `./src` so no import rewrites.
+
+### P-14 · Feature folders + route modules
+
+72 flat pages → `features/{drafting,ldr,lps,research,review,admin,standards}`. `LDR_*` (11) and `LPS_*` (6) move as whole families. `routes.tsx` splits per domain behind a registry; the nine hand-written `/example-33…41` redirects collapse to one `.map()`. Split `MatterDraftingStudio.tsx` (109 KB) by export boundary — data to `draft-template-data.ts`, `buildDraft` to `build-draft.ts`, JSX untouched in the same commit.
+
+### P-15 · Split `api/routes.py`
+
+67 KB, ~3.3× the next largest. Enumerate first, then move by prefix into `routes_{health,cases,research,chat}.py` with full paths (no `prefix=`, so URLs stay byte-identical), bodies into `services/`. Handler ceiling: 40 lines. Verify with `len(openapi["paths"])` equal to the pre-split count.
+
+---
+eek 6 — hygiene and release
+
+### P-16 · Deps, engines, one lockfile, age gate
+
+E8 and E9, plus: `git rm artifacts/legal-luminaire/package-lock.json`, add `"engines": {"node": ">=22 <23", "pnpm": ">=10"}` and `.nvmrc`, `rm -rf node_modules apps/*/node_modules`, `pnpm install --no-frozen-lockfile` on Linux, then flip CI and netlify to `--frozen-lockfile` together.
+
+### P-17 · Governance
+
+`CODEOWNERS` on `auth/`, `citation-gate.ts`, `verification-engine.ts`, `case-store.ts`, `docs/adr/`, `pnpm-workspace.yaml`; PR template with an accuracy contract and a pasted-output evidence block; release-please with conventional-commit PR titles and squash-only merge.
+
+### P-18 · Redis limiter and job queue
+
+Required before `--workers > 1`. Per-process in-memory limiting means one worker today, so one core, so a multi-minute RAG run blocks every other request.
+
+---
+erification gate
+
+```bash
+set -euo pipefail
+grep -rn "artifacts/legal-luminaire" . --exclude-dir=node_modules --exclude-dir=archive --exclude-dir=.git || echo "OK: no stale paths"
+pnpm run typecheck
+pnpm --filter @workspace/legal-luminaire run lint
+pnpm --filter @workspace/legal-luminaire run test:coverage
+pnpm --filter @workspace/legal-luminaire run build
+(cd artifacts/legal-luminaire/backend && python -m pytest -q tests)
+PROXY_ORIGIN=https://deploy-preview-<n>--legal-luminaire.netlify.app node scripts/smoke-api.mjs
+```
+
+A Netlify deploy preview on the PR is what catches a broken publish dir or a stale CSP; the smoke test is what catches the SPA fallback.
+Per-patch commits, `git revert <sha>` in reverse. Real blast radius is limited to P-04 (store schema), P-13 (the move) and P-15 (route split) — all single commits, all covered by the gate above.
+What will bite you
+
+| Risk | Where | Mitigation |
+|---|---|---|
+| Proxy rule ordered after the catch-all | `netlify.toml` | API `[[redirects]]` must be first; smoke test asserts JSON |
+| CSP edit lands in one of three files | E2 | Collapse to root file; E3 asserts the value |
+| `VITE_API_URL` set to the fly origin | Netlify env | Leave unset so `API_BASE` stays `/api/v1` against the proxy |
+| Volume inert, corpus re-embeds each deploy | E1 + P-08 | `LL_DATA_DIR=/data` + mount; assert `chroma_ready` in smoke |
+| `ll_csrf` dropped by the browser | P-09 | No `Domain`; assert absence in smoke |
+| Case store emptied on first read | E6 | v1 array is migrated, not discarded; quarantine on failure |
+| Store from a newer build overwritten | E6 | `readOnly` flag; `saveCases` throws |
+| `pnpm --filter` finds nothing after the move | P-13 | Glob change in the same commit |
+| Lockfile churn hides the review | P-16 | Isolated commit, after all moves |
+| Route dropped in the split | P-15 | `openapi` path-count equality check in the PR |
+E1–E7 in one sitting, before any week. Then P-01 → P-03 (Week 1 ships alone, it is the only change a visitor feels), P-04/P-05, P-06–P-09, P-10–P-12, P-13–P-15, P-16–P-18.
+
+Weeks 1–3 are worth doing whether or not the restructure ever happens. Weeks 4–6 are worth doing only if someone other than you will touch the repo.

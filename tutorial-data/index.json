@@ -1,6 +1,6 @@
 {
   "corpus": "rajasthan-tutorial-pairs",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "syntheticLabel": "SYNTHETIC / DEMO",
   "pairs": [
     {
@@ -212,6 +212,27 @@
       "level": "beginner",
       "forum": "district",
       "file": "pairs/TP-RJ-30-rent-tribunal-appeal-kota.json"
+    },
+    {
+      "id": "TP-RJ-31",
+      "stage": "reply",
+      "level": "beginner",
+      "forum": "family",
+      "file": "pairs/TP-RJ-31-family-portal-reply-clickthrough.json"
+    },
+    {
+      "id": "TP-RJ-32",
+      "stage": "mid-journey",
+      "level": "advanced",
+      "forum": "high-court",
+      "file": "pairs/TP-RJ-32-hc-writ-lawyer-change-listed-tomorrow.json"
+    },
+    {
+      "id": "TP-RJ-33",
+      "stage": "trial",
+      "level": "intermediate",
+      "forum": "district",
+      "file": "pairs/TP-RJ-33-sessions-313-essay-ajmer.json"
     }
   ]
 }

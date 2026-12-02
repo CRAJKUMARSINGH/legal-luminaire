@@ -6,10 +6,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
+from secrets import token_hex
 
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -83,6 +85,7 @@ def _is_expensive_endpoint(path: str, method: str | None = None) -> bool:
         "/research",
         "/ai-draft",
         "/drafting",
+        "/legal/brief",
         "/discharge",
         "/chat",
         "/detect-contradictions",
@@ -199,6 +202,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-Id"],
 )
 
 # ── Authentication middleware (P2: backend security) ──────────────────────────
@@ -233,6 +237,16 @@ async def rate_limit_middleware(request: Request, call_next):
                 headers=headers,
             )
     return await call_next(request)
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    supplied_id = request.headers.get("X-Request-Id", "")
+    request_id = supplied_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", supplied_id) else token_hex(16)
+    request.state.request_id = request_id
+    response = await call_next(request)
+    response.headers["X-Request-Id"] = request_id
+    return response
 
 
 app.include_router(router, prefix="/api/v1")

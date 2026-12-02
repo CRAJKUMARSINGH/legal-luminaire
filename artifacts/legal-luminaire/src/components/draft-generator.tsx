@@ -8,6 +8,7 @@ import { FileText, Loader2, Sparkles, AlertCircle, CheckCircle2, ChevronRight, F
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { featureFlags } from "@/config/featureFlags";
+import { DraftOutputPreview } from "@/components/DraftOutputPreview";
 
 const DRAFT_TYPES = [
   { value: "discharge_application", label: "Discharge Application" },
@@ -54,9 +55,6 @@ export function DraftGenerator({
       const resultDraftId = await generateDraft({ sessionId, query, draftType, language });
       if (resultDraftId) {
         toast({ title: "Draft Generated", description: "Your legal draft has been generated successfully." });
-        if (featureFlags.hybridDraftViewer) {
-          setLocation(`/draft/${resultDraftId}`);
-        }
       }
     } catch (e: unknown) {
       toast({ title: "Generation failed", description: e instanceof Error ? e.message : "An error occurred.", variant: "destructive" });
@@ -88,8 +86,9 @@ export function DraftGenerator({
   };
 
   return (
-    <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col h-full">
-      <div className="p-6 border-b border-border bg-muted/30">
+    <div className="@container min-w-0">
+      <div className="grid items-start gap-4 @3xl:grid-cols-2">
+      <div className="min-w-0 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         <h2 className="text-xl font-serif font-semibold text-foreground flex items-center gap-2 mb-4">
           <Sparkles className="h-5 w-5 text-primary" /> Draft Generation Engine
         </h2>
@@ -130,20 +129,19 @@ export function DraftGenerator({
             disabled={state.isStreaming || !query.trim()}
           >
             {state.isStreaming ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileText className="h-5 w-5" />}
-            {state.isStreaming ? "Generating..." : "Generate Court-Ready Draft"}
+            {state.isStreaming ? "Generating..." : "Generate draft for review"}
           </Button>
         </div>
       </div>
 
-      {/* Progress */}
+      <div className="min-w-0 space-y-3">
       {(state.isStreaming || state.stage === "complete" || state.stage === "error") && (
-        <div className="flex-1 bg-background border-t border-border flex flex-col min-h-[300px]">
-          <div className="p-4 border-b border-border bg-sidebar/5 flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4" role="status">
             <div className="flex items-center gap-3">
               {getStageIcon(state.stage)}
               <div>
                 <div className="font-medium text-sm text-foreground">{getStageLabel(state.stage)}</div>
-                {state.message && <div className="text-xs text-muted-foreground mt-0.5">{state.message}</div>}
+                {(state.error || state.message) && <div className="text-xs text-muted-foreground mt-0.5">{state.error || state.message}</div>}
               </div>
             </div>
             {featureFlags.hybridDraftViewer && state.stage === "complete" && state.draftId && (
@@ -152,21 +150,13 @@ export function DraftGenerator({
               </Button>
             )}
           </div>
-          <div className="flex-1 p-6 overflow-y-auto max-h-[400px]">
-            <div className="legal-prose whitespace-pre-wrap font-serif text-sm opacity-90">
-              {state.content ? state.content :
-                state.stage !== "error" ? (
-                  <div className="flex items-center justify-center h-full text-muted-foreground italic text-sm">
-                    AI engine is working... Draft content will appear here.
-                  </div>
-                ) : (
-                  <div className="text-destructive font-sans">{state.error}</div>
-                )
-              }
-            </div>
-          </div>
-        </div>
       )}
+        <DraftOutputPreview
+          text={state.stage === "error" ? "" : state.content ?? ""}
+          emptyMessage={state.isStreaming ? "Draft text will appear here as it arrives." : "Generate a draft to review the output here."}
+        />
+      </div>
+      </div>
     </div>
   );
 }

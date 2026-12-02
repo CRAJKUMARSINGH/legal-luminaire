@@ -99,10 +99,11 @@ Read the output two ways:
 | 28 | initial | beginner | district | query (hinglish / walk-in) | review |
 | 29 | reply | advanced | district | query (en / email) | review |
 | 30 | appeal | beginner | district | query (hinglish / walk-in) | review |
+| 31 | reply | beginner | family | reply-instruction (hinglish / portal) | review |
+| 32 | mid-journey | advanced | high-court | handover (en / email) | review |
+| 33 | trial | intermediate | district | submit (en / walk-in) | proceed |
 
-Coverage: 30 pairs, 14/20 stage × level cells filled, 128 verification entries,
-3 languages (en 12 · hinglish 11 · hi 7). The `review` outcome dominates (11),
-which is the point — most intakes need a supervising eye, not an export.
+The corpus covers 33 pairs, 17 of 20 stage × level cells, and 140 verification entries.
 
 ## File tree
 
@@ -112,9 +113,9 @@ tutorial-data/
 ├── index.json                      ← corpus manifest (id → file, stage, level, forum)
 ├── schema/
 │   └── tutorial-pair.schema.json   ← JSON Schema (draft 2020-12) for one pair
-├── pairs/                          ← 30 canonical pair files
+├── pairs/                          ← 33 canonical pair files
 │   ├── TP-RJ-01-kabza-forum-split.json
-│   └── … TP-RJ-30-rent-tribunal-appeal-kota.json
+│   └── … TP-RJ-33-sessions-313-essay-ajmer.json
 └── GUIDE/                          ← the multi-file curriculum built on these pairs
     ├── 00-START-HERE.md … 03-rubric.md
     ├── weeks/week-01-…md … week-11-…md
@@ -133,14 +134,14 @@ pnpm --filter @workspace/scripts run validate-tutorial-pairs
 pnpm tsx scripts/validate-tutorial-pairs.ts
 ```
 
-A pair added to `pairs/` without a row in `F-trap-index.md` fails the build.
+CI checks that every pair has a matching manifest entry and a row in `F-trap-index.md`.
 
 ## Consumers
 
 - JSON is the canonical store (`tutorial-data/pairs/*.json`).
 - The UI bundle `artifacts/legal-luminaire/src/data/rajasthan-tutorial-pairs.ts`
-  mirrors the JSON as a typed `TutorialPair[]` for the app; its shape is pinned
-  by `src/data/tutorial-pair-types.ts`.
+  loads the JSON directly as a typed `TutorialPair[]` for the app. The tutorial library
+  and Brief Workspace use that same data source.
 - `src/pages/TutorialPairsPage.tsx` (`/tutorial-pairs`) renders each pair and its
   worked-example bodies; `src/pages/TutorialPairDraftPage.tsx`
   (`/tutorial-pairs/:id`) hands the intake text to the live engine.

@@ -239,7 +239,7 @@ export const DraftingView = () => {
       </aside>
 
       {/* --- Document Workspace --- */}
-      <main className="flex-1 overflow-y-auto p-12">
+      <div className="flex-1 overflow-y-auto p-12">
         <div className="max-w-[800px] mx-auto space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex gap-2">
@@ -341,7 +341,7 @@ export const DraftingView = () => {
             )}
           </Card>
         </div>
-      </main>
+      </div>
       </div>
     </div>
   );

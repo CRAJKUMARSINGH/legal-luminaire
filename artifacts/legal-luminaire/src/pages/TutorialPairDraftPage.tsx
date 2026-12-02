@@ -2,17 +2,12 @@
  * TutorialPairDraftPage — engine hand-off for a single tutorial pair.
  * Route: /tutorial-pairs/:id
  *
- * Left half: the pair's gate-shaped worked-example bodies (the corpus body).
- * Right half: the live drafting engine, pre-filled with the pair's intake text,
- * so the reader can watch the real engine (POST /api/v1/legal/draft) draw the
- * same answer back — and refuse in the same places (the [PENDING — …] holes).
- * The engine is gated behind VITE_API_URL: on the public static deploy there is
- * no reachable backend, so the panel shows a "requires local backend" notice
- * instead of POSTing into the SPA catch-all.
+ * Worked examples are available offline. The live engine uses the pair's
+ * intake when the backend is reachable.
  *
  * SYNTHETIC / DEMO — not legal advice — not filing-ready.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useRoute } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { DraftGenerator } from "@/components/draft-generator";
 import { RAJASTHAN_TUTORIAL_PAIRS } from "@/data/rajasthan-tutorial-pairs";
 import type { DraftState } from "@/data/tutorial-pair-types";
-import { ArrowLeft, FileText, Server } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { BackendGate } from "@/components/BackendGate";
 
 const PRODUCTIVE = new Set<DraftState>(["draft", "review-needed", "ready-for-supervising-advocate"]);
@@ -56,24 +51,17 @@ export default function TutorialPairDraftPage() {
   const pair = RAJASTHAN_TUTORIAL_PAIRS.find((p) => p.id === params?.id);
 
   const productive = pair?.expected.drafts.filter((d) => PRODUCTIVE.has(d.status)) ?? [];
+  const engineRef = useRef<HTMLDivElement>(null);
   const [engineType, setEngineType] = useState<string>(
     productive[0] ? engineDraftType(productive[0].title, productive[0].type) : "general",
   );
 
-  // The live engine (POST /api/v1/legal/draft) streams from the FastAPI backend.
-  // On the public static deploy there is no backend, and the site CSP only
-  // permits http://127.0.0.1:8000 — so an unconfigured build would POST into the
-  // SPA catch-all and silently render nothing. Gate the hand-off behind an
-  // explicit VITE_API_URL; set it (and run the backend) to switch the panel on.
-  const engineReady = Boolean(import.meta.env.VITE_API_URL);
-
   if (!pair) {
     return (
-      <BackendGate>
       <div className="p-6 max-w-2xl mx-auto space-y-4" role="status">
         <h1 className="text-xl font-semibold text-foreground">Tutorial pair not found</h1>
         <p className="text-sm text-muted-foreground">
-          No pair matches <span className="font-mono">{params?.id}</span> in the 30-pair corpus.
+          No pair matches <span className="font-mono">{params?.id}</span> in the tutorial corpus.
         </p>
         <Link href="/tutorial-pairs">
           <Button variant="outline" size="sm" className="gap-1">
@@ -81,14 +69,12 @@ export default function TutorialPairDraftPage() {
           </Button>
         </Link>
       </div>
-      </BackendGate>
     );
   }
 
   const e = pair.expected;
 
   return (
-    <BackendGate>
     <div className="space-y-6 p-6 max-w-7xl mx-auto">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="space-y-1">
@@ -108,7 +94,18 @@ export default function TutorialPairDraftPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="space-y-6">
+        <div ref={engineRef} tabIndex={-1}>
+          <BackendGate>
+          <DraftGenerator
+            key={engineType}
+            sessionId={Number(pair.id.replace("TP-RJ-", "")) || 1}
+            initialQuery={pair.input.text}
+            initialDraftType={engineType}
+            initialLanguage={engineLanguage(pair.input.language)}
+          />
+          </BackendGate>
+        </div>
         {/* ── Corpus body ─────────────────────────────────────────────────── */}
         <div className="space-y-4">
           <Card>
@@ -145,12 +142,15 @@ export default function TutorialPairDraftPage() {
                     <pre className="text-xs text-foreground/90 whitespace-pre-wrap font-serif bg-muted/40 rounded-md p-3 max-h-96 overflow-y-auto">
                       {d.body}
                     </pre>
-                    {engineReady && productive.length > 1 && (
+                    {productive.length > 1 && (
                       <Button
                         variant="outline"
                         size="sm"
                         className="text-xs"
-                        onClick={() => setEngineType(engineDraftType(d.title, d.type))}
+                        onClick={() => {
+                          setEngineType(engineDraftType(d.title, d.type));
+                          engineRef.current?.focus();
+                        }}
                       >
                         Draft this in the engine →
                       </Button>
@@ -166,58 +166,7 @@ export default function TutorialPairDraftPage() {
           ))}
         </div>
 
-        {/* ── Engine hand-off ─────────────────────────────────────────────── */}
-        <div className="space-y-3">
-          {engineReady ? (
-            <>
-              <Card>
-                <CardContent className="p-4">
-                  <p className="text-xs text-muted-foreground flex items-start gap-2">
-                    <FileText className="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>
-                      This panel runs the repository&apos;s live drafting engine with the pair&apos;s intake text
-                      pre-filled. The engine draws the answer back — and blocks the same unverified
-                      authorities, leaving them as <span className="font-mono">[PENDING]</span> holes.
-                      SYNTHETIC / DEMO.
-                    </span>
-                  </p>
-                </CardContent>
-              </Card>
-              <DraftGenerator
-                key={engineType}
-                sessionId={Number(pair.id.replace("TP-RJ-", "")) || 1}
-                initialQuery={pair.input.text}
-                initialDraftType={engineType}
-                initialLanguage={engineLanguage(pair.input.language)}
-              />
-            </>
-          ) : (
-            <Card className="border-amber-300 bg-amber-50/60">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-2 text-amber-900">
-                  <Server className="h-4 w-4 shrink-0" />
-                  Live drafting engine — requires the local backend
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 space-y-2">
-                <p className="text-xs text-amber-900/90">
-                  The worked body on the left is complete on its own. The live engine streams from the
-                  repository&apos;s FastAPI backend (<span className="font-mono">POST /api/v1/legal/draft</span>),
-                  which is not deployed on this public site — the Content-Security-Policy only permits{" "}
-                  <span className="font-mono">http://127.0.0.1:8000</span>. A hand-off here would POST into the
-                  static host&apos;s SPA catch-all and return nothing.
-                </p>
-                <p className="text-xs text-amber-900/80">
-                  To switch this panel on: start the backend (see <span className="font-medium">README → Full-stack</span>)
-                  and set <span className="font-mono">VITE_API_URL</span> to its origin. No code change is needed —
-                  the live engine renders automatically once that variable is set.
-                </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
       </div>
     </div>
-    </BackendGate>
   );
 }

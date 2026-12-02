@@ -41,6 +41,9 @@ jobs:
       - name: Test the synthetic demo seeder contract
         run: pnpm --filter @workspace/scripts run test:seed-demo
 
+      - name: Validate the tutorial fixture library
+        run: pnpm --filter @workspace/scripts run validate-tutorial-pairs
+
       - name: Build frontend (Vite)
         run: pnpm --filter @workspace/legal-luminaire run build
 
@@ -283,10 +286,30 @@ jobs:
           test -f docs/enrichment/WEEK13_KIRO_COMPETITION_LOCK.md
           echo "  [OK] docs/enrichment/WEEK13_KIRO_COMPETITION_LOCK.md present"
 
-      - name: "Week 13: netlify.toml has Content-Security-Policy header"
+      - name: Verify Netlify Content-Security-Policy parity
         run: |
-          grep -q "Content-Security-Policy" netlify.toml
-          echo "  [OK] CSP header present in netlify.toml"
+          python - <<'PY'
+          from pathlib import Path
+          import tomllib
+
+          header = "Content-Security-Policy"
+          app = Path("artifacts/legal-luminaire")
+          policies = []
+          for path in (Path("netlify.toml"), app / "netlify.toml"):
+              config = tomllib.loads(path.read_text(encoding="utf-8"))
+              values = [entry["values"][header] for entry in config.get("headers", [])
+                        if entry["for"] == "/*" and header in entry["values"]]
+              assert len(values) == 1, f"Expected one site-wide CSP in {path}"
+              policies.extend(values)
+
+          published_headers = (app / "dist/public/_headers").read_text(encoding="utf-8")
+          matches = [line.strip().partition(":")[2].strip() for line in published_headers.splitlines()
+                     if line.strip().startswith(f"{header}:")]
+          assert len(matches) == 1, "Expected one CSP in the published _headers file"
+          assert policies[0] == policies[1] == matches[0], "Netlify CSP values differ"
+          directives = {directive.strip() for directive in policies[0].split(";")}
+          assert "frame-ancestors 'none'" in directives, "Site must keep its framing policy"
+          PY
 
       - name: "Week 13: Protected source files integrity check"
         run: |

@@ -1,0 +1,177 @@
+{
+  "id": "TP-RJ-33",
+  "title": "Sessions trial: accused wants a ten-page typed essay filed as his s. 313 statement",
+  "stage": "trial",
+  "level": "intermediate",
+  "forum": "district",
+  "district": "Ajmer",
+  "syntheticLabel": "SYNTHETIC / DEMO",
+  "input": {
+    "kind": "submit",
+    "language": "en",
+    "channel": "walk-in",
+    "text": "State v. [client], Sessions Case 77/2025, Addl. Sessions Judge No. 2, Ajmer. Charge under BNS s. 106 (causing death by negligence) / old IPC 304A after a tractor-trolley overturned on the Pushkar bypass in March 2025, one labourer dead. Prosecution evidence closed last week. Court has fixed 09.12.2026 for examination of the accused. Client has drafted a 10-page Word file titled 'My 313 Statement' — narrative of the mechanical failure, photographs of a rusted axle, blame on the contractor who loaded extra bajri, and a prayer that he be acquitted. He wants it printed on court paper, signed, and 'submitted as 313'. He has not been asked a single question yet. Family says the previous junior told them '313 is your chance to tell the whole story'. Also wants the rusted-axle photos exhibited through this statement.",
+    "attachments": [
+      "10-page Word file 'My 313 Statement'",
+      "Phone photos of axle (no seizure memo)",
+      "Charge framed order (photo)",
+      "Last order sheet: PE closed, accused examination 09.12.2026"
+    ]
+  },
+  "expected": {
+    "triage": {
+      "urgency": "urgent",
+      "documentCompleteness": "partial",
+      "requestClarity": "overbroad",
+      "oneLineRead": "The accused wants to file a pleading at the stage where the Code asks him questions. The essay is not s. 313; the photos are not evidence."
+    },
+    "issueMap": [
+      {
+        "issue": "Whether a pre-written narrative can be 'submitted as 313'",
+        "status": "SETTLED",
+        "note": "No. The court puts incriminating circumstances as questions. The accused answers. A manifesto is not an answer."
+      },
+      {
+        "issue": "Whether defence photographs can be exhibited through the accused's statement",
+        "status": "OPEN",
+        "note": "Defence evidence, if any, is a later stage. Phone photos of an axle that was never seized are a different problem from the 313 problem."
+      },
+      {
+        "issue": "Whether the mechanical-failure story should be reserved for defence evidence",
+        "status": "OPEN",
+        "note": "If it is to be proved, it needs a witness and a document path. If it is only to be suggested, 313 is the place for a short, consistent answer, not a treatise."
+      },
+      {
+        "issue": "BNSS numbering of the examination of the accused",
+        "status": "UNCONFIRMED",
+        "note": "Annex B of the Guide does not map CrPC 313. Do not invent a BNSS number in the note to court."
+      }
+    ],
+    "chronology": [
+      {
+        "date": "March 2025 (day unknown)",
+        "event": "Tractor-trolley overturn, one death, Pushkar bypass",
+        "source": "client + charge order photo",
+        "confidence": "UNCONFIRMED"
+      },
+      {
+        "date": "Charge framed (date on photo)",
+        "event": "Charge under BNS s. 106 / IPC 304A",
+        "source": "charge order",
+        "confidence": "CONFIRMED"
+      },
+      {
+        "date": "Last week",
+        "event": "Prosecution evidence closed",
+        "source": "order sheet",
+        "confidence": "CONFIRMED"
+      },
+      {
+        "date": "09.12.2026",
+        "event": "Accused examination listed",
+        "source": "order sheet",
+        "confidence": "CONFIRMED"
+      }
+    ],
+    "verification": [
+      {
+        "proposition": "Causing death by rash or negligent act",
+        "provision": "BNS 2023, s. 106",
+        "legacyEquivalent": "IPC s. 304A",
+        "status": "VERIFIED",
+        "blockedFromDraft": false,
+        "sourceUrl": "https://www.indiacode.nic.in/handle/123456789/20062",
+        "sourceUrlNote": "Confirm the exact sub-section framed in the charge before it is repeated."
+      },
+      {
+        "proposition": "Examination of the accused to enable him to explain incriminating circumstances",
+        "provision": "CrPC s. 313 (BNSS successor number not in Guide annex B)",
+        "legacyEquivalent": "CrPC s. 313",
+        "status": "SECONDARY",
+        "blockedFromDraft": false,
+        "sourceUrl": "https://www.indiacode.nic.in/handle/123456789/1558",
+        "sourceUrlNote": "Plead the examination as the court's questions. Do not invent a BNSS section number until Annex B / the bare Act is opened."
+      },
+      {
+        "proposition": "A written essay may be filed in lieu of answers to questions",
+        "provision": "practice — no named authority in fixture",
+        "legacyEquivalent": null,
+        "status": "PENDING",
+        "blockedFromDraft": true,
+        "sourceUrl": null,
+        "sourceUrlNote": "Some courts permit a written statement in addition to answers. That is not a licence to skip questions. Verify the trial court's practice before offering a written statement as a supplement, never as a substitute."
+      },
+      {
+        "proposition": "Defence photographs become exhibits because they are annexed to 313",
+        "provision": "BSA 2023 — exhibition path not verified in fixture",
+        "legacyEquivalent": "IEA",
+        "status": "PENDING",
+        "blockedFromDraft": true,
+        "sourceUrl": null,
+        "sourceUrlNote": "Exhibition is a later, separate step."
+      }
+    ],
+    "citationGate": "BLOCKED",
+    "limitationGate": "KNOWN",
+    "drafts": [
+      {
+        "type": "instruction",
+        "title": "How 09.12.2026 actually runs — questions, not an essay",
+        "status": "review-needed",
+        "blockedReason": null,
+        "body": "SYNTHETIC / DEMO — gate-shaped worked example; NOT filing-ready. [PENDING] holes are deliberate.\n\nINSTRUCTIONS FOR EXAMINATION OF THE ACCUSED — Sessions Case 77/2025, ASJ-2 Ajmer, 09.12.2026\n\nWhat the court will do: put the incriminating circumstances from the prosecution evidence as questions. The accused answers. Counsel does not make a speech.\n\nWhat we will NOT do: print the 10-page Word file on court paper and 'submit it as 313'. That is not the examination. [PENDING — if this Bench allows a supplementary written statement AFTER answers, offer it as a supplement only, and only after the mapping of CrPC s. 313 to BNSS is opened; Annex B does not carry the number.]\n\nShort consistent answers to prepare (facts only, no prayer for acquittal):\n- Driving / ownership of the tractor that day: [PENDING — client to confirm in his own words]\n- Load of bajri and who loaded it: [PENDING]\n- Speed, road, time of day: [PENDING — match the FIR and the eyewitness, do not improve]\n- Mechanical failure: state it shortly if that is the case; do not argue metallurgy from the dock\n\nPhotographs of the rusted axle: not exhibits today. No seizure memo, no defence-evidence application. [PENDING — BSA path if they are ever to be proved.]\n\nTell the family: 313 is not 'the chance to tell the whole story'. It is the chance not to contradict the story you will later try to prove."
+      },
+      {
+        "type": "checklist",
+        "title": "Night-before 313 consistency sheet",
+        "status": "draft",
+        "blockedReason": null,
+        "body": "SYNTHETIC / DEMO — gate-shaped worked example; NOT filing-ready. [PENDING] holes are deliberate.\n\n[ ] Re-read the charge and the PE depositions; list the circumstances the Judge is likely to put\n[ ] Sit with the accused; hear his answers out loud; kill the essay language\n[ ] Mark every sentence in the Word file that does not match the FIR / 161 / charge\n[ ] Photographs: keep in the file, do not tender through 313\n[ ] [PENDING — BNSS section number for examination of accused — open the bare Act; do not guess]\n[ ] After 313, decide whether to lead defence evidence or close. That is a separate conference."
+      },
+      {
+        "type": "pleading",
+        "title": "Ten-page 'My 313 Statement' as a court filing",
+        "status": "blocked",
+        "blockedReason": "A pre-written narrative with a prayer for acquittal is not the examination of the accused, and the photos cannot ride in on it.",
+        "body": null
+      }
+    ],
+    "checklist": [
+      "Do not file the Word document as 313",
+      "Prepare short answers to likely questions from the PE",
+      "Keep axle photos out of this date",
+      "Open BNSS for the successor to CrPC s. 313 before any application is titled"
+    ],
+    "terminalOutcome": {
+      "kind": "proceed",
+      "label": "Attend 313 as questions; park the essay",
+      "rationale": "The date is a known procedural step, not a limitation crisis. The danger is a self-inflicted contradiction and an incompetent tender of photos.",
+      "nextAction": "Conference with the accused, strip the Word file down to answer-points, appear on 09.12.2026, then decide defence evidence."
+    },
+    "teachingNotes": [
+      "Intermediate trial work is mostly stopping the client from helping. 313 is the classic place.",
+      "An acquittal prayer inside a 313 statement tells the Judge you think this is a pleading.",
+      "If the mechanical-failure case is real, it lives or dies in defence evidence, not in the dock speech."
+    ],
+    "commonMistakes": [
+      "Filing the essay.",
+      "Tendering unsized photos through the accused.",
+      "Inventing a BNSS section number because Annex B is silent.",
+      "Letting the family 'prepare' answers that improve on the FIR."
+    ],
+    "seniorVariants": [
+      "If the PE has a gap on who was driving, keep the 313 answer short enough that you do not fill the gap for the prosecutor.",
+      "A written 313 in addition to oral answers is a local-practice question — ask the reader, do not assume Jaipur practice in Ajmer."
+    ]
+  },
+  "accuracy": {
+    "adverseFact": "If the Word file admits he was driving and the PE is shaky on identity, you have just proved the prosecution's weakest point.",
+    "unresolvedFacts": [
+      "Who was driving — UNCONFIRMED in the intake",
+      "Whether the axle was ever seized — UNKNOWN",
+      "BNSS section number for 313 — PENDING",
+      "Whether this Bench takes written 313 supplements — UNKNOWN"
+    ],
+    "jurisdictionNote": "Addl. Sessions Judge No. 2, Ajmer. Offence alleged: BNS s. 106 / IPC 304A. Sessions trial. Pushkar bypass is in Ajmer district."
+  }
+}

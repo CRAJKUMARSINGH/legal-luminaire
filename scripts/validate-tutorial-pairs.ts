@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(fileURLToPath(import.meta.url), "..", "..");
 const DIR = join(ROOT, "tutorial-data", "pairs");
 const TRAP_INDEX = join(ROOT, "tutorial-data", "GUIDE", "annex", "F-trap-index.md");
+const MANIFEST = join(ROOT, "tutorial-data", "index.json");
 
 const STAGES = ["initial", "reply", "trial", "appeal", "mid-journey"] as const;
 const LEVELS = ["beginner", "intermediate", "advanced", "expert"] as const;
@@ -19,6 +20,8 @@ const LEVELS = ["beginner", "intermediate", "advanced", "expert"] as const;
 const errors: string[] = [];
 const warnings: string[] = [];
 const seen = new Set<string>();
+type ManifestEntry = { id: string; stage: string; level: string; forum: string; file: string };
+const fixtures = new Map<string, ManifestEntry>();
 const byStage = new Map<string, Set<string>>();
 const byLevel = new Map<string, Set<string>>();
 const hindi: string[] = [];
@@ -46,6 +49,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith(".json"))) {
   for (const k of requiredTop) if (p[k] === undefined) errors.push(`${file}: missing ${k}`);
   if (seen.has(p.id)) errors.push(`${file}: duplicate id ${p.id}`);
   seen.add(p.id);
+  fixtures.set(p.id, { id: p.id, stage: p.stage, level: p.level, forum: p.forum, file: `pairs/${file}` });
 
   if (!/^TP-RJ-\d{2}$/.test(p.id ?? "")) errors.push(`${file}: bad id format`);
   if (p.syntheticLabel !== "SYNTHETIC / DEMO") errors.push(`${file}: syntheticLabel wrong`);
@@ -148,12 +152,9 @@ const cells = new Map<string, number>();
 for (const s of STAGES) {
   for (const l of LEVELS) cells.set(`${s}/${l}`, 0);
 }
-for (const f of readdirSync(DIR).filter((x) => x.endsWith(".json"))) {
-  try {
-    const p = JSON.parse(readFileSync(join(DIR, f), "utf8"));
-    const k = `${p.stage}/${p.level}`;
-    if (cells.has(k)) cells.set(k, cells.get(k)! + 1);
-  } catch { /* already reported */ }
+for (const { stage, level } of fixtures.values()) {
+  const k = `${stage}/${level}`;
+  if (cells.has(k)) cells.set(k, cells.get(k)! + 1);
 }
 const filled = [...cells.values()].filter((n) => n > 0).length;
 if (filled < 12) errors.push(`stage x level matrix too sparse (${filled}/20 cells)`);
@@ -168,6 +169,23 @@ try {
 }
 for (const id of seen) if (!indexIds.has(id)) errors.push(`trap index missing ${id}`);
 for (const id of indexIds) if (!seen.has(id)) errors.push(`trap index has unknown ${id}`);
+
+try {
+  const { pairs } = JSON.parse(readFileSync(MANIFEST, "utf8")) as { pairs: ManifestEntry[] };
+  const remaining = new Map(fixtures);
+  for (const item of pairs) {
+    const fixture = remaining.get(item.id);
+    if (!fixture) errors.push(`manifest has unknown or repeated ${item.id}`);
+    else if (fixture.stage !== item.stage || fixture.level !== item.level ||
+      fixture.forum !== item.forum || fixture.file !== item.file) {
+      errors.push(`manifest metadata differs from fixture ${item.id}`);
+    }
+    remaining.delete(item.id);
+  }
+  for (const id of remaining.keys()) errors.push(`manifest missing ${id}`);
+} catch {
+  errors.push(`cannot read pair manifest at ${MANIFEST}`);
+}
 
 // Hindi floor is a warning, not a gate.
 const hiCount = hindi.length;

@@ -451,3 +451,45 @@ async def test_streaming_gate_before_emitting_draft(monkeypatch, draft, blocked)
     else:
         assert events[-1]["stage"] == "complete"
         assert events[-1]["content"] == draft
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("draft, blocked", [
+    ("Authorities include (2003) 4 GLR 3121.", True),
+    ("Synthetic brief for advocate review.", False),
+])
+async def test_brief_redacts_input_and_applies_citation_gate(monkeypatch, draft, blocked):
+    import json
+    import sys
+    from types import ModuleType, SimpleNamespace
+    from unittest.mock import AsyncMock, Mock
+
+    from fastapi import HTTPException
+
+    from api import routes_legal_stream
+
+    provider = ModuleType("langchain_openai")
+    invoke = AsyncMock(return_value=SimpleNamespace(content=draft))
+    provider.ChatOpenAI = Mock(return_value=SimpleNamespace(ainvoke=invoke))
+    monkeypatch.setitem(sys.modules, provider.__name__, provider)
+    monkeypatch.setattr(routes_legal_stream.settings, "openai_api_key", "synthetic-key")
+    retriever = Mock(side_effect=AssertionError("Briefs use only supplied facts and examples"))
+    monkeypatch.setattr(routes_legal_stream, "get_retriever", retriever)
+
+    body = routes_legal_stream.BriefRequest(
+        facts="Contact: author@example.com", stage="Bail", matter_type="General", language="Hindi",
+        example_input="Contact: example@example.com", example_output="Contact: draft@example.com",
+    )
+    if blocked:
+        with pytest.raises(HTTPException) as exception:
+            await routes_legal_stream.generate_brief(body)
+        assert exception.value.status_code == 428
+    else:
+        assert await routes_legal_stream.generate_brief(body) == {"draft": draft}
+
+    messages = invoke.await_args.args[0]
+    payload = json.loads(messages[1][1])
+    assert payload["language"] == "Hindi"
+    for field in ("facts", "example_input", "example_output"):
+        assert payload[field] == "Contact: [EMAIL-REDACTED]"
+    retriever.assert_not_called()

@@ -26,9 +26,11 @@ from __future__ import annotations
 import ast
 import asyncio
 import json
+import re
 import time
 from collections import defaultdict
 from pathlib import Path
+from secrets import token_hex
 from types import SimpleNamespace
 
 from fastapi.responses import JSONResponse
@@ -36,7 +38,7 @@ from fastapi.responses import JSONResponse
 _BACKEND = Path(__file__).parents[1]
 _MAIN_SRC = (_BACKEND / "main.py").read_text(encoding="utf-8")
 
-_WANTED = {"_is_expensive_endpoint", "_check_rate_limit", "rate_limit_middleware"}
+_WANTED = {"_is_expensive_endpoint", "_check_rate_limit", "rate_limit_middleware", "request_id_middleware"}
 
 
 def _load_limiter(limit: int = 3):
@@ -50,6 +52,8 @@ def _load_limiter(limit: int = 3):
     mod = ast.Module(body=funcs, type_ignores=[])
     ns = {
         "time": time,
+        "re": re,
+        "token_hex": token_hex,
         "defaultdict": defaultdict,
         "JSONResponse": JSONResponse,
         "settings": SimpleNamespace(max_requests_per_minute=limit),
@@ -57,6 +61,19 @@ def _load_limiter(limit: int = 3):
     }
     exec(compile(mod, "main.py", "exec"), ns)  # noqa: S102 - executing repo-owned source
     return ns
+
+
+def test_request_id_is_propagated_or_regenerated():
+    middleware = _load_limiter()["request_id_middleware"]
+    for supplied_id in ("trace-42", "invalid/id", "x" * 65, ""):
+        request = SimpleNamespace(headers={"X-Request-Id": supplied_id}, state=SimpleNamespace())
+        response = asyncio.run(middleware(request, _ok))
+        returned_id = response.headers["X-Request-Id"]
+        assert returned_id == request.state.request_id
+        if supplied_id == "trace-42":
+            assert returned_id == supplied_id
+        else:
+            assert re.fullmatch(r"[0-9a-f]{32}", returned_id)
 
 
 def _fake_request(path: str = "/api/v1/cases/TC-01/research", host: str = "9.9.9.9"):

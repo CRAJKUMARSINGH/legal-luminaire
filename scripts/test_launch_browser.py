@@ -1,6 +1,7 @@
 """Run the synthetic-case browser smoke tests against a built frontend."""
 
 import argparse
+import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -44,6 +45,87 @@ def main() -> None:
                 route.fulfill(status=404)
 
         page.route("**/*", serve_build)
+        brief_requests = []
+        hindi_brief = "अधिवक्ता की समीक्षा हेतु काल्पनिक प्रकरण का सार।"
+        hindi_facts = "प्रशिक्षण के लिए काल्पनिक तथ्य।"
+
+        def generate_brief(route) -> None:
+            brief_requests.append(route.request.post_data_json)
+            route.fulfill(json={"draft": hindi_brief})
+
+        page.route("**/api/v1/legal/brief", generate_brief)
+        page.add_init_script("""localStorage.setItem('ll.userPairs.v1', JSON.stringify([
+            {id: 'legacy-pair', title: 'Imported example', input: 'Demo facts', output: 'Demo output'}
+        ]));""")
+        page.goto(f"{ORIGIN}/brief-draft", wait_until="commit")
+        expect(page).to_have_url(f"{ORIGIN}/brief-workspace")
+        expect(page.get_by_role("main")).to_have_count(1)
+        page.get_by_label("Paired example").select_option("legacy-pair")
+        page.get_by_label("Paired example").select_option("TP-RJ-33")
+        page.get_by_label("Paired example").select_option("TC-E07")
+        page.get_by_text("View example input and expected output").click()
+        expect(page.get_by_role("heading", name="Expected output")).to_be_visible()
+        page.get_by_text("Add an example pair", exact=True).click()
+        page.get_by_label("Example title").fill("Local synthetic pair")
+        page.get_by_label("Example input facts").fill("Synthetic example facts")
+        page.get_by_label("Example expected output").fill("Synthetic expected format")
+        page.get_by_role("button", name="Save example").click()
+        page.reload(wait_until="commit")
+        page.get_by_label("Paired example").select_option(label="Local synthetic pair")
+        with page.expect_download() as library_download:
+            page.get_by_role("button", name="Download example library").click()
+        library = library_download.value.path().read_text(encoding="utf-8")
+        assert "Training examples" in library
+        assert "Local synthetic pair" in library
+        assert "Synthetic expected format" in library
+        page.get_by_role("button", name="Bail", exact=True).click()
+        page.get_by_label("Matter type").select_option("Writ")
+        page.get_by_label("Output language").select_option("Hindi")
+        page.get_by_label("Case facts").fill(hindi_facts)
+        page.get_by_role("button", name="Generate AI brief").click()
+        expect(page.get_by_role("region", name="Draft text")).to_have_text(hindi_brief)
+        assert brief_requests[-1] == {
+            "facts": hindi_facts, "stage": "Bail", "matter_type": "Writ",
+            "language": "Hindi", "example_input": "Synthetic example facts",
+            "example_output": "Synthetic expected format",
+        }
+        page.get_by_label("Source name").fill("Unverified source")
+        page.get_by_label("Source type").select_option("Statute")
+        page.get_by_role("button", name="Add as pending").click()
+        export_brief = page.get_by_role("button", name="Download review Markdown")
+        expect(export_brief).to_be_disabled()
+        page.get_by_role("button", name="Remove Unverified source").click()
+        with page.expect_download() as brief_download:
+            export_brief.click()
+        assert hindi_brief in brief_download.value.path().read_text(encoding="utf-8")
+
+        stages = (
+            ("पूर्व-वाद / नोटिस", "Pre-litigation / Notice"), ("प्राथमिकी / परिवाद", "FIR / Complaint"),
+            ("जमानत", "Bail"), ("आरोप / उन्मोचन", "Charge / Discharge"),
+            ("विचारण / साक्ष्य", "Trial / Evidence"), ("बहस", "Arguments"),
+            ("निर्णय", "Judgment"), ("अपील", "Appeal"),
+        )
+        for label, stage in stages:
+            selected = page.get_by_role("button", name=label, exact=True)
+            selected.click()
+            expect(selected).to_have_attribute("aria-current", "step")
+            page.get_by_role("button", name="Generate AI brief").click()
+            expect(page.get_by_role("region", name="Draft text")).to_have_text(hindi_brief)
+            assert brief_requests[-1]["stage"] == stage
+            assert brief_requests[-1]["language"] == "Hindi"
+
+        pairs = page.get_by_label("Paired example")
+        for pair_label in ("Local synthetic pair", "Imported example"):
+            pairs.select_option(label=pair_label)
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.get_by_role("button", name="Remove selected example").click()
+            expect(pairs.get_by_role("option", name=pair_label, exact=True)).to_have_count(0)
+        page.reload(wait_until="commit")
+        for pair_label in ("Local synthetic pair", "Imported example"):
+            expect(page.get_by_label("Paired example").get_by_role("option", name=pair_label, exact=True)).to_have_count(0)
+        page.get_by_label("Paired example").select_option("TC-E07")
+        expect(page.get_by_role("button", name="Remove selected example")).to_have_count(0)
+
         page.goto(f"{ORIGIN}/demo-browser", wait_until="commit")
         expect(page.get_by_test_id("load-demo-TC-01")).to_be_visible()
         page.get_by_test_id("load-demo-TC-01").click()
@@ -53,6 +135,68 @@ def main() -> None:
         expect(page.get_by_role("heading", name="Citation Accuracy & Verification Panel")).to_be_visible()
         page.goto(f"{CASE_URL}/deadlines", wait_until="commit")
         expect(page.get_by_role("heading", name="Deadline Board")).to_be_visible()
+
+        for route, title in (
+            ("citation-graph", "Citation Graph"), ("case-similarity", "Case Similarity"),
+            ("judge-analytics", "Judge Analytics"),
+        ):
+            page.goto(f"{CASE_URL}/{route}", wait_until="commit")
+            expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+            expect(page.get_by_text("This feature is disabled in this deployment.")).to_be_visible()
+        page.get_by_role("link", name="Return to Home").click()
+        expect(page).to_have_url(f"{ORIGIN}/")
+
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.goto(f"{CASE_URL}/matter-drafting-studio", wait_until="commit")
+        editor = page.get_by_role("textbox", name="Editable draft")
+        preview = page.get_by_role("region", name="Output preview")
+        expect(preview.get_by_text("Approve the source text", exact=False)).to_be_visible()
+        page.get_by_text("I reviewed and approved the visible source text", exact=False).click()
+        page.get_by_role("button", name="Create a Matter-Specific Draft").click()
+        expect(preview.get_by_role("region", name="Draft text")).to_be_visible()
+        editor.fill(f"Synthetic preview: {PENDING_CITATION}")
+        expect(preview.get_by_text(PENDING_CITATION, exact=False)).to_be_visible()
+        page.get_by_text("I reviewed the editable draft", exact=False).click()
+        expect(page.get_by_role("button", name="Export reviewed text")).to_be_disabled()
+        assert preview.bounding_box()["x"] > editor.bounding_box()["x"]
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert preview.bounding_box()["y"] > editor.bounding_box()["y"]
+
+        page.set_viewport_size({"width": 1440, "height": 900})
+        health_route = "**/api/v1/health"
+        page.route(health_route, lambda route: route.fulfill(path=site / "index.html"))
+        page.goto(f"{ORIGIN}/tutorial-pairs/TP-RJ-33", wait_until="commit")
+        expect(page.get_by_text("This feature needs a reachable Legal Luminaire backend", exact=False)).to_be_visible()
+        expect(page.get_by_text("What the user typed", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="Generate draft for review")).to_have_count(0)
+        page.unroute(health_route)
+        page.route(health_route, lambda route: route.fulfill(json={
+            "status": "ok", "openai_configured": True, "tavily_configured": False, "chroma_ready": True,
+        }))
+        page.get_by_role("button", name="Retry", exact=False).click()
+        expect(page.get_by_role("button", name="Generate draft for review")).to_be_visible()
+        expect(page).to_have_url(f"{ORIGIN}/tutorial-pairs/TP-RJ-33")
+        page.goto(f"{CASE_URL}/ai-draft-engine", wait_until="commit")
+        ai_query = page.get_by_role("heading", name="Research / Draft Query")
+        ai_preview = page.get_by_role("region", name="Output preview")
+        expect(ai_preview).to_be_visible()
+        assert ai_preview.bounding_box()["x"] > ai_query.bounding_box()["x"]
+
+        generated = "Synthetic tutorial output for advocate review."
+        event = json.dumps({"stage": "complete", "content": generated, "draftId": 1, "done": True})
+        page.route("**/legal/draft", lambda route: route.fulfill(
+            status=200, content_type="text/event-stream", body=f"data: {event}\n\n"
+        ))
+        page.goto(f"{ORIGIN}/tutorial-pairs/TP-RJ-01", wait_until="commit")
+        generate = page.get_by_role("button", name="Generate draft for review")
+        preview = page.get_by_role("region", name="Output preview")
+        expect(preview).to_be_visible()
+        assert preview.bounding_box()["x"] > generate.bounding_box()["x"]
+        generate.click()
+        expect(page.get_by_role("region", name="Draft text")).to_have_text(generated)
+        expect(page).to_have_url(f"{ORIGIN}/tutorial-pairs/TP-RJ-01")
+        page.unroute("**/legal/draft")
+        page.set_viewport_size({"width": 1280, "height": 720})
 
         page.goto(f"{CASE_URL}/draft-family", wait_until="commit")
         page.get_by_role("button", name="Reply / rejoinder", exact=False).click()
@@ -108,7 +252,7 @@ def main() -> None:
 
         assert not errors, errors
         browser.close()
-    print("Offline TC-01, Safe Draft printing, bilingual export, and the retired Pleading Chain route passed.")
+        print("Brief Workspace, offline tutorials, drafting previews, Safe Draft, bilingual export, and legacy routes passed.")
 
 
 if __name__ == "__main__":

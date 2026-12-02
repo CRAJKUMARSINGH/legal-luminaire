@@ -1,0 +1,177 @@
+{
+  "id": "TP-RJ-31",
+  "title": "Family Court e-notice: client wants to click Deny-All on the portal and call it a reply",
+  "stage": "reply",
+  "level": "beginner",
+  "forum": "family",
+  "district": "Jaipur",
+  "syntheticLabel": "SYNTHETIC / DEMO",
+  "input": {
+    "kind": "reply-instruction",
+    "language": "hinglish",
+    "channel": "portal",
+    "text": "Sir, Family Court Jaipur se CIS pe notice aaya hai. Case: wife ne BNSS 144 / CrPC 125 jaisa maintenance file kiya hai, Case No. 412/2026, next date 18.12.2026. Portal pe teen buttons hain — Admit / Deny / Partly Deny. Main Deny All daba ke WhatsApp screenshot upload kar doon kya? Screenshot mein wife ne likha hai 'main khud kamaati hoon, tumhe paise nahi chahiye'. Pati ka kehta hai income 18,000 cash, koi bank statement nahi. Baccha 4 saal ka, wife ke paas. Vakalatnama bhi portal pe PDF se laga dena hai. Please jaldi, kal last date of reply dikha raha hai system.",
+    "attachments": [
+      "CIS cause-list screenshot (blurry)",
+      "WhatsApp chat export (3 pages, no certificate)",
+      "Wife's petition photocopy (first 2 pages only)"
+    ]
+  },
+  "expected": {
+    "triage": {
+      "urgency": "urgent",
+      "documentCompleteness": "incomplete",
+      "requestClarity": "conflicting",
+      "oneLineRead": "A statutory maintenance reply is being treated as a portal radio-button. The clock is real; the screenshot is not a written statement."
+    },
+    "issueMap": [
+      {
+        "issue": "Whether the portal click is a pleading",
+        "status": "SETTLED",
+        "note": "It is not. The Family Court still needs a signed written statement / reply with verification. CIS is a filing channel, not the pleading."
+      },
+      {
+        "issue": "Whether the WhatsApp screenshot can go in as proof of the wife's income",
+        "status": "OPEN",
+        "note": "An electronic record needs the BSA certificate path. A screenshot without a device, a date-stamp that holds, and a certificate is decorative."
+      },
+      {
+        "issue": "Whether the husband's cash income of 18,000 is a usable figure",
+        "status": "UNCONFIRMED",
+        "note": "Cash, no bank statement, no employer. The court will not take the number as gospel; the wife will not either."
+      },
+      {
+        "issue": "Whether the system 'last date' is the statutory last date",
+        "status": "CONFLICT",
+        "note": "CIS diaries are not the Code. Confirm the order sheet / notice: is it a first date, a last opportunity, or a default warning."
+      }
+    ],
+    "chronology": [
+      {
+        "date": "Date unknown (petition filed 2026)",
+        "event": "Wife files maintenance before Family Court, Jaipur",
+        "source": "petition photocopy (incomplete)",
+        "confidence": "UNCONFIRMED"
+      },
+      {
+        "date": "Date unknown",
+        "event": "CIS e-notice generated; client sees Admit/Deny buttons",
+        "source": "portal screenshot",
+        "confidence": "UNCONFIRMED"
+      },
+      {
+        "date": "18.12.2026",
+        "event": "Next date shown on CIS",
+        "source": "CIS screenshot",
+        "confidence": "CONFIRMED"
+      },
+      {
+        "date": "Today",
+        "event": "Client instructs: Deny-All + WhatsApp upload",
+        "source": "portal intake",
+        "confidence": "CONFIRMED"
+      }
+    ],
+    "verification": [
+      {
+        "proposition": "Order for maintenance of wives, children and parents",
+        "provision": "BNSS 2023, s. 144",
+        "legacyEquivalent": "CrPC s. 125",
+        "status": "VERIFIED",
+        "blockedFromDraft": false,
+        "sourceUrl": "https://www.indiacode.nic.in/handle/123456789/21419",
+        "sourceUrlNote": "Successor to CrPC s. 125. Official bare-Act link added."
+      },
+      {
+        "proposition": "Electronic records require the prescribed certificate path before they are proved",
+        "provision": "BSA 2023, s. 63",
+        "legacyEquivalent": "IEA s. 65B",
+        "status": "VERIFIED",
+        "blockedFromDraft": false,
+        "sourceUrl": "https://www.indiacode.nic.in/handle/123456789/20063",
+        "sourceUrlNote": "Certificate, not a screenshot, is the gate. Official bare-Act link added."
+      },
+      {
+        "proposition": "Pleadings must be signed and verified",
+        "provision": "CPC 1908, O. 6 r. 14 and r. 15 (applied by Family Courts as practice)",
+        "legacyEquivalent": null,
+        "status": "SECONDARY",
+        "blockedFromDraft": false,
+        "sourceUrl": "https://www.indiacode.nic.in/handle/123456789/2191",
+        "sourceUrlNote": "Whether Family Court Rules of Rajasthan modify verification is PENDING; the Code's verification habit is the safe floor."
+      },
+      {
+        "proposition": "CIS radio-button equals a written statement",
+        "provision": "practice — no named rule in fixture",
+        "legacyEquivalent": null,
+        "status": "PENDING",
+        "blockedFromDraft": true,
+        "sourceUrl": null,
+        "sourceUrlNote": "No verified rule equates a portal click with a signed reply. Do not plead it."
+      }
+    ],
+    "citationGate": "BLOCKED",
+    "limitationGate": "URGENT",
+    "drafts": [
+      {
+        "type": "pleading",
+        "title": "Written reply to maintenance petition — skeleton (not a portal click)",
+        "status": "review-needed",
+        "blockedReason": null,
+        "body": "SYNTHETIC / DEMO — gate-shaped worked example; NOT filing-ready. [PENDING] holes are deliberate.\n\nIN THE FAMILY COURT, JAIPUR\nReply to petition under BNSS 2023, s. 144 [formerly CrPC s. 125]\nCase No. 412/2026 (CIS number as shown — confirm from the physical file)\n\n1. The respondent does not 'Deny All' on a screen. This is a signed, verified reply. [PENDING — Family Court (Rajasthan) Rules on e-filing verification to be opened before the verification clause is final.]\n\n2. Relationship, the child aged about 4 years, and the child's residence with the petitioner are [PENDING — admit only what the petition actually pleads; pages 3+ of the petition are missing].\n\n3. Income: the respondent's case is cash work of about Rs 18,000 a month. That figure is not proved. No bank statement, no employer letter. The court is invited to take it as a working number subject to disclosure, not as a ceiling.\n\n4. The petitioner's alleged self-employment is not proved by a WhatsApp line. The chat export is an electronic record. [PENDING — BSA 2023, s. 63 certificate from the device-holder before any exhibit mark is sought.]\n\n5. Interim maintenance, if pressed on 18.12.2026, should be argued on disclosure, not on the screenshot.\n\nPlace: Jaipur    Date: [PENDING — dispatch / e-file date]\n\nVerification: [PENDING — deponent, date, place.]"
+      },
+      {
+        "type": "checklist",
+        "title": "What to pull before 18.12.2026",
+        "status": "draft",
+        "blockedReason": null,
+        "body": "SYNTHETIC / DEMO — gate-shaped worked example; NOT filing-ready. [PENDING] holes are deliberate.\n\nPRE-DATE BUNDLE — Family Court Jaipur, Case 412/2026\n\n[ ] Complete petition (all pages), not the first two\n[ ] Order sheet / notice: is 18.12.2026 a first date, last opportunity, or default warning? CIS is not the Code.\n[ ] Vakalatnama signed by the husband, not only uploaded as a PDF from a friend\n[ ] Three months of any bank account that exists — 'cash only' still gets asked\n[ ] Child's school / anganwadi papers if custody and expenses are pleaded\n[ ] WhatsApp: device, full export, and [PENDING — BSA s. 63 certificate]; until then, do not annex as proof of income\n[ ] Do not press Admit / Deny / Partly Deny as a substitute for the reply\n\nGate: citationGate BLOCKED. Portal practice is unverified. Reply window is URGENT because the next date is 18.12.2026."
+      },
+      {
+        "type": "no-filing-note",
+        "title": "Do not file the screenshot as the written statement",
+        "status": "blocked",
+        "blockedReason": "A WhatsApp screenshot without a BSA s. 63 certificate is not a pleading and is not proof of income.",
+        "body": null
+      }
+    ],
+    "checklist": [
+      "Read the whole petition before any denial is typed",
+      "Confirm from the order sheet what 18.12.2026 actually is",
+      "File a signed, verified reply; do not treat CIS buttons as the reply",
+      "Keep the WhatsApp chat out of the annexure until the certificate path is ready",
+      "Start income disclosure with whatever bank paper exists"
+    ],
+    "terminalOutcome": {
+      "kind": "review",
+      "label": "Draft the reply, kill the click-through, supervisor to settle income lines",
+      "rationale": "The date is close enough that silence is default. The portal is not a pleading. Income numbers without paper will be used against the husband if they are sworn too high or too low.",
+      "nextAction": "Get pages 3+ of the petition today, write a verified reply that does not annex the screenshot as proof, and diary 18.12.2026 as a speaking date, not a click date."
+    },
+    "teachingNotes": [
+      "Beginners meet the portal first. The temptation is to treat CIS as the court. It is a noticeboard with a drop-zone.",
+      "A maintenance reply is won or lost on income disclosure, not on a witty WhatsApp line.",
+      "BSA s. 63 is not pedantry. Without it the screenshot is a story the other side can deny in one sentence."
+    ],
+    "commonMistakes": [
+      "Clicking Deny-All and uploading a screenshot as the written statement.",
+      "Swearing Rs 18,000 cash as a proved income.",
+      "Missing that the petition is truncated at page 2.",
+      "Treating the CIS 'last date' as a limitation article."
+    ],
+    "seniorVariants": [
+      "Offer a structured disclosure: cash work, no regular employer, three months of any account, and a request that interim be kept modest until both sides file affidavits of assets.",
+      "If the order sheet is only a first date, do not invent urgency that the court did not write."
+    ]
+  },
+  "accuracy": {
+    "adverseFact": "If the WhatsApp line is genuine and the husband still denies the wife's income in the verified reply, the court may read him as a liar on a side-issue and disbelieve him on the main one.",
+    "unresolvedFacts": [
+      "Full text of the petition — INCOMPLETE",
+      "Whether 18.12.2026 is a last opportunity — UNKNOWN",
+      "Any bank account in the husband's name — UNKNOWN",
+      "Who holds the phone that generated the chat — UNCONFIRMED"
+    ],
+    "jurisdictionNote": "Family Court, Jaipur. Maintenance under BNSS s. 144. Territorial facts (marriage, residence, last residence together) are not in the truncated petition and must be taken from pages not yet on file."
+  }
+}

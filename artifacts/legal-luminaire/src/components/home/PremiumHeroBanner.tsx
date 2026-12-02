@@ -95,10 +95,10 @@ const CAPABILITIES = [
 
 // ── Trust architecture — source tier explanation
 const TIERS = [
-  { tier: "COURT_SAFE", color: TOKEN.success, icon: CheckCircle2, desc: "Certified copy + para confirmed" },
-  { tier: "VERIFIED",    color: TOKEN.blue,    icon: ShieldCheck,   desc: "Existence confirmed on official source" },
-  { tier: "SECONDARY",   color: TOKEN.warning, icon: Info,          desc: "Credible secondary — qualify before use" },
-  { tier: "PENDING",     color: TOKEN.danger,  icon: AlertTriangle, desc: "Unverified — BLOCKED from all exports" },
+  { tier: "COURT_SAFE", color: "#86efac", icon: CheckCircle2, desc: "Certified copy + para confirmed" },
+  { tier: "VERIFIED", color: "#93c5fd", icon: ShieldCheck, desc: "Existence confirmed on official source" },
+  { tier: "SECONDARY", color: "#fcd34d", icon: Info, desc: "Credible secondary — qualify before use" },
+  { tier: "PENDING", color: "#fca5a5", icon: AlertTriangle, desc: "Unverified — BLOCKED from all exports" },
 ];
 
 // ── Workflow steps
@@ -252,7 +252,7 @@ export function PremiumHeroBanner() {
             );
           })}
         </div>
-        <p className="text-xs mt-3" style={{ color: "#64748b" }}>
+        <p className="text-xs mt-3" style={{ color: "#94a3b8" }}>
           Legal status is never colour-only — each tier pairs colour with an icon and text label.
           Human legal review is required for all court filings.
         </p>
