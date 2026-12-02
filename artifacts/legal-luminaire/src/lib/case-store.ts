@@ -245,7 +245,10 @@ export function loadCasesWithReport(): CaseLoadReport {
     if (result.success) loaded.push(result.data as unknown as CaseRecord);
     else
       dropped.push({
-        id: String((candidate as { id?: unknown })?.id ?? "unknown"),
+        id: (() => {
+          const rawId = (candidate as { id?: unknown })?.id;
+          return typeof rawId === "string" && rawId ? rawId : "unknown";
+        })(),
         reason: result.error.issues[0]?.message ?? "schema mismatch",
       });
   }

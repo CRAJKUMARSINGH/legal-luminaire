@@ -8,7 +8,11 @@ export class ApiError extends Error {
   constructor(init: { status: number; code: string; detail: string; requestId: string | null; url: string }) {
     super(`${init.status} ${init.code}: ${init.detail}`);
     this.name = "ApiError";
-    Object.assign(this, init);
+    this.status = init.status;
+    this.code = init.code;
+    this.detail = init.detail;
+    this.requestId = init.requestId;
+    this.url = init.url;
   }
 
   get isAuth(): boolean { return this.status === 401; }
@@ -31,7 +35,7 @@ export class TimeoutError extends Error {
 }
 
 export class NetworkError extends Error {
-  constructor(readonly url: string, readonly cause?: unknown) {
+  constructor(readonly url: string, override readonly cause?: unknown) {
     super(`Network failure reaching ${url}`);
     this.name = "NetworkError";
   }
@@ -39,7 +43,7 @@ export class NetworkError extends Error {
 
 /** Caller-initiated cancellation — the caller's own AbortSignal fired. */
 export class AbortError extends Error {
-  constructor(readonly url: string, readonly cause?: unknown) {
+  constructor(readonly url: string, override readonly cause?: unknown) {
     super(`Request to ${url} was aborted by the caller`);
     this.name = "AbortError";
   }

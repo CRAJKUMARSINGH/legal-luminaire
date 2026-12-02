@@ -13,7 +13,7 @@ function memoryStorage(): Storage {
   };
 }
 
-const good = { id: "c1", title: "Test Case", createdAt: new Date().toISOString(), files: [], caseLaw: [], timeline: [], citations: [] };
+const good = { id: "c1", title: "Test Case", createdAt: new Date().toISOString(), files: [], caseLaw: [], timeline: [], citations: [], court: "Test Court", caseNo: "T-1/2026", brief: "Test brief" };
 
 beforeEach(() => {
   Object.defineProperty(globalThis, "localStorage", { value: memoryStorage(), configurable: true, writable: true });
@@ -36,7 +36,7 @@ describe("case-store v2", () => {
 
   it("quarantines invalid JSON instead of throwing", () => {
     localStorage.setItem("ll.cases.v2", "{nope");
-    expect(loadCases()).toEqual([]);  // returns [] not throws, defaultCase added by loadCases wrapper
+    expect(loadCasesWithReport().loaded).toEqual([]);  // returns [] not throws; loadCases wrapper adds defaultCase
     expect(localStorage.getItem("ll.cases.quarantine")).toBeTruthy();
   });
 
