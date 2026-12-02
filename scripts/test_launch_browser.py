@@ -57,7 +57,7 @@ def main() -> None:
         page.add_init_script("""localStorage.setItem('ll.userPairs.v1', JSON.stringify([
             {id: 'legacy-pair', title: 'Imported example', input: 'Demo facts', output: 'Demo output'}
         ]));""")
-        page.goto(f"{ORIGIN}/brief-draft", wait_until="commit")
+        page.goto(f"{ORIGIN}/brief-workspace", wait_until="commit")
         expect(page).to_have_url(f"{ORIGIN}/brief-workspace")
         expect(page.get_by_role("main")).to_have_count(1)
         page.get_by_label("Paired example").select_option("legacy-pair")
