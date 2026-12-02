@@ -55,7 +55,7 @@ onlyBuiltDependencies:
 
 overrides:
   # Windows command injection advisory GHSA-ghv9-86vm-4v8m.
-  cross-spawn: "7.1.0"
+  cross-spawn: "7.1.2"
   # drizzle-kit uses an older vulnerable esbuild — override it
   "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"
   # SECURITY: esbuild >=0.27.3 <0.28.1 vulnerable (GHSA-g7r4-m6w7-qqqr)

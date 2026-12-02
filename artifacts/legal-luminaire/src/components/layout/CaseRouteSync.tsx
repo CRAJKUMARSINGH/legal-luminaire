@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useCaseContext } from "@/context/CaseContext";
-import { CASE_CATALOG } from "@/cases/registry";
 
 /**
  * Keeps `CaseContext` in sync with the `/case/:id/*` URL so deep links and
@@ -27,10 +26,16 @@ export function CaseRouteSync() {
       setSelectedCaseId(urlId);
       return;
     }
-    if (CASE_CATALOG.some((c) => c.id === urlId)) {
+    if (!urlId.startsWith("TC-")) return;
+    let active = true;
+    void import("@/cases/registry").then(({ CASE_CATALOG }) => {
+      if (!active || !CASE_CATALOG.some((c) => c.id === urlId)) return;
       inflight.current = urlId;
-      loadDemoCase(urlId).finally(() => { inflight.current = null; });
-    }
+      return loadDemoCase(urlId).finally(() => {
+        if (inflight.current === urlId) inflight.current = null;
+      });
+    }).catch(() => { console.warn("The demo case catalog could not be loaded."); });
+    return () => { active = false; };
   }, [urlId, selectedCaseId, cases, setSelectedCaseId, loadDemoCase]);
 
   return null;

@@ -12,7 +12,7 @@ This project follows the [Contributor Covenant v2.1](CODE_OF_CONDUCT.md). By par
 
 These four rules protect the project's core promise. They are not style preferences — a pull request that breaks one of them will not be merged.
 
-1. **No fabricated citations:** any legal authority added must be traceable and verifiable.
+1. **Traceable citations:** add a verification tier and source URL for every authority. Keep `PENDING` citations out of court-use drafts and exports.
 2. **Synthetic vs real:** demo assets must be clearly marked SYNTHETIC / DEMO.
 3. **No secrets:** do not commit .env, API keys, credentials, or private case documents.
 4. **Respect governance:** follow [docs/accuracy-governance/ACCURACY_RULES.md](docs/accuracy-governance/ACCURACY_RULES.md).
@@ -62,6 +62,15 @@ uvicorn main:app --reload
 ```
 
 ### Before submitting a PR
+
+For the full release gate, use Node 22 (`.nvmrc`), pnpm 10.11.0 (`packageManager`), and Python 3.11, which matches backend CI. In an active Python virtual environment, run these commands from the repository root.
+
+```bash
+python -m pip install -r artifacts/legal-luminaire/backend/requirements-dev.txt
+pnpm launch:gate
+```
+
+For frontend-only changes, run the applicable quick checks from the repository root.
 
 ```bash
 # Windows (PowerShell) / macOS / Linux (bash)

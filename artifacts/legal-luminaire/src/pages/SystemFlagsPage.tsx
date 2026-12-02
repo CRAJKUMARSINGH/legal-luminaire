@@ -28,13 +28,13 @@ export default function SystemFlagsPage(): React.JSX.Element {
   ][];
 
   return (
-    <main
+    <section
       className="max-w-3xl mx-auto px-6 py-10"
-      aria-label="System flags / सिस्टम फ्लैग"
+      aria-labelledby="system-flags-heading"
     >
       {/* ── Header ─────────────────────────────────────────────── */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-foreground">
+        <h1 id="system-flags-heading" className="text-2xl font-bold text-foreground">
           System Flags
           <span className="ml-3 text-lg font-normal text-muted-foreground">
             / सिस्टम फ्लैग
@@ -141,6 +141,6 @@ export default function SystemFlagsPage(): React.JSX.Element {
           फ्लैग बिल्ड समय पर संकलित किए जाते हैं। सभी डिफ़ॉल्ट रूप से बंद हैं।
         </span>
       </p>
-    </main>
+    </section>
   );
 }

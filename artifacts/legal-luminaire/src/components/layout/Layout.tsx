@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Menu } from "lucide-react";
 import { useLocation } from "wouter";
 import { Sidebar } from "./Sidebar";
@@ -9,8 +9,12 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { useCaseContext } from "@/context/CaseContext";
 import { NAV_GROUPS, ALL_NAV_ITEMS } from "@/config/navigation";
 import { Badge } from "@/components/ui/badge";
-import { CopilotPanel } from "@/features/copilot";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+
+const CopilotPanel = lazy(async () => {
+  const { CopilotPanel } = await import("@/features/copilot/CopilotPanel");
+  return { default: CopilotPanel };
+});
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -32,6 +36,9 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <CaseRouteSync />
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
+        Skip to content / <span lang="hi">सामग्री पर जाएँ</span>
+      </a>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="h-14 border-b border-border flex items-center px-4 gap-4 bg-card shrink-0 no-print">
@@ -61,7 +68,7 @@ export function Layout({ children }: LayoutProps) {
             {(isDemoMode || selectedCase.isDemo) && (
               <span
                 data-testid="demo-badge"
-                className="inline-flex items-center gap-1 text-[9px] font-black tracking-widest bg-amber-300 text-amber-950 px-2.5 py-1 rounded-full shadow-lg"
+                className="inline-flex items-center gap-1 text-[9px] font-black tracking-widest bg-amber-700 text-white px-2.5 py-1 rounded-full shadow-lg"
                 title="कृत्रिम / डेमो डेटा — Synthetic demo data, not for filing"
               >
                 SYNTHETIC / DEMO
@@ -77,10 +84,12 @@ export function Layout({ children }: LayoutProps) {
         </header>
         {(isDemoMode || selectedCase.isDemo) && <DemoBanner caseTitle={selectedCase.title} />}
         <Breadcrumbs />
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto">{children}</main>
       </div>
       {/* ── Ask Luminaire Copilot Panel (Week 6) ─────────────────────────────── */}
-      <CopilotPanel />
+      <Suspense fallback={null}>
+        <CopilotPanel />
+      </Suspense>
     </div>
   );
 }

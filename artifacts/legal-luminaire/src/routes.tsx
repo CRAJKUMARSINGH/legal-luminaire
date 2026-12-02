@@ -249,6 +249,7 @@ function CaseGate({ componentName, children }: { componentName: string; children
         >
           Load demo case / डेमो केस लोड करें
         </button>
+        <Link href="/cases" className="block font-medium underline">Choose a case</Link>
       </div>
     );
   }

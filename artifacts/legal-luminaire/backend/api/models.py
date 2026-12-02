@@ -65,6 +65,7 @@ class HealthResponse(BaseModel):
     openai_configured: bool
     tavily_configured: bool
     chroma_ready: bool
+    revision: str = "dev"
 
 
 class ContradictionItem(BaseModel):

@@ -45,5 +45,9 @@
 /standards-validity     /cases  302
 /session-workspace      /cases  302
 
+# ── API must never fall through to the SPA shell (audit F3).
+#    Without this, /api/v1/health answered 200 text/html and health probes lied.
+/api/*  /.netlify/functions/api-gateway/api/:splat  200!
+
 # ── SPA catch-all (must remain last, lowest precedence)
 /* /index.html 200

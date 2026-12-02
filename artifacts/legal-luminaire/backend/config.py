@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
+    # Non-secret deploy identifier returned by the public health check.
+    build_revision: str = "dev"
     openai_api_key: str = ""
     tavily_api_key: str = ""
     serper_api_key: str = ""

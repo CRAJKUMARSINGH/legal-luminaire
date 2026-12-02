@@ -309,6 +309,7 @@ async def health():
         openai_configured=openai_ok,
         tavily_configured=bool(settings.tavily_api_key),
         chroma_ready=chroma_ok,
+        revision=settings.build_revision,
     )
 
 

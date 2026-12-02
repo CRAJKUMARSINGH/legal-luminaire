@@ -53,6 +53,8 @@ A fresh checkout installed from the frozen lockfile. `pnpm launch:gate` passed w
 - **Confidential production:** Complete production identity and case isolation, verify provider-backed workflows with synthetic fixtures, and assess retained raw documents and existing vectors. Keep real client records out of shared demos.
 - **Court use:** Clear the confidential-production gate, record all 11 primary-source dispositions, and obtain qualified Indian advocate review for any proposed filing.
 
+Closed feature decisions are tracked in [P2-01 Drafting package](docs/blockers/P2-01-DRAFTING-PACKAGE-GAP.md) and [P2-02 Pleading Chain](docs/blockers/P2-02-PLEADING-VARIANTS.md).
+
 ## CODE-JUNCTION inventory
 
 The 26 November 2026 recursive review found three untracked files, zero subfolders, and zero patches. The two launch briefs matched the prior inventory. `Legal kiro 26.txt` appeared during the review. The repository also gained the tracked unwired-file inventories in `f4dfc22`.

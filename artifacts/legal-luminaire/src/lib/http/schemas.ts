@@ -28,4 +28,5 @@ export const HealthSchema = z.looseObject({
   openai_configured: z.boolean(),
   tavily_configured: z.boolean(),
   chroma_ready: z.boolean(),
+  revision: z.string().optional(),
 });

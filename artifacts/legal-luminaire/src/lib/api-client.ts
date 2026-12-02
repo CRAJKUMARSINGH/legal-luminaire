@@ -71,6 +71,7 @@ export interface HealthResponse {
   openai_configured: boolean;
   tavily_configured: boolean;
   chroma_ready: boolean;
+  revision?: string;
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {

@@ -577,11 +577,11 @@ export default function Home() {
                 {selectedCase.status && <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">{selectedCase.status}</Badge>}
               </div>
             </div>
-            <Link href={`/case/${caseId}/dashboard`}>
-              <Button size="sm" className="gap-1.5 shrink-0 hidden sm:flex">
+            <Button asChild size="sm" className="gap-1.5 shrink-0 hidden sm:flex">
+              <Link href={`/case/${caseId}/dashboard`}>
                 Open Case <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
 

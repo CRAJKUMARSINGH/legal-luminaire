@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -13,9 +14,24 @@ CASE_URL = f"{ORIGIN}/case/case-01"
 PENDING_CITATION = "State of Gujarat v. Mohanbhai (2003) 4 GLR 3121"
 
 
+def check_accessibility(page, axe_script: Path) -> None:
+    for path in ("/", "/brief-workspace", "/tutorial-pairs/TP-RJ-33", "/case/case-01/drafting"):
+        page.goto(f"{ORIGIN}{path}", wait_until="load")
+        main = page.get_by_role("main")
+        expect(main).to_have_count(1)
+        expect(main).to_have_text(re.compile(r"\S.{40}", re.S))
+        page.add_script_tag(path=axe_script)
+        failures = page.evaluate("""async () => (await axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
+        })).violations.map(({id, nodes}) => ({id, targets: nodes.map(node => node.target)}))""")
+        assert not failures, f"{path}: {failures}"
+    print("Axe and main-landmark checks passed on four pages.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser-path", type=Path, help="Use an installed Chromium browser")
+    parser.add_argument("--axe-script", type=Path, help="Run the accessibility gate with a local axe.min.js")
     args = parser.parse_args()
     site = Path(__file__).resolve().parents[1] / "artifacts/legal-luminaire/dist/public"
     if not (site / "index.html").is_file():
@@ -166,7 +182,7 @@ def main() -> None:
         health_route = "**/api/v1/health"
         page.route(health_route, lambda route: route.fulfill(path=site / "index.html"))
         page.goto(f"{ORIGIN}/tutorial-pairs/TP-RJ-33", wait_until="commit")
-        expect(page.get_by_text("This feature needs a reachable Legal Luminaire backend", exact=False)).to_be_visible()
+        expect(page.get_by_text("The legal engine is not reachable right now", exact=False)).to_be_visible()
         expect(page.get_by_text("What the user typed", exact=True)).to_be_visible()
         expect(page.get_by_role("button", name="Generate draft for review")).to_have_count(0)
         page.unroute(health_route)
@@ -250,6 +266,14 @@ def main() -> None:
         expect(page).to_have_url(f"{CASE_URL}/safe-draft")
         assert not variant_requests, variant_requests
 
+        page.goto(ORIGIN, wait_until="load")
+        skip_link = page.get_by_role("link", name="Skip to content", exact=False)
+        skip_link.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main-content")).to_be_focused()
+        if args.axe_script:
+            page.set_viewport_size({"width": 1440, "height": 900})
+            check_accessibility(page, args.axe_script)
         assert not errors, errors
         browser.close()
         print("Brief Workspace, offline tutorials, drafting previews, Safe Draft, bilingual export, and legacy routes passed.")

@@ -178,11 +178,11 @@ export const DraftingView = () => {
 
           {role === "junior" && (
             <div className="mt-4 p-2 bg-slate-100 rounded border border-slate-200">
-               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1 flex items-center gap-1">
+               <p className="text-[10px] font-bold text-slate-700 uppercase tracking-widest mb-1 flex items-center gap-1">
                   <Scaling className="w-3 h-3" /> Formatting Mode
                </p>
                 <p className="text-xs font-medium text-slate-700 truncate">{selectedCase.court}</p>
-                <p className="text-[9px] text-slate-500 mt-1 italic">
+                <p className="text-[9px] text-slate-700 mt-1 italic">
                    {selectedCase.court.includes("Rajasthan") ? "Applying Rajasthan HC Rules" : 
                     selectedCase.court.includes("Supreme") ? "Applying SCI Double Spacing" :
                     "Applying Session Court Layout"}
@@ -239,7 +239,7 @@ export const DraftingView = () => {
       </aside>
 
       {/* --- Document Workspace --- */}
-      <div className="flex-1 overflow-y-auto p-12">
+      <section aria-label="Draft workspace / मसौदा कार्यक्षेत्र" className="flex-1 overflow-y-auto p-12">
         <div className="max-w-[800px] mx-auto space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex gap-2">
@@ -334,14 +334,14 @@ export const DraftingView = () => {
                 {content}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full text-slate-300 gap-2 opacity-50">
+              <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
                  <FileText className="w-16 h-16" />
                  <p className="text-sm">Select a legal application to draft based on Case Facts</p>
               </div>
             )}
           </Card>
         </div>
-      </div>
+      </section>
       </div>
     </div>
   );

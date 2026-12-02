@@ -47,6 +47,9 @@ jobs:
       - name: Build frontend (Vite)
         run: pnpm --filter @workspace/legal-luminaire run build
 
+      - name: Verify frontend bundle budget
+        run: pnpm run budget:bundle
+
       - name: Verify publish directory exists
         run: test -d artifacts/legal-luminaire/dist/public
 
@@ -59,7 +62,13 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
-          python scripts/test_launch_browser.py
+          npm install --prefix "$RUNNER_TEMP/axe" --no-audit --no-fund --ignore-scripts axe-core@4.14.1
+          python scripts/test_launch_browser.py --axe-script "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            python scripts/test_persona_matrix.py
+          else
+            python scripts/test_persona_matrix.py --samples-per-group 2
+          fi
 
       # -----------------------------------------------------------------------
       # Week 2 - Route surface checks
@@ -298,9 +307,7 @@ jobs:
       - name: "Security: API proxy precedes the SPA catch-all"
         run: |
           set -e
-          grep -qE 'from[[:space:]]*=[[:space:]]*"/api/\*"' netlify.toml \
-            || { echo "FAIL: no /api/* proxy rule in netlify.toml"; exit 1; }
-          awk '/from[[:space:]]*=[[:space:]]*"\/api\/\*"/{if(!a)a=NR} /from[[:space:]]*=[[:space:]]*"\/\*"/{if(!s)s=NR} END{exit !(a && s && a < s)}' netlify.toml \
+          awk '$1 == "/api/*" && $3 == "200!" && !a {a=NR} $1 == "/*" && !s {s=NR} END{exit !(a && s && a < s)}' artifacts/legal-luminaire/dist/public/_redirects \
             || { echo "FAIL: the /api/* proxy must precede the SPA catch-all"; exit 1; }
           echo "API proxy order: OK"
 
@@ -385,7 +392,10 @@ jobs:
           PY
 
       - name: Install backend test dependencies
-        run: python -m pip install -r artifacts/legal-luminaire/backend/requirements.txt ruff
+        run: python -m pip install -r artifacts/legal-luminaire/backend/requirements-dev.txt
+
+      - name: Check installed backend dependency compatibility
+        run: python -m pip check
 
       - name: Lint Python launch paths
         run: |

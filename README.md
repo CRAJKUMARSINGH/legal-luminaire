@@ -84,7 +84,11 @@ Consider the forensic standards guard. In real construction-defect defence, the 
 
 ## ⚡ Quick Start
 
-**Prerequisites:** Node 22+, pnpm 10+, and Python 3.11–3.13 (only if you want the optional backend and AI features).
+**Prerequisites:** Node 22 and pnpm 10.11.0. The optional backend and AI features also require Python 3.11–3.13.
+
+If pnpm fails to start, activate Node 22, then run `corepack enable` and `corepack prepare pnpm@10.11.0 --activate`. Run `node scripts/doctor.mjs` to confirm the versions before retrying the install.
+
+To run the full local release gate, install the backend's `requirements-dev.txt` in an active Python virtual environment and run `pnpm launch:gate` from the repository root.
 
 ```bash
 # Windows (PowerShell)
@@ -162,13 +166,15 @@ Once the backend test dependencies and Ruff are installed, `pnpm launch:gate` ru
 
 ## 📖 How to Use
 
-### A. Run the Hemraj Stadium Collapse demo
+### A. Run the 60-second Hemraj Stadium Collapse demo
 
 1. Open `http://localhost:5173` and click **Demo Mode**.
 2. Open **Demo Case Browser** and pick **TC-01 — Hemraj Stadium Collapse**.
 3. Walk the four steps: **Case Setup → Research → Drafting → Review**.
 4. Open the **Verification Panel** to inspect the 5-tier graded precedents.
 5. Open **Safe Draft**, paste a sentence containing a `PENDING` citation, and watch the gate block export.
+
+For a Rajasthan walkthrough, open **Rajasthan Tutorial Samples** on the Home page and select an intake-and-draft pair. The worked examples are available in Demo Mode without API keys.
 
 ### B. Generate a discharge application
 
@@ -213,6 +219,8 @@ The seeder uploads one labelled synthetic report into the `synthetic-constructio
 | `HALLUCINATION_THRESHOLD` | Block output above this ungrounded ratio | Optional (default 0.25) |
 | `VITE_API_URL` | Full API base for live research and drafting, e.g. `http://127.0.0.1:8000/api/v1`. Defaults to same-origin `/api/v1`. The tutorial hand-off checks backend health and keeps worked examples available offline. | Optional |
 | `NETLIFY_BACKEND_ORIGIN` | Approved HTTPS backend origin for Netlify builds. Adds a same-origin `/api/*` proxy before the frontend route fallback. | Optional |
+| `LEGAL_LUMINAIRE_API_URL` | Approved HTTPS backend origin for the Netlify API gateway when the build-time proxy is absent. With neither origin configured, the gateway returns a JSON 503. | Optional |
+| `BUILD_REVISION` | Commit identifier set by the backend host. Included in the health response and shown in the AI Draft Engine. | Optional |
 
 **Frontend feature flags** (all default **off**; override with `VITE_FF_*=true`):
 

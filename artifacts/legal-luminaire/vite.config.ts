@@ -52,15 +52,19 @@ export default defineConfig({
   root: __dirname,
   build: {
     outDir: outputDirectory,
+    manifest: true,
     emptyOutDir: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
           const module = id.replaceAll("\\", "/");
-          if (/\/node_modules\/(?:react|react-dom|scheduler)\//.test(module)) return "react-runtime";
-          if (/\/node_modules\/(?:@radix-ui\/[^/]+|lucide-react)\//.test(module)) return "ui";
-          if (/\/node_modules\/(?:clsx|tailwind-merge|date-fns)\//.test(module)) return "utils";
-          if (/\/node_modules\/wouter\//.test(module)) return "router";
+          if (!/\/node_modules\//.test(module)) return undefined;
+          if (/\/node_modules\/(?:react|react-dom|scheduler)\//.test(module)) return "vendor-react";
+          if (/\/node_modules\/wouter\//.test(module)) return "vendor-router";
+          if (/\/node_modules\/@tanstack\//.test(module)) return "vendor-query";
+          if (/\/node_modules\/@radix-ui\//.test(module)) return "vendor-radix";
+          if (/\/node_modules\/(?:lucide-react|react-icons)\//.test(module)) return "vendor-icons";
+          if (/\/node_modules\/(?:date-fns|clsx|tailwind-merge)\//.test(module)) return "vendor-utils";
         },
         onlyExplicitManualChunks: true,
       }

@@ -15,29 +15,19 @@
 # ============================================================================
 
 [build]
-  command = "corepack enable && corepack prepare pnpm@10 --activate && pnpm install --no-frozen-lockfile --ignore-scripts=false && pnpm --filter @workspace/legal-luminaire run build"
+  command = "pnpm --filter @workspace/legal-luminaire run build"
   publish = "artifacts/legal-luminaire/dist/public"
 
 [build.environment]
   NODE_VERSION    = "22"
-  PNPM_VERSION    = "10"
-  # Force --no-frozen-lockfile for ALL pnpm invocations including Netlify's
-  # automatic pre-build install step (frozen-lockfile fails because lockfile
-  # was generated on Windows; ignoredOptionalDependencies differs on Linux).
-  PNPM_FLAGS      = "--no-frozen-lockfile"
-  NPM_FLAGS       = "--version"
+  PNPM_FLAGS      = "--frozen-lockfile"
   CI              = "true"
 
-# API proxy — MUST precede the SPA catch-all: Netlify evaluates these rules
-# top-to-bottom and first match wins, and netlify.toml rules shadow
-# public/_redirects entirely. Same-origin keeps the CSP at connect-src 'self'
-# and keeps SameSite=Lax cookies valid (no CORS, no SameSite=None). Do NOT set
-# Domain= on ll_session — the browser only ever sees this Netlify origin.
-[[redirects]]
-  from   = "/api/*"
-  to     = "https://legal-luminaire-api.fly.dev/api/:splat"
-  status = 200
-  force  = true
+# The build emits the API rewrite first in _redirects when the environment
+# provides NETLIFY_BACKEND_ORIGIN. The bundled gateway handles an unconfigured API.
+
+[functions]
+  directory = "netlify/functions"
 
 # SPA catch-all — every client-side route returns index.html
 [[redirects]]
@@ -66,20 +56,11 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 # Content-Security-Policy — applied separately to allow precise control.
-# unsafe-inline required for Vite injected HMR scripts + Tailwind runtime styles.
+# Runtime component styles still use inline styles.
 # frame-ancestors 'none' reinforces X-Frame-Options: DENY above.
 # connect-src 'self' only — the API is same-origin via the Netlify /api/* proxy.
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none';"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none';"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
-
-# Deploy previews proxy to the staging backend so a PR can be smoke-tested
-# without touching production data (runbook P-01).
-[context.deploy-preview]
-  [[context.deploy-preview.redirects]]
-    from   = "/api/*"
-    to     = "https://legal-luminaire-api-staging.fly.dev/api/:splat"
-    status = 200
-    force  = true

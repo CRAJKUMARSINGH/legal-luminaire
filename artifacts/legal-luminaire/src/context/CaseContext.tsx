@@ -8,7 +8,6 @@ import { CASE_TEMPLATES, generateCaseFromTemplate } from "@/lib/case-templates";
 import type { CaseTemplate } from "@/lib/multi-case-store";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/api-client";
-import { buildCaseRecord, recordIdForDemo } from "@/cases/registry";
 import { loadRecentCases, pushRecentCase, type RecentCaseEntry } from "@/lib/recent-cases";
 
 export type CaseContextType = {
@@ -81,13 +80,15 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const c01 = cases.find((c) => c.id === defaultCase.id);
     if (!c01 || (c01.caseLaw?.length ?? 0) > 0) return;
-    buildCaseRecord("TC-01").then((rec) => {
-      if (!rec) return;
+    void import("@/cases/hemraj-case-01").then(async ({ buildHemrajCaseRecord }) => {
+      const rec = await buildHemrajCaseRecord(defaultCase.id);
       setCases((prev) => {
         const next = prev.map((c) => (c.id === defaultCase.id ? { ...rec, id: defaultCase.id, files: c.files } : c));
         saveCases(next);
         return next;
       });
+    }).catch(() => {
+      console.warn("The offline demo case could not be loaded.");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -137,6 +138,7 @@ export function CaseProvider({ children }: { children: React.ReactNode }) {
   const loadDemoCase = async (demoId: string): Promise<string | null> => {
     setIsLoading(true);
     try {
+      const { buildCaseRecord, recordIdForDemo } = await import("@/cases/registry");
       const record = await buildCaseRecord(demoId);
       if (!record) {
         toast({ title: "Demo case not found / डेमो केस नहीं मिला", description: demoId, variant: "destructive" });

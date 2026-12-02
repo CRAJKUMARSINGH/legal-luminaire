@@ -262,6 +262,11 @@ export default function AIDraftEngine() {
               {item.label}
             </div>
           ))}
+          {health.revision && (
+            <p className="col-span-full text-xs text-muted-foreground">
+              Backend revision <code className="break-all">{health.revision}</code>
+            </p>
+          )}
         </div>
       )}
 
