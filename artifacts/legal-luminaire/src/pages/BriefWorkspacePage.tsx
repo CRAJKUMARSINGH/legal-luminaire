@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BRIEF_EXAMPLES, type BriefExample } from "@/data/brief-examples";
 import { apiRequest } from "@/lib/api-client";
 import { scanDraftForCitations } from "@/lib/citation-gate";
+import { buildLocalReviewBrief } from "@/lib/local-review-brief";
 import { PRECEDENT_ACCURACY, STANDARDS_ACCURACY, type AccuracyTier } from "@/lib/verification-engine";
 
 const STAGES = ["Pre-litigation / Notice", "FIR / Complaint", "Bail", "Charge / Discharge",
@@ -149,6 +150,11 @@ export default function BriefWorkspacePage() {
     setOutput("");
   }
 
+  function createLocalBrief(message = "") {
+    setError(message);
+    setOutput(buildLocalReviewBrief(facts, language, stage));
+  }
+
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!facts.trim() || running) return;
@@ -164,6 +170,15 @@ export default function BriefWorkspacePage() {
           example_input: example?.input ?? "", example_output: example?.output ?? "",
         }),
       });
+      if (response.status === 401 || response.status === 403) {
+        createLocalBrief("AI drafting requires backend access. A local review brief is shown below.");
+        return;
+      }
+      if ([502, 503, 504].includes(response.status) ||
+          (response.ok && !response.headers.get("content-type")?.includes("application/json"))) {
+        createLocalBrief("AI drafting is unavailable. A local review brief is shown below.");
+        return;
+      }
       if (!response.headers.get("content-type")?.includes("application/json")) {
         throw new Error("The drafting backend is unavailable. You can still browse and save examples.");
       }
@@ -175,10 +190,11 @@ export default function BriefWorkspacePage() {
       }
       setOutput(result.draft);
     } catch (failure) {
-      const message = failure instanceof Error && failure.name === "TimeoutError"
-        ? "Brief generation timed out. Try again."
-        : failure instanceof Error ? failure.message : "Brief generation failed.";
-      setError(message);
+      if (failure instanceof TypeError || (failure instanceof Error && failure.name === "TimeoutError")) {
+        createLocalBrief("AI drafting could not be reached. A local review brief is shown below.");
+        return;
+      }
+      setError(failure instanceof Error ? failure.message : "Brief generation failed.");
     } finally {
       setRunning(false);
     }
@@ -247,6 +263,7 @@ export default function BriefWorkspacePage() {
             </details>}
             <Button type="button" variant="outline" onClick={downloadExamples}>Download example library</Button>
             <Button type="submit" disabled={running || !facts.trim()}>{running ? "Generating…" : "Generate AI brief"}</Button>
+            <Button type="button" variant="outline" disabled={running || !facts.trim()} onClick={() => createLocalBrief()}>Create local review brief</Button>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </form>
           <details className={panel}>

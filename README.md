@@ -122,6 +122,8 @@ pnpm --filter @workspace/legal-luminaire run dev
 
 Open `http://localhost:5173`, click **Demo Mode**, and pick a case. All 61 demo bundles, the Citation Gate, the Verification Engine, and the Deadline Board work immediately — **no API keys required**.
 
+In **Brief Workspace**, choose **Create local review brief** to prepare and download a review outline in your browser without signing in or sending the facts to an AI provider. **Generate AI brief** uses the configured backend when it is available.
+
 ### Full-stack (optional — needed for AI research & drafting)
 
 ```powershell

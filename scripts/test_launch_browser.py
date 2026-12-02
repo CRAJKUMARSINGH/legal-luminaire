@@ -115,6 +115,25 @@ def main() -> None:
             export_brief.click()
         assert hindi_brief in brief_download.value.path().read_text(encoding="utf-8")
 
+        def brief_error(status, detail):
+            return lambda route: route.fulfill(status=status, json={"detail": detail})
+
+        for status, detail in ((502, "Brief generation failed. Try again."), (428, "Citation Gate withheld the brief.")):
+            page.route("**/api/v1/legal/brief", brief_error(status, detail))
+            page.get_by_role("button", name="Generate AI brief").click()
+            if status == 502:
+                expect(page.get_by_role("region", name="Draft text")).to_contain_text(hindi_facts)
+                expect(page.get_by_text("AI drafting is unavailable.", exact=False)).to_be_visible()
+                expect(export_brief).to_be_enabled()
+            else:
+                expect(page.get_by_role("alert").filter(has_text=detail)).to_be_visible()
+                expect(export_brief).to_be_disabled()
+            page.unroute("**/api/v1/legal/brief")
+            page.route("**/api/v1/legal/brief", generate_brief)
+
+        page.get_by_role("button", name="Create local review brief").click()
+        expect(page.get_by_role("region", name="Draft text")).to_contain_text(hindi_facts)
+
         stages = (
             ("पूर्व-वाद / नोटिस", "Pre-litigation / Notice"), ("प्राथमिकी / परिवाद", "FIR / Complaint"),
             ("जमानत", "Bail"), ("आरोप / उन्मोचन", "Charge / Discharge"),

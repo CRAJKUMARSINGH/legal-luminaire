@@ -28,4 +28,16 @@ describe("release guards", () => {
     expect(rows[api]).toEqual(["/api/*", "/.netlify/functions/api-gateway/api/:splat", "200!"]);
     expect(api).toBeLessThan(spa);
   });
+
+  it("keeps the same forced gateway fallback in Netlify production configuration", () => {
+    const config = readAppFile("../../netlify.toml");
+    const redirects = config.split("[[redirects]]").slice(1);
+    const api = redirects.findIndex((rule) => /from\s*=\s*"\/api\/\*"/.test(rule));
+    const spa = redirects.findIndex((rule) => /from\s*=\s*"\/\*"/.test(rule));
+    expect(api).toBeGreaterThanOrEqual(0);
+    expect(api).toBeLessThan(spa);
+    expect(redirects[api]).toMatch(/to\s*=\s*"\/\.netlify\/functions\/api-gateway\/api\/:splat"/);
+    expect(redirects[api]).toMatch(/status\s*=\s*200/);
+    expect(redirects[api]).toMatch(/force\s*=\s*true/);
+  });
 });

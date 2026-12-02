@@ -29,6 +29,14 @@
 [functions]
   directory = "netlify/functions"
 
+# Fallback when the published _redirects file is missing. Preserve the API path
+# and keep this rule ahead of the SPA rewrite.
+[[redirects]]
+  from   = "/api/*"
+  to     = "/.netlify/functions/api-gateway/api/:splat"
+  status = 200
+  force  = true
+
 # SPA catch-all — every client-side route returns index.html
 [[redirects]]
   from   = "/*"
