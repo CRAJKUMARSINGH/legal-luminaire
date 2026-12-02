@@ -1,0 +1,44 @@
+PATCH 005 — Remove nested <main> landmarks (A-3)
+=================================================
+Target      : src/components/layout/Layout.tsx  (owns the ONE <main>)
+              src/pages/BriefWorkspacePage.tsx  (nested <main>)
+              src/components/views/DraftingView.tsx (nested <main>; /brief-draft
+              inherits the issue after redirect)
+Evidence    : route crawl found nested main landmarks on Brief Workspace and the case
+              drafting screen.
+Authoring   : written from audit evidence, not repo source.
+Rollback    : revert this hunk.
+
+RULE
+The app shell (Layout) owns the single top-level <main>. Views render <div> or
+<section> inside it. Keep heading hierarchy intact — Brief Workspace must keep its
+own <h1> so document structure is unchanged.
+
+--- BEFORE (Layout.tsx) ---
+<main id="app-main" className="...">
+  <Outlet />
+</main>
+
+--- BEFORE (BriefWorkspacePage.tsx / DraftingView.tsx) ---
+<main className="...">
+  ...view content...
+</main>
+
+--- AFTER (Layout.tsx — unchanged, keeps the only <main>) ---
+<main id="app-main" className="...">
+  <Outlet />
+</main>
+
+--- AFTER (BriefWorkspacePage.tsx / DraftingView.tsx) ---
+<div className="...">          {/* was <main>; landmark owned by Layout */}
+  ...view content...
+</div>
+
+NOTES
+- If the views are also reachable OUTSIDE the Layout (standalone route), invert the
+  fix instead: give the view the <main> and remove it from the shell path that
+  double-renders. Only one <main> may be visible per page.
+- Preserve all classNames and ids except the landmark element itself.
+
+VERIFY
+  axe "landmark-one-main" rule clean on:  /  ,  /brief-draft  , drafting view

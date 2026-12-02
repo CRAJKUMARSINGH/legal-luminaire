@@ -1,0 +1,40 @@
+PATCH 001 — Kill the cross-spawn critical advisory (S-1)
+=========================================================
+Target      : package.json (repo root of artifacts/legal-luminaire)
+Evidence    : pnpm-lock.yaml path  lib/api-spec -> orval -> execa -> cross-spawn@7.0.6
+Advisory    : GHSA-ghv9-86vm-4v8m
+Authoring   : written from audit evidence, not repo source — locate keys manually.
+Rollback    : revert this hunk, run `pnpm install`.
+
+--- BEFORE (root package.json, top level) ---
+{
+  "name": "...",
+  "...existing top-level keys...": "...",
+  "devDependencies": { "...": "..." }
+}
+
+--- AFTER (add OR merge a top-level "pnpm" block) ---
+{
+  "name": "...",
+  "...existing top-level keys...": "...",
+  "devDependencies": { "...": "..." },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@>=7.0.0 <FIXED_VERSION": "FIXED_VERSION"
+    }
+  }
+}
+
+STEPS
+1. Open https://github.com/advisories/GHSA-ghv9-86vm-4v8m and read the FIRST PATCHED
+   version for the affected range. Substitute it for FIXED_VERSION above. Do not guess it.
+2. If the newest published cross-spawn is itself still in the affected range, fix upstream
+   instead: bump "orval" (devDependency) to a release whose execa tree escapes the range,
+   and delete this override.
+3. Regenerate the lockfile and confirm the override took:
+
+     pnpm install
+     pnpm why cross-spawn     # every path must resolve to FIXED_VERSION
+     pnpm audit               # advisory gone
+
+4. Commit:  fix(deps): override cross-spawn to non-affected version (S-1)
