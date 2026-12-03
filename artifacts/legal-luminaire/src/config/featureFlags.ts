@@ -1,4 +1,4 @@
-const env = import.meta.env;
+const env: Partial<ImportMetaEnv> = import.meta.env ?? {};
 
 function isEnabled(value: unknown, defaultValue = false): boolean {
   if (typeof value !== "string") return defaultValue;
