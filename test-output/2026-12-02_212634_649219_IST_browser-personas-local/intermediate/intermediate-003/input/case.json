@@ -1,0 +1,20 @@
+{
+  "id": "intermediate-003",
+  "level": "intermediate",
+  "seed": 1002,
+  "genre": "criminal-bail",
+  "stage": "Bail",
+  "matter_type": "General",
+  "language": "English",
+  "facts": "Synthetic case intermediate-003. A fictional accused has a fixed residence and no prior record. The prosecution alleges witness contact. Summarize both sides of a bail request. Fictional record contains 10 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/drafting",
+    "/case/case-01/verification",
+    "/brief-workspace"
+  ],
+  "draft_engine": "local"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "advanced-103",
+  "level": "advanced",
+  "seed": 2102,
+  "genre": "property-possession",
+  "stage": "Judgment",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-103. Neighbors disputed possession of a courtyard. The court accepted a surveyed boundary. Summarize findings, relief, and unresolved questions from the fictional order. Fictional record contains 17 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/academy",
+    "/case/case-01/drafting",
+    "/cases"
+  ],
+  "draft_engine": "local"
+}

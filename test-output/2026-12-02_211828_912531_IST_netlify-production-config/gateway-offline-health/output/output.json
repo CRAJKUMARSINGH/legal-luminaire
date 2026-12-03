@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "observed": {
+    "status": 503,
+    "type": "application/json; charset=utf-8",
+    "body": {
+      "ok": false,
+      "service": "legal-luminaire-api",
+      "path": "/api/v1/health",
+      "error": "backend_not_configured",
+      "detail": "LEGAL_LUMINAIRE_API_URL is not set for this deploy, so no drafting backend is attached. Set it to the FastAPI origin to enable AI routes."
+    }
+  },
+  "stderr": ""
+}

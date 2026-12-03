@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "observed_api": {
+    "from": "/api/*",
+    "to": "/.netlify/functions/api-gateway/api/:splat",
+    "status": 200,
+    "force": true
+  },
+  "observed_spa": {
+    "from": "/*",
+    "to": "/index.html",
+    "status": 200
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "intermediate-100",
+  "status": "passed",
+  "routes_rendered": [
+    "/brief-workspace",
+    "/tutorial-pairs",
+    "/case/case-01/filing-checklist",
+    "/demo-browser",
+    "/case/case-01/dashboard",
+    "/case/case-01/verification",
+    "/",
+    "/how-to-use",
+    "/academy",
+    "/cases",
+    "/case/case-01/drafting"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case intermediate-100. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 16 indexed items.",
+      "stage": "Charge / Discharge",
+      "matter_type": "General",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for criminal-discharge. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for criminal-discharge. Confirm the chronology and supporting records before review.",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 16.0
+}

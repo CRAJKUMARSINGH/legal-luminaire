@@ -1,0 +1,35 @@
+{
+  "id": "intermediate-003",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/drafting",
+    "/case/case-01/verification",
+    "/brief-workspace",
+    "/tutorial-pairs",
+    "/demo-browser",
+    "/cases",
+    "/case/case-01/dashboard",
+    "/case/case-01/deadlines",
+    "/case/case-01/filing-checklist",
+    "/how-to-use",
+    "/"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case intermediate-003. A fictional accused has a fixed residence and no prior record. The prosecution alleges witness contact. Summarize both sides of a bail request. Fictional record contains 25 indexed items.",
+      "stage": "Bail",
+      "matter_type": "General",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for criminal-bail. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for criminal-bail. Confirm the chronology and supporting records before review.",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 18.25
+}

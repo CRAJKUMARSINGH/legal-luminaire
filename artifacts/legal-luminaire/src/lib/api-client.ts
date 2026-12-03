@@ -14,6 +14,11 @@ export function apiRequest(path: string, init?: RequestInit): Promise<Response> 
   const isMultipart = init?.body instanceof FormData;
   return fetch(apiUrl(path), {
     ...init,
+    // ll_session is an HttpOnly cookie — it only travels when credentials are
+    // included. Without this the new backend auth can never authenticate a
+    // browser request (E5). Until the call sites move to `@/lib/http`, this is
+    // the transport the whole app still uses.
+    credentials: "include",
     headers: isMultipart
       ? init?.headers
       : { "Content-Type": "application/json", ...init?.headers },
@@ -66,6 +71,7 @@ export interface HealthResponse {
   openai_configured: boolean;
   tavily_configured: boolean;
   chroma_ready: boolean;
+  revision?: string;
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {

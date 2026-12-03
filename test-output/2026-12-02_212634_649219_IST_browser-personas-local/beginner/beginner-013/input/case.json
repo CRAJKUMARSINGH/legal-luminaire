@@ -1,0 +1,20 @@
+{
+  "id": "beginner-013",
+  "level": "beginner",
+  "seed": 12,
+  "genre": "contract-payment",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case beginner-013. A contractor delivered repaired pumps. Two invoices are disputed. Draft a notice that separates admitted work from contested extras. Fictional record contains 24 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/dashboard",
+    "/academy",
+    "/case/case-01/drafting"
+  ],
+  "draft_engine": "local"
+}

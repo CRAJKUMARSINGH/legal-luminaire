@@ -1,3 +1,5 @@
+-c constraints.txt
+
 # Requirements for Python 3.13 venv (.venv313)
 # CrewAI requires Python >=3.10,<3.14 — cannot run on Python 3.14
 #

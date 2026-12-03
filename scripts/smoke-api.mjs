@@ -1,48 +1,130 @@
+#!/usr/bin/env node
 import { parseArgs } from "node:util";
+
+async function checkShell(response, requireAppRoot) {
+  const type = response.headers.get("content-type") ?? "(missing content type)";
+  if (response.status !== 200 || type.split(";")[0].trim().toLowerCase() !== "text/html") {
+    await response.body?.cancel();
+    throw new Error(`HTTP ${response.status} ${type}, expected HTTP 200 HTML.`);
+  }
+  if (!requireAppRoot) {
+    await response.body?.cancel();
+    return;
+  }
+  if (!/<div\b[^>]*\sid\s*=\s*(?:"root"|'root')[^>]*>/i.test(await response.text())) {
+    throw new Error("HTML response is missing the app root.");
+  }
+}
 
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { "require-auth": { type: "boolean" } },
+    options: {
+      "require-auth": { type: "boolean" },
+      "require-oidc": { type: "boolean" },
+      hosted: { type: "boolean" },
+      "allow-offline": { type: "boolean" },
+    },
   });
-  if (positionals.length !== 1) {
-    throw new Error("Usage: node scripts/smoke-api.mjs <frontend-origin> [--require-auth]");
+  const origin = positionals[0] ?? process.env.PROXY_ORIGIN;
+  if (!origin || positionals.length > 1) {
+    throw new Error("Usage: node scripts/smoke-api.mjs <frontend-origin> [--hosted] [--allow-offline] [--require-auth] [--require-oidc]");
   }
-
-  const target = new URL(positionals[0]);
-  const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
-  if ((target.protocol !== "https:" && !(isLoopback && target.protocol === "http:")) ||
+  const target = new URL(origin);
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
+  if ((target.protocol !== "https:" && !(loopback && target.protocol === "http:")) ||
       target.username || target.password || target.pathname !== "/" || target.search || target.hash) {
     throw new Error("Provide an HTTPS origin or an HTTP loopback origin without credentials or a path.");
   }
 
-  const request = (path) => fetch(new URL(path, target), {
-    headers: { Accept: "application/json" },
-    redirect: "error",
+  const request = (path, accept) => fetch(new URL(path, target), {
+    headers: { Accept: accept },
+    redirect: "manual",
     signal: AbortSignal.timeout(10_000),
   });
 
-  const health = await request("/api/v1/health");
-  if (health.status !== 200 || !health.headers.get("content-type")?.includes("application/json")) {
-    throw new Error(`Expected JSON from /api/v1/health. Received HTTP ${health.status}; check API proxy routing.`);
-  }
-  const body = await health.json();
-  if (body?.status !== "ok" || body.openai_configured !== true || body.chroma_ready !== true) {
-    throw new Error("Health response must report status=ok, openai_configured=true, and chroma_ready=true.");
+  const checks = [
+    ["/api/v1/health", async () => {
+      const health = await request("/api/v1/health", "application/json");
+      const type = health.headers.get("content-type") ?? "(missing content type)";
+      if (type.split(";")[0].trim().toLowerCase() !== "application/json") {
+        await health.body?.cancel();
+        throw new Error(`HTTP ${health.status} ${type}, expected API JSON.`);
+      }
+      const body = await health.json();
+      const offline = values["allow-offline"] && !values["require-auth"] && !values["require-oidc"] &&
+        health.status === 503 && body?.error === "backend_not_configured";
+      if (offline) return "frontend-only demo";
+      if (health.status !== 200 || body?.status !== "ok" || body.openai_configured !== true ||
+          body.chroma_ready !== true || typeof body.tavily_configured !== "boolean") {
+        throw new Error("Expected HTTP 200, OpenAI and ChromaDB ready, and a boolean Tavily status.");
+      }
+      if (typeof body.revision === "string" && /^[a-z0-9._-]{1,64}$/i.test(body.revision)) {
+        return `backend ${body.revision}`;
+      }
+    }],
+    ["/case/case-01/drafting", async () => {
+      await checkShell(await request("/case/case-01/drafting", "text/html"), values.hosted);
+    }],
+  ];
+
+  if (values.hosted) checks.push(
+    ["/", async () => {
+      const home = await request("/", "text/html");
+      await checkShell(home, true);
+      const csp = home.headers.get("content-security-policy") ?? "";
+      if (!csp.includes("default-src 'self'") || !csp.includes("connect-src 'self';") ||
+          !csp.includes("https://fonts.googleapis.com") || !csp.includes("https://fonts.gstatic.com") ||
+          home.headers.get("x-content-type-options") !== "nosniff") {
+        throw new Error("The hosted home page is missing the expected security and font headers.");
+      }
+    }],
+    ["/index.html", async () => {
+      const index = await request("/index.html", "text/html");
+      await checkShell(index, true);
+      const cache = index.headers.get("cache-control") ?? "";
+      if (!/(?:^|,\s*)(?:max-age=0|no-cache|no-store)(?:,|$)/i.test(cache)) {
+        throw new Error("The hosted app shell must require revalidation or disable caching.");
+      }
+    }],
+  );
+
+  const results = await Promise.allSettled(checks.map(([, check]) => check()));
+  results.forEach((result, index) => {
+    const [path] = checks[index];
+    if (result.status === "fulfilled") {
+      console.log(`PASS ${path}${result.value ? ` (${result.value})` : ""}`);
+    } else {
+      console.error(`FAIL ${path}: ${result.reason.message}`);
+    }
+  });
+  if (results.some(result => result.status === "rejected")) {
+    process.exitCode = 1;
+    return;
   }
 
-  if (values["require-auth"]) {
-    const cases = await request("/api/v1/cases");
+  if (values["require-auth"] || values["require-oidc"]) {
+    const cases = await request("/api/v1/cases", "application/json");
     if (![401, 403].includes(cases.status)) {
-      throw new Error(`Expected anonymous case access to return 401 or 403. Received HTTP ${cases.status}.`);
+      throw new Error("Anonymous case access must return HTTP 401 or 403.");
     }
     await cases.body?.cancel();
   }
 
-  console.log(`API deployment smoke check passed for ${target.origin}.`);
+  if (values["require-oidc"]) {
+    const login = await request("/api/v1/auth/login?return_to=%2F", "text/html");
+    const cookies = login.headers.getSetCookie();
+    if (login.status < 300 || login.status >= 400 || !cookies.length ||
+        cookies.some(cookie => /;\s*domain=/i.test(cookie) || !/;\s*secure(?:;|$)/i.test(cookie))) {
+      throw new Error("OIDC login must redirect and issue Secure, host-only cookies.");
+    }
+    await login.body?.cancel();
+  }
+
+  console.log(`Deployment smoke checks passed for ${target.origin}.`);
 }
 
-main().catch((error) => {
-  console.error(`API smoke check failed: ${error.message}`);
+main().catch(error => {
+  console.error("Deployment smoke check failed: " + error.message);
   process.exitCode = 1;
 });

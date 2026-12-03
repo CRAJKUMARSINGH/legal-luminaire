@@ -1,0 +1,36 @@
+{
+  "id": "advanced-024",
+  "status": "passed",
+  "routes_rendered": [
+    "/brief-workspace",
+    "/case/case-01/dashboard",
+    "/case/case-01/deadlines",
+    "/how-to-use",
+    "/case/case-01/drafting",
+    "/case/case-01/filing-checklist",
+    "/",
+    "/case/case-01/verification",
+    "/demo-browser",
+    "/tutorial-pairs",
+    "/cases"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case advanced-024. The fictional trial order found only part of a shipment late. Identify issues for appeal and list the documents needed to check the deadline. Fictional record contains 8 indexed items.",
+      "stage": "Appeal",
+      "matter_type": "General",
+      "language": "Bilingual",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for commercial-delivery. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "Synthetic review brief for commercial-delivery. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 25.672
+}

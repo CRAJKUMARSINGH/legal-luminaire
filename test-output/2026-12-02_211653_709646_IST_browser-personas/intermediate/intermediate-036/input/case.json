@@ -1,0 +1,27 @@
+{
+  "id": "intermediate-036",
+  "level": "intermediate",
+  "seed": 1035,
+  "genre": "commercial-delivery",
+  "stage": "Appeal",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case intermediate-036. The fictional trial order found only part of a shipment late. Identify issues for appeal and list the documents needed to check the deadline. Fictional record contains 11 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/filing-checklist",
+    "/case/case-01/dashboard",
+    "/demo-browser",
+    "/academy",
+    "/case/case-01/verification",
+    "/",
+    "/brief-workspace",
+    "/tutorial-pairs",
+    "/how-to-use",
+    "/case/case-01/deadlines",
+    "/case/case-01/drafting"
+  ]
+}

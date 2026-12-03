@@ -43,6 +43,7 @@ Get-ChildItem docs,audit-results,final-deliverables,design-deliverables -Recurse
 |---|---|---|
 | [docs/DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) | Developer onboarding & conventions | Canonical |
 | [docs/USER_MANUAL.md](USER_MANUAL.md) | End-user manual | Canonical |
+| [9.9 remediation guide](CODEX_TO_99_PATCH.md) and [release checklist](CODEX_99_CHECKLIST.md) | Release verification and audit evidence | Active |
 | [docs/INDEX.md](INDEX.md) | Existing docs entry point | Canonical |
 | [docs/CACHE_HYGIENE.md](CACHE_HYGIENE.md) | Build/cache hygiene rules | Canonical |
 | [docs/FEATURE_FLAGS_REFERENCE.md](FEATURE_FLAGS_REFERENCE.md) | Feature-flag reference | Canonical |
@@ -100,6 +101,8 @@ demo-mode) and [docs/roadmap/](roadmap/) (6-month roadmap & omni-modal status).
 | Document | Focus |
 |---|---|
 | [RELEASE_READINESS.md](RELEASE_READINESS.md) · [LAUNCH_HARDENING_REPORT.md](../LAUNCH_HARDENING_REPORT.md) | Canonical current test/build and launch baseline |
+| [AUDIT-EVIDENCE.md](AUDIT-EVIDENCE.md) | Code Junction patch dispositions and release verification |
+| [Rajasthan tutorial corpus](../tutorial-data/) | Worked examples available through Rajasthan Tutorial Samples on the Home page |
 | [API_AUTHORIZATION_MATRIX.md](../audit-results/API_AUTHORIZATION_MATRIX.md) | Current API authorization coverage and residual gaps |
 | [unwired-files-inventory.md](unwired-files-inventory.md) · [unwired-code-inventory.md](unwired-code-inventory.md) · [guidance-material-inventory.md](guidance-material-inventory.md) | Current unwired-file, code, and guidance inventories |
 | [docs/blockers/](blockers/) — [P2-01](blockers/P2-01-DRAFTING-PACKAGE-GAP.md) · [P2-02](blockers/P2-02-PLEADING-VARIANTS.md) · [SE-01](blockers/SE-01-OIDC-CASE-ISOLATION.md) · [SE-08](blockers/SE-08-CHROMADB-ADVISORIES.md) · [LEGAL-11](blockers/LEGAL-SOURCE-CLOSURE.md) | Three open blockers and two closed decision records. [ADR-010](adr/ADR-010-gemini-direct-drafting.md) supersedes P2-01 and [ADR-011](adr/ADR-011-retire-pleading-chain.md) retires P2-02. |

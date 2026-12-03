@@ -53,7 +53,7 @@ export function Breadcrumbs() {
             <span className="inline-flex items-baseline gap-1 max-w-[16rem] truncate">
               {i === 0 && <Home className="h-3 w-3 shrink-0 self-center" aria-hidden="true" />}
               <span className={last ? "font-semibold text-foreground" : ""}>{c.label}</span>
-              {c.labelEn && <span className="opacity-60 text-[10px]">{c.labelEn}</span>}
+              {c.labelEn && <span className="text-[10px]">{c.labelEn}</span>}
             </span>
           );
           return (

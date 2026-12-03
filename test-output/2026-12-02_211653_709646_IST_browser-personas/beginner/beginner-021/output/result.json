@@ -1,0 +1,35 @@
+{
+  "id": "beginner-021",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/deadlines",
+    "/case/case-01/filing-checklist",
+    "/demo-browser",
+    "/academy",
+    "/cases",
+    "/brief-workspace",
+    "/case/case-01/verification",
+    "/case/case-01/drafting",
+    "/case/case-01/dashboard",
+    "/",
+    "/tutorial-pairs"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case beginner-021. A worker alleges three missed wage payments. Compare attendance records with payroll and draft a request for reconciliation. Fictional record contains 16 indexed items.",
+      "stage": "Pre-litigation / Notice",
+      "matter_type": "General",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for employment-wages. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for employment-wages. Confirm the chronology and supporting records before review.",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 19.406
+}

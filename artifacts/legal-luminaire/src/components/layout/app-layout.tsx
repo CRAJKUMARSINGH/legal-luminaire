@@ -146,11 +146,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <MobileNav />
       <div className="flex flex-1 flex-col">
         <Header />
-        <main className="flex-1 p-4 md:p-6 overflow-auto">
+        <div className="flex-1 p-4 md:p-6 overflow-auto">
           <div className="mx-auto max-w-6xl w-full">
             {children}
           </div>
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,27 @@
+{
+  "id": "advanced-053",
+  "level": "advanced",
+  "seed": 2052,
+  "genre": "family-maintenance",
+  "stage": "Trial / Evidence",
+  "matter_type": "General",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-053. Two parents dispute school costs and monthly income. Organize the documents needed for a maintenance hearing. Fictional record contains 19 indexed items.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sampled_routes": [
+    "/case/case-01/filing-checklist",
+    "/how-to-use",
+    "/case/case-01/drafting",
+    "/brief-workspace",
+    "/",
+    "/cases",
+    "/case/case-01/dashboard",
+    "/tutorial-pairs",
+    "/case/case-01/deadlines",
+    "/demo-browser",
+    "/academy"
+  ]
+}

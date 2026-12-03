@@ -5,10 +5,14 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
+from repo_paths import at
+
 logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
+    # Non-secret deploy identifier returned by the public health check.
+    build_revision: str = "dev"
     openai_api_key: str = ""
     tavily_api_key: str = ""
     serper_api_key: str = ""
@@ -36,7 +40,14 @@ class Settings(BaseSettings):
     oidc_client_secret: str = ""        # server-side only, never VITE_*
     oidc_jwks_ttl: int = 300             # seconds to cache the JWKS doc
     oidc_redirect_uri: str = ""          # defaults to {base}/api/v1/auth/callback
-    auth_db_path: str = "./auth.db"      # SQLite store for sessions/ownership
+
+    # ── Data root ─────────────────────────────────────────────────────────────
+    # One directory for all mutable state. Container: LL_DATA_DIR=/data (a mount).
+    # Empty → <workspace>/artifacts/generated (local dev).
+    ll_data_dir: str = ""
+    # SQLite store for sessions/ownership. Empty → <data_dir>/auth.sqlite3, set
+    # in model_post_init so it is absolute and independent of the process CWD.
+    auth_db_path: str = ""
 
     # Harvey.ai configuration
     harvey_api_key: str = ""
@@ -113,6 +124,23 @@ class Settings(BaseSettings):
         "env_file_encoding": "utf-8",
     }
 
+    # ── Data root ─────────────────────────────────────────────────────────────
+
+    def model_post_init(self, __context) -> None:
+        if not self.auth_db_path:
+            self.auth_db_path = str(self.data_dir / "auth.sqlite3")
+
+    @property
+    def data_dir(self) -> Path:
+        """Single mutable-state root. Absolute, independent of the process CWD."""
+        p = Path(self.ll_data_dir) if self.ll_data_dir else at("artifacts", "generated")
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def _under_data(self, raw: str, name: str) -> Path:
+        p = Path(raw)
+        return p if p.is_absolute() else self.data_dir / name
+
     # ── Properties ────────────────────────────────────────────────────────────
 
     @property
@@ -177,11 +205,16 @@ class Settings(BaseSettings):
 
     @property
     def chroma_path(self) -> Path:
-        return Path(self.chroma_persist_dir)
+        return self._under_data(self.chroma_persist_dir, "chroma")
 
     @property
     def case_docs_path(self) -> Path:
-        return Path(self.case_docs_dir)
+        return self._under_data(self.case_docs_dir, "case-docs")
+
+    @property
+    def auth_db_file(self) -> Path:
+        """Absolute path to the SQLite session/ownership store."""
+        return Path(self.auth_db_path)
 
     def check_production_cors(self) -> None:
         """

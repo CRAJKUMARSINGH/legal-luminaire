@@ -84,7 +84,11 @@ Consider the forensic standards guard. In real construction-defect defence, the 
 
 ## ⚡ Quick Start
 
-**Prerequisites:** Node 22+, pnpm 10+, and Python 3.11–3.13 (only if you want the optional backend and AI features).
+**Prerequisites:** Node 22 and pnpm 10.11.0. The optional backend and AI features also require Python 3.11–3.13.
+
+If pnpm fails to start, activate Node 22, then run `corepack enable` and `corepack prepare pnpm@10.11.0 --activate`. Run `node scripts/doctor.mjs` to confirm the versions before retrying the install.
+
+To run the full local release gate, install the backend's `requirements-dev.txt` in an active Python virtual environment and run `pnpm launch:gate` from the repository root.
 
 ```bash
 # Windows (PowerShell)
@@ -117,6 +121,8 @@ pnpm --filter @workspace/legal-luminaire run dev
 ```
 
 Open `http://localhost:5173`, click **Demo Mode**, and pick a case. All 61 demo bundles, the Citation Gate, the Verification Engine, and the Deadline Board work immediately — **no API keys required**.
+
+In **Brief Workspace**, choose **Create local review brief** to prepare and download a review outline in your browser without signing in or sending the facts to an AI provider. **Generate AI brief** uses the configured backend when it is available.
 
 ### Full-stack (optional — needed for AI research & drafting)
 
@@ -162,13 +168,15 @@ Once the backend test dependencies and Ruff are installed, `pnpm launch:gate` ru
 
 ## 📖 How to Use
 
-### A. Run the Hemraj Stadium Collapse demo
+### A. Run the 60-second Hemraj Stadium Collapse demo
 
 1. Open `http://localhost:5173` and click **Demo Mode**.
 2. Open **Demo Case Browser** and pick **TC-01 — Hemraj Stadium Collapse**.
 3. Walk the four steps: **Case Setup → Research → Drafting → Review**.
 4. Open the **Verification Panel** to inspect the 5-tier graded precedents.
 5. Open **Safe Draft**, paste a sentence containing a `PENDING` citation, and watch the gate block export.
+
+For a Rajasthan walkthrough, open **Rajasthan Tutorial Samples** on the Home page and select an intake-and-draft pair. The worked examples are available in Demo Mode without API keys.
 
 ### B. Generate a discharge application
 
@@ -213,6 +221,8 @@ The seeder uploads one labelled synthetic report into the `synthetic-constructio
 | `HALLUCINATION_THRESHOLD` | Block output above this ungrounded ratio | Optional (default 0.25) |
 | `VITE_API_URL` | Full API base for live research and drafting, e.g. `http://127.0.0.1:8000/api/v1`. Defaults to same-origin `/api/v1`. The tutorial hand-off checks backend health and keeps worked examples available offline. | Optional |
 | `NETLIFY_BACKEND_ORIGIN` | Approved HTTPS backend origin for Netlify builds. Adds a same-origin `/api/*` proxy before the frontend route fallback. | Optional |
+| `LEGAL_LUMINAIRE_API_URL` | Approved HTTPS backend origin for the Netlify API gateway when the build-time proxy is absent. With neither origin configured, the gateway returns a JSON 503. | Optional |
+| `BUILD_REVISION` | Commit identifier set by the backend host. Included in the health response and shown in the AI Draft Engine. | Optional |
 
 **Frontend feature flags** (all default **off**; override with `VITE_FF_*=true`):
 
@@ -292,6 +302,11 @@ These rules are permanent and apply to every future change:
 2. **Keep folders, even when empty.** Directories are never removed for being empty. Empty folders are preserved with a `.gitkeep` placeholder so they survive version control and cleanup.
 3. **Protected folders.** `Attached_Assets/` and `CODE-JUNCTION/` are protected: they must always exist and must never be altered adversely, even if empty.
 4. **Platform enrichment inbox.** `CODE JUNCTION/` is temporary space for new platform handoffs and patches awaiting review. Apply compatible guidance in the code, tests, or active runbooks. Keep unresolved patches and unique evidence needed to close them in the [enrichment archive](archive/code-junction). Remove verified duplicate copies and record the disposition in the [enrichment review](docs/CODE_JUNCTION_ENRICHMENT.md). Keep `.gitkeep` in the inbox.
+5. **Test evidence for every project.** Save every intentional test run under `test-output/<date>_<time>_<timezone>_<suite>/`. Give each test a stable ID and its own `input/` and `output/` subfolders. Save the exact inputs and seed, the observed output, pass or fail status, and any errors. Include a run summary with the tested revision, environment, totals, test target, and any mocked services. Use synthetic inputs in shared reports and exclude credentials, personal data, and confidential material. Label the source of generated output, including repository-local generation, model providers, and mocked responses.
+
+To run the 50 beginner, 100 intermediate, and 150 advanced browser journeys, build the frontend and run `python scripts/test_persona_matrix.py --release-matrix` with Playwright Chromium installed. The suite writes case inputs, results, and Markdown downloaded directly from the browser. The default local mode generates review outlines in the repository app without contacting a model provider.
+
+The public demo review window runs through 10 December 2026 India Standard Time. During this window, use the no-login local review workflow with synthetic cases. Provider-backed drafting and confidential case access continue to use the backend's configured access controls.
 
 ---
 

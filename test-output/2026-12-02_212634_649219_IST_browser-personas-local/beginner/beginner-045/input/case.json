@@ -1,0 +1,20 @@
+{
+  "id": "beginner-045",
+  "level": "beginner",
+  "seed": 44,
+  "genre": "employment-wages",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case beginner-045. A worker alleges three missed wage payments. Compare attendance records with payroll and draft a request for reconciliation. Fictional record contains 25 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/brief-workspace",
+    "/case/case-01/drafting",
+    "/case/case-01/filing-checklist"
+  ],
+  "draft_engine": "local"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "advanced-056",
+  "level": "advanced",
+  "seed": 2055,
+  "genre": "construction-arbitration",
+  "stage": "Appeal",
+  "matter_type": "Arbitration",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-056. An award allowed delay costs for two of four extensions. Outline possible challenge issues and distinguish the record from assumptions. Fictional record contains 17 indexed items.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sampled_routes": [
+    "/demo-browser",
+    "/academy",
+    "/case/case-01/deadlines"
+  ],
+  "draft_engine": "local"
+}

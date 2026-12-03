@@ -17,7 +17,7 @@ export function DemoBanner({ caseTitle }: { caseTitle?: string }) {
         {caseTitle && <span className="hidden md:inline"> — {caseTitle}</span>}
         {" "}· कृत्रिम डेटा — किसी भी न्यायालय में दाखिल न करें · Synthetic data, placeholder citations —{" "}
         <span className="font-semibold">NOT FOR FILING IN ANY COURT.</span>
-        <span lang="hi" className="block text-xs text-amber-700 mt-0.5 opacity-80">
+        <span lang="hi" className="block text-xs text-amber-900 mt-0.5">
           डेमो मोड — केवल काल्पनिक डेटा। किसी न्यायालय में दाखिल करने के लिए नहीं।
         </span>
       </span>

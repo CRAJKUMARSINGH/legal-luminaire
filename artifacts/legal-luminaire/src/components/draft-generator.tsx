@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useDraftStream } from "@/hooks/use-draft-stream";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -39,6 +39,7 @@ export function DraftGenerator({
   initialDraftType = "discharge_application",
   initialLanguage = "hindi",
 }: DraftGeneratorProps) {
+  const fieldId = useId();
   const [query, setQuery] = useState(initialQuery);
   const [draftType, setDraftType] = useState(initialDraftType);
   const [language, setLanguage] = useState(initialLanguage);
@@ -95,18 +96,18 @@ export function DraftGenerator({
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Draft Type</Label>
+              <Label htmlFor={`${fieldId}-type`}>Draft Type</Label>
               <Select value={draftType} onValueChange={setDraftType} disabled={state.isStreaming}>
-                <SelectTrigger><SelectValue placeholder="Select draft type" /></SelectTrigger>
+                <SelectTrigger id={`${fieldId}-type`}><SelectValue placeholder="Select draft type" /></SelectTrigger>
                 <SelectContent>
                   {DRAFT_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Language</Label>
+              <Label htmlFor={`${fieldId}-language`}>Language</Label>
               <Select value={language} onValueChange={setLanguage} disabled={state.isStreaming}>
-                <SelectTrigger><SelectValue placeholder="Select language" /></SelectTrigger>
+                <SelectTrigger id={`${fieldId}-language`}><SelectValue placeholder="Select language" /></SelectTrigger>
                 <SelectContent>
                   {LANGUAGES.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
                 </SelectContent>
@@ -114,8 +115,9 @@ export function DraftGenerator({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Specific Instructions / Focus Areas</Label>
+            <Label htmlFor={`${fieldId}-instructions`}>Specific Instructions / Focus Areas</Label>
             <Textarea
+              id={`${fieldId}-instructions`}
               placeholder="E.g., Emphasize chain-of-custody failure, cite Kattavellai precedent, focus on IS standard violations..."
               className="min-h-[120px] resize-y"
               value={query}

@@ -1,0 +1,20 @@
+{
+  "id": "intermediate-017",
+  "level": "intermediate",
+  "seed": 1016,
+  "genre": "family-maintenance",
+  "stage": "Trial / Evidence",
+  "matter_type": "General",
+  "language": "English",
+  "facts": "Synthetic case intermediate-017. Two parents dispute school costs and monthly income. Organize the documents needed for a maintenance hearing. Fictional record contains 14 indexed items.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sampled_routes": [
+    "/how-to-use",
+    "/brief-workspace",
+    "/case/case-01/drafting"
+  ],
+  "draft_engine": "local"
+}

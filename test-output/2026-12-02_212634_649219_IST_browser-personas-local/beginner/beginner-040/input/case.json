@@ -1,0 +1,20 @@
+{
+  "id": "beginner-040",
+  "level": "beginner",
+  "seed": 39,
+  "genre": "criminal-discharge",
+  "stage": "Charge / Discharge",
+  "matter_type": "General",
+  "language": "English",
+  "facts": "Synthetic case beginner-040. An employee was named in a records case. The file gives no date or assigned act for that employee. Identify issues and missing material for discharge review. Fictional record contains 3 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/tutorial-pairs",
+    "/academy",
+    "/brief-workspace"
+  ],
+  "draft_engine": "local"
+}

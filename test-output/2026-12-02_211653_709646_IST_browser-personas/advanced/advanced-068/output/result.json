@@ -1,0 +1,36 @@
+{
+  "id": "advanced-068",
+  "status": "passed",
+  "routes_rendered": [
+    "/cases",
+    "/case/case-01/drafting",
+    "/tutorial-pairs",
+    "/",
+    "/case/case-01/dashboard",
+    "/academy",
+    "/case/case-01/deadlines",
+    "/brief-workspace",
+    "/case/case-01/verification",
+    "/case/case-01/filing-checklist",
+    "/demo-browser"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case advanced-068. An award allowed delay costs for two of four extensions. Outline possible challenge issues and distinguish the record from assumptions. Fictional record contains 6 indexed items.",
+      "stage": "Appeal",
+      "matter_type": "Arbitration",
+      "language": "Bilingual",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for construction-arbitration. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "Synthetic review brief for construction-arbitration. Confirm the chronology and supporting records before review.\n\nकाल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 26.172
+}

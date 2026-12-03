@@ -67,7 +67,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         >
           <span className="flex flex-col leading-tight">
             <span className="text-[11px] font-bold tracking-wide">{group.groupLabel}</span>
-            <span className="text-[9px] uppercase tracking-widest opacity-60">{group.groupLabelEn}</span>
+            <span className="text-[9px] uppercase tracking-widest">{group.groupLabelEn}</span>
           </span>
           {isCollapsed ? <ChevronRight className="w-3.5 h-3.5 opacity-60" /> : <ChevronDown className="w-3.5 h-3.5 opacity-60" />}
         </button>

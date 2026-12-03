@@ -1,0 +1,35 @@
+{
+  "id": "intermediate-097",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/filing-checklist",
+    "/brief-workspace",
+    "/cases",
+    "/case/case-01/deadlines",
+    "/case/case-01/dashboard",
+    "/academy",
+    "/",
+    "/demo-browser",
+    "/case/case-01/drafting",
+    "/how-to-use",
+    "/case/case-01/verification"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case intermediate-097. A contractor delivered repaired pumps. Two invoices are disputed. Draft a notice that separates admitted work from contested extras. Fictional record contains 20 indexed items.",
+      "stage": "Pre-litigation / Notice",
+      "matter_type": "General",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for contract-payment. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for contract-payment. Confirm the chronology and supporting records before review.",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 15.735
+}

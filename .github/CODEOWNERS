@@ -1,0 +1,21 @@
+# Legal Luminaire CODEOWNERS
+# These files require review from the repo owner before merge.
+
+# Auth layer
+artifacts/legal-luminaire/backend/auth/                @CRAJKUMARSINGH
+artifacts/legal-luminaire/backend/api/routes_auth.py   @CRAJKUMARSINGH
+
+# Citation gate — accuracy contract
+artifacts/legal-luminaire/src/lib/citation-gate.ts     @CRAJKUMARSINGH
+artifacts/legal-luminaire/src/lib/verification-engine.ts @CRAJKUMARSINGH
+
+# Case store — data safety
+artifacts/legal-luminaire/src/lib/case-store.ts        @CRAJKUMARSINGH
+artifacts/legal-luminaire/src/context/CaseContext.tsx  @CRAJKUMARSINGH
+
+# Workspace config — supply chain
+pnpm-workspace.yaml                                     @CRAJKUMARSINGH
+package.json                                            @CRAJKUMARSINGH
+
+# ADRs
+docs/adr/                                               @CRAJKUMARSINGH

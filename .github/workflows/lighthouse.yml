@@ -1,0 +1,39 @@
+name: Lighthouse
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @workspace/legal-luminaire run build
+
+      - name: Collect Lighthouse results
+        id: collect
+        run: npx --yes --package=@lhci/cli@0.15.1 lhci collect --config=./lighthouserc.json
+
+      - name: Check Web Vitals and accessibility targets
+        run: npx --yes --package=@lhci/cli@0.15.1 lhci assert --config=./lighthouserc.json
+
+      - name: Export reports
+        if: always() && steps.collect.outcome == 'success'
+        run: npx --yes --package=@lhci/cli@0.15.1 lhci upload --config=./lighthouserc.json
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.collect.outcome == 'success'
+        with:
+          name: lighthouse-reports
+          path: lighthouse-reports/
+          retention-days: 7

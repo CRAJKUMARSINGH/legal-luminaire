@@ -1,0 +1,36 @@
+{
+  "id": "advanced-070",
+  "status": "passed",
+  "routes_rendered": [
+    "/how-to-use",
+    "/academy",
+    "/case/case-01/drafting",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/verification",
+    "/brief-workspace",
+    "/",
+    "/case/case-01/dashboard",
+    "/cases",
+    "/tutorial-pairs",
+    "/case/case-01/deadlines"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case advanced-070. Residents allege runoff after a site expansion. Organize inspection dates, sampling records, and gaps in the chain of custody. Fictional record contains 20 indexed items.",
+      "stage": "Trial / Evidence",
+      "matter_type": "Writ",
+      "language": "Hindi",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 35.5
+}

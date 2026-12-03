@@ -1,0 +1,27 @@
+{
+  "id": "beginner-007",
+  "level": "beginner",
+  "seed": 6,
+  "genre": "property-possession",
+  "stage": "Judgment",
+  "matter_type": "General",
+  "language": "English",
+  "facts": "Synthetic case beginner-007. Neighbors disputed possession of a courtyard. The court accepted a surveyed boundary. Summarize findings, relief, and unresolved questions from the fictional order. Fictional record contains 13 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/verification",
+    "/cases",
+    "/case/case-01/dashboard",
+    "/academy",
+    "/",
+    "/case/case-01/deadlines",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/drafting",
+    "/tutorial-pairs",
+    "/demo-browser",
+    "/how-to-use"
+  ]
+}

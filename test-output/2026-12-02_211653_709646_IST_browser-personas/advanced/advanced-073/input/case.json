@@ -1,0 +1,27 @@
+{
+  "id": "advanced-073",
+  "level": "advanced",
+  "seed": 2072,
+  "genre": "contract-payment",
+  "stage": "Pre-litigation / Notice",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case advanced-073. A contractor delivered repaired pumps. Two invoices are disputed. Draft a notice that separates admitted work from contested extras. Fictional record contains 23 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/how-to-use",
+    "/tutorial-pairs",
+    "/brief-workspace",
+    "/case/case-01/drafting",
+    "/case/case-01/verification",
+    "/demo-browser",
+    "/academy",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/deadlines",
+    "/cases",
+    "/case/case-01/dashboard"
+  ]
+}

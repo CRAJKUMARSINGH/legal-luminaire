@@ -1,0 +1,16 @@
+{
+  "id": "advanced-145",
+  "status": "passed",
+  "routes_rendered": [
+    "/brief-workspace",
+    "/how-to-use",
+    "/tutorial-pairs"
+  ],
+  "page_errors": [],
+  "captured_requests": [],
+  "rendered_draft": "## Supplied account · दिया गया विवरण (अपुष्ट)\n\n    Synthetic case advanced-145. A contractor delivered repaired pumps. Two invoices are disputed. Draft a notice that separates admitted work from contested extras. Fictional record contains 25 indexed items.\n\n## English · Local review brief\n\n> Prepared in this browser from a review template. Verify the supplied account and fill the evidence gaps before sending or filing anything.\n\n### Questions for the client\n- Who are the parties, and what records support each material assertion?\n- What does the other side dispute? What response or remedy does the client want?\n\n### Chronology and evidence\n- Build a timeline with one row per event: date, account, supporting record, and what remains disputed or unconfirmed.\n- Collect the underlying agreement or order, dated correspondence and proof of delivery, and any records of payment, performance, or objections that apply.\n- Check forum, limitation, the other side’s position, and any required procedural step against verified documents and sources.\n\n### Stage review · Pre-litigation / Notice\n- What has already been requested, and is there proof the other side received it?\n\n### Notice outline for review\nTo [recipient]. We write on behalf of [client] regarding [matter and supporting documents]. Our client states [verified account]. Please provide your position and supporting particulars on [disputed points]. Our client requests [proposed resolution]. [Response date and service method to be confirmed by the reviewing advocate.]\n\n## हिंदी · स्थानीय समीक्षा सार\n\n> यह प्रारूप इसी ब्राउज़र में तैयार हुआ है। कोई पत्र भेजने या दस्तावेज़ दाखिल करने से पहले दिए गए तथ्यों और साक्ष्यों की जाँच करें।\n\n### मुवक्किल से पूछें\n- पक्षकार कौन हैं और प्रत्येक महत्वपूर्ण कथन के समर्थन में कौन-सा दस्तावेज़ है?\n- दूसरा पक्ष किस बात से असहमत है? मुवक्किल क्या समाधान चाहता है?\n\n### घटनाक्रम और साक्ष्य\n- हर घटना के लिए तारीख, कथन, समर्थक दस्तावेज़ और विवादित या अपुष्ट बिंदु अलग-अलग दर्ज करें।\n- संबंधित करार या आदेश, दिनांकित पत्राचार और प्राप्ति का प्रमाण जुटाएँ। जहाँ लागू हो, भुगतान, कार्य और आपत्तियों के रिकॉर्ड भी लें।\n- सत्यापित दस्तावेज़ों और स्रोतों से उपयुक्त मंच, परिसीमा, दूसरे पक्ष का कथन और आवश्यक प्रक्रिया जाँचें।\n\n### इस चरण की समीक्षा\n- अब तक क्या माँगा गया है और क्या दूसरे पक्ष को सूचना मिलने का प्रमाण है?\n\n### समीक्षा हेतु नोटिस की रूपरेखा\nप्रति [प्राप्तकर्ता]। हम [मुवक्किल] की ओर से [विषय और समर्थक दस्तावेज़] के संबंध में लिख रहे हैं। हमारे मुवक्किल के अनुसार [जाँचा गया विवरण]। कृपया [विवादित बिंदुओं] पर अपना पक्ष और संबंधित विवरण दें। हमारे मुवक्किल का अनुरोध है [प्रस्तावित समाधान]। [उत्तर की तारीख और सूचना देने की विधि अधिवक्ता तय करें।]",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 11.937
+}

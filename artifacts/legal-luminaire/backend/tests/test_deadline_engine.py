@@ -78,8 +78,8 @@ from services.limitation_engine import (
 _SERVICES_DIR = Path(__file__).parent.parent / "services"
 _RULES_PATH   = _SERVICES_DIR / "limitation_rules.json"
 _TC01_EVENTS  = (
-    Path(__file__).parent.parent
-    / "uploaded_cases" / "TC-01" / "TC-01_Deadline_Events.json"
+    Path(__file__).resolve().parents[4]
+    / "artifacts" / "generated" / "case-docs" / "TC-01" / "TC-01_Deadline_Events.json"
 )
 
 # ── Reference date for status tests (fixed so tests never go stale) ───────────

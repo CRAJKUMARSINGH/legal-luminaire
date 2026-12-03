@@ -1,0 +1,31 @@
+name: Netlify release smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      allow_frontend_only:
+        description: Accept an explicitly unconfigured backend for the public demo
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify the deployed SPA and API
+        env:
+          ALLOW_FRONTEND_ONLY: ${{ inputs.allow_frontend_only }}
+        run: |
+          args=(--hosted)
+          if [[ "$ALLOW_FRONTEND_ONLY" == "true" ]]; then
+            args+=(--allow-offline)
+          fi
+          node scripts/smoke-api.mjs "${args[@]}" https://legal-luminaire.netlify.app

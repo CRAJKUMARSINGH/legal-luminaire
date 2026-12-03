@@ -1,0 +1,20 @@
+{
+  "id": "advanced-094",
+  "level": "advanced",
+  "seed": 2093,
+  "genre": "environmental-review",
+  "stage": "Trial / Evidence",
+  "matter_type": "Writ",
+  "language": "English",
+  "facts": "Synthetic case advanced-094. Residents allege runoff after a site expansion. Organize inspection dates, sampling records, and gaps in the chain of custody. Fictional record contains 3 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/brief-workspace",
+    "/case/case-01/drafting",
+    "/how-to-use"
+  ],
+  "draft_engine": "local"
+}

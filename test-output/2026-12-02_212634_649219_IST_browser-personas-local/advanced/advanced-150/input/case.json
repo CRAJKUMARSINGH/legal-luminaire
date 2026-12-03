@@ -1,0 +1,20 @@
+{
+  "id": "advanced-150",
+  "level": "advanced",
+  "seed": 2149,
+  "genre": "public-procurement",
+  "stage": "Arguments",
+  "matter_type": "Writ",
+  "language": "Hindi",
+  "facts": "Synthetic case advanced-150. A tender committee rejected a technical bid after changing its interpretation of a certificate. Summarize the record and each party's position. Fictional record contains 20 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/drafting",
+    "/",
+    "/academy"
+  ],
+  "draft_engine": "local"
+}

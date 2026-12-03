@@ -30,8 +30,8 @@ jobs:
       - name: Install dependencies (workspace)
         run: pnpm install --frozen-lockfile
 
-      - name: Audit (high+)
-        run: pnpm audit --audit-level high
+      - name: Audit dependencies (low and above)
+        run: pnpm audit --audit-level low
 
   python_audit:
     name: Python dependency audit (pip-audit)
@@ -55,7 +55,7 @@ jobs:
         # embedded store behind the backend API, not network-facing.
         # Remove these flags as soon as a fixed chromadb ships.
         run: >
-          pip-audit -r artifacts/legal-luminaire/backend/requirements.txt
+          pip-audit --strict -r artifacts/legal-luminaire/backend/requirements.txt
           --ignore-vuln PYSEC-2026-311
           --ignore-vuln PYSEC-2026-3813
           --ignore-vuln PYSEC-2026-3814

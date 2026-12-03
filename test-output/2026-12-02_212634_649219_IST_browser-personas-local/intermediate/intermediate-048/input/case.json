@@ -1,0 +1,20 @@
+{
+  "id": "intermediate-048",
+  "level": "intermediate",
+  "seed": 1047,
+  "genre": "commercial-delivery",
+  "stage": "Appeal",
+  "matter_type": "General",
+  "language": "English",
+  "facts": "Synthetic case intermediate-048. The fictional trial order found only part of a shipment late. Identify issues for appeal and list the documents needed to check the deadline. Fictional record contains 11 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/cases",
+    "/academy",
+    "/brief-workspace"
+  ],
+  "draft_engine": "local"
+}

@@ -1,0 +1,14 @@
+{
+  "started_at": "2026-12-02T15:48:28.912531+00:00",
+  "finished_at": "2026-12-02T15:48:29.207515+00:00",
+  "revision": "4b4a7c4811b18169a3236277642ac8e8139f7758",
+  "environment": {
+    "os": "Windows-10-10.0.26100-SP0",
+    "node": "v22.20.0"
+  },
+  "tests": 2,
+  "passed": 2,
+  "mocked_services": [
+    "No backend origin configured. Gateway invoked with a synthetic request."
+  ]
+}

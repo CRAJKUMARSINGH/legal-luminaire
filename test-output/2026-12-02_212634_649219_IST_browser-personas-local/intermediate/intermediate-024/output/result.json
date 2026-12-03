@@ -1,0 +1,15 @@
+{
+  "id": "intermediate-024",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/dashboard",
+    "/case/case-01/deadlines",
+    "/case/case-01/filing-checklist"
+  ],
+  "page_errors": [],
+  "captured_requests": [],
+  "rendered_draft": "## दिया गया विवरण · अपुष्ट\n\n    Synthetic case intermediate-024. The fictional trial order found only part of a shipment late. Identify issues for appeal and list the documents needed to check the deadline. Fictional record contains 7 indexed items.\n\n## हिंदी · स्थानीय समीक्षा सार\n\n> यह प्रारूप इसी ब्राउज़र में तैयार हुआ है। कोई पत्र भेजने या दस्तावेज़ दाखिल करने से पहले दिए गए तथ्यों और साक्ष्यों की जाँच करें।\n\n### मुवक्किल से पूछें\n- पक्षकार कौन हैं और प्रत्येक महत्वपूर्ण कथन के समर्थन में कौन-सा दस्तावेज़ है?\n- दूसरा पक्ष किस बात से असहमत है? मुवक्किल क्या समाधान चाहता है?\n\n### घटनाक्रम और साक्ष्य\n- हर घटना के लिए तारीख, कथन, समर्थक दस्तावेज़ और विवादित या अपुष्ट बिंदु अलग-अलग दर्ज करें।\n- संबंधित करार या आदेश, दिनांकित पत्राचार और प्राप्ति का प्रमाण जुटाएँ। जहाँ लागू हो, भुगतान, कार्य और आपत्तियों के रिकॉर्ड भी लें।\n- सत्यापित दस्तावेज़ों और स्रोतों से उपयुक्त मंच, परिसीमा, दूसरे पक्ष का कथन और आवश्यक प्रक्रिया जाँचें।\n\n### इस चरण की समीक्षा\n- किस निष्कर्ष को चुनौती दी जा रही है, कौन-सा रिकॉर्ड समर्थन करता है और किन तारीखों की जाँच चाहिए?",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 18.437
+}

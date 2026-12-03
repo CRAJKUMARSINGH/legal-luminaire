@@ -71,6 +71,7 @@ class TestHealthModel:
             "openai_configured",
             "tavily_configured",
             "chroma_ready",
+            "revision",
         }
 
     def test_roundtrip(self):
@@ -81,6 +82,7 @@ class TestHealthModel:
             chroma_ready=True,
         )
         assert r.model_dump()["status"] == "ok"
+        assert r.revision == "dev"
 
 
 class TestHealthEndpoint:
@@ -94,6 +96,7 @@ class TestHealthEndpoint:
             "openai_configured",
             "tavily_configured",
             "chroma_ready",
+            "revision",
         }
 
     def test_declared_on_router_with_response_model(self):

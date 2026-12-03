@@ -113,12 +113,24 @@ def test_case_law_blocked_flag_matches_tier(key: str):
         assert py_blocked and ts_blocked, f"{key}: PENDING but unblocked somewhere"
 
 
-@pytest.mark.parametrize("key", CASE_LAW_IDS)
+class SourceEvidencePending(Exception):
+    """The documented LEGAL-11 source evidence is still outstanding."""
+
+
+def evidence_case(value: str, pending: bool):
+    marker = pytest.mark.xfail(
+        condition=pending, raises=SourceEvidencePending, strict=True,
+        reason=f"LEGAL-11 (2026-12-02): source evidence pending for {value}",
+    )
+    return pytest.param(value, marks=marker)
+
+
+@pytest.mark.parametrize("key", [evidence_case(key, _BY_ID[key].tier not in PROMOTED) for key in CASE_LAW_IDS])
 def test_promoted_case_law_carries_provenance(key: str):
     """Above SECONDARY, verificationNote must be substantive + dated and the
     verbatim holding must be recorded."""
     if _BY_ID[key].tier not in PROMOTED:
-        pytest.skip("not yet promoted")
+        raise SourceEvidencePending(key)
     block = _ts_block(ENGINE, "id", TS_ID.get(key, key))
     note = _field(block, "verificationNote")
     assert note, f"{key}: no verificationNote"
@@ -138,7 +150,10 @@ def test_standards_block_present(code: str):
     _ts_block(ENGINE, "code", code)  # fails loudly if the code was renamed
 
 
-@pytest.mark.parametrize("code", STANDARDS_CODES)
+@pytest.mark.parametrize("code", [
+    evidence_case(code, _field(_ts_block(ENGINE, "code", code), "tier") in ('"PENDING"', '"SECONDARY"'))
+    for code in STANDARDS_CODES
+])
 def test_promoted_standard_has_clause_text(code: str):
     """A VERIFIED/COURT_SAFE standard without exactClauseText is still
     unverifiable — the promotion is incomplete."""
@@ -146,7 +161,7 @@ def test_promoted_standard_has_clause_text(code: str):
     tier_raw = _field(block, "tier")
     assert tier_raw, f"{code}: no tier"
     if tier_raw.strip('"') not in PROMOTED:
-        pytest.skip("not yet promoted")
+        raise SourceEvidencePending(code)
     clause = _field(block, "exactClauseText")
     assert clause not in (None, "null", '""'), (
         f"{code}: promoted to {tier_raw} but exactClauseText is empty"

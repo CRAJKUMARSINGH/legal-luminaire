@@ -1,4 +1,4 @@
-﻿# Security Policy
+# Security Policy
 
 ## Supported Versions
 
@@ -29,9 +29,9 @@ You will receive a response within 72 hours. If the issue is confirmed, a fix wi
 
 ## Dependency Auditing
 
-`ash
+```bash
 pnpm audit --audit-level high
 pip-audit -r artifacts/legal-luminaire/backend/requirements.txt
-`
+```
 
 These run automatically in .github/workflows/security-audit.yml every Monday.

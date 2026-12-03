@@ -1,0 +1,10 @@
+{
+  "started_at": "2026-12-02T16:52:14.212448+00:00",
+  "finished_at": "2026-12-02T16:52:29.509625+00:00",
+  "target": "https://legal-luminaire.netlify.app",
+  "deployed_revision": "unknown",
+  "environment": "158.0.8127.37",
+  "total": 1,
+  "passed": 1,
+  "mocked_services": []
+}

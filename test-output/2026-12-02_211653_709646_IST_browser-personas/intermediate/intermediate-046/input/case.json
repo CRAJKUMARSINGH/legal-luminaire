@@ -1,0 +1,27 @@
+{
+  "id": "intermediate-046",
+  "level": "intermediate",
+  "seed": 1045,
+  "genre": "environmental-review",
+  "stage": "Trial / Evidence",
+  "matter_type": "Writ",
+  "language": "Hindi",
+  "facts": "Synthetic case intermediate-046. Residents allege runoff after a site expansion. Organize inspection dates, sampling records, and gaps in the chain of custody. Fictional record contains 18 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/filing-checklist",
+    "/",
+    "/brief-workspace",
+    "/case/case-01/dashboard",
+    "/case/case-01/drafting",
+    "/case/case-01/verification",
+    "/case/case-01/deadlines",
+    "/tutorial-pairs",
+    "/cases",
+    "/academy",
+    "/demo-browser"
+  ]
+}

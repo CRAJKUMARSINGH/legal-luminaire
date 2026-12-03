@@ -1,7 +1,7 @@
 # LEGAL LUMINAIRE — MASTER ROADMAP
 **Last Updated**: 25 November 2026
 
-**Maintained by**: ETERNAL_RESEARCH_CHILD daemon + manual updates  
+**Maintained by**: research daemon (`scripts/`) + manual updates  
 **Status**: Synthetic demo verification complete on the hardening branch. Confidential production and court use have open release gates. See [Release Readiness](docs/RELEASE_READINESS.md).
 
 ---
@@ -72,7 +72,7 @@
 
 ---
 
-## ETERNAL_RESEARCH_CHILD Pending Findings
+## Research Daemon Pending Findings
 
 Items approved by the daemon but not yet applied manually:
 
@@ -82,5 +82,5 @@ Items approved by the daemon but not yet applied manually:
 | 2026-05-18 | ROADMAP_ITEM | ROADMAP.md | National Beta Launch + 90-sec demo video (from Antigravity Logbook) |
 | 2026-05-18 | DEMO_CASE_ENRICHMENT | infra-arb-cases.ts | Enrich TC-22..TC-26 from ARBITRATE.MD source |
 
-> Run `tsx ETERNAL_RESEARCH_CHILD/research_daemon.ts` to start the 15-minute research cycle.  
-> Run `npm --prefix ETERNAL_RESEARCH_CHILD run sync` to regenerate `researchImprovements.generated.ts`.
+> Run `tsx scripts/research_daemon.ts` to start the 15-minute research cycle.  
+> Run `pnpm daemon:sync` to regenerate `researchImprovements.generated.ts`.

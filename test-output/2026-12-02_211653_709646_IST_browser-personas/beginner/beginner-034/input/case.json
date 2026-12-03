@@ -1,0 +1,27 @@
+{
+  "id": "beginner-034",
+  "level": "beginner",
+  "seed": 33,
+  "genre": "environmental-review",
+  "stage": "Trial / Evidence",
+  "matter_type": "Writ",
+  "language": "Bilingual",
+  "facts": "Synthetic case beginner-034. Residents allege runoff after a site expansion. Organize inspection dates, sampling records, and gaps in the chain of custody. Fictional record contains 24 indexed items.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "sampled_routes": [
+    "/case/case-01/verification",
+    "/demo-browser",
+    "/tutorial-pairs",
+    "/academy",
+    "/case/case-01/dashboard",
+    "/how-to-use",
+    "/case/case-01/drafting",
+    "/brief-workspace",
+    "/cases",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/deadlines"
+  ]
+}

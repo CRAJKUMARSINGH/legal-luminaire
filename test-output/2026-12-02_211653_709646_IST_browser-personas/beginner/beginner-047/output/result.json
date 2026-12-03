@@ -1,0 +1,35 @@
+{
+  "id": "beginner-047",
+  "status": "passed",
+  "routes_rendered": [
+    "/cases",
+    "/brief-workspace",
+    "/",
+    "/tutorial-pairs",
+    "/demo-browser",
+    "/academy",
+    "/case/case-01/filing-checklist",
+    "/case/case-01/verification",
+    "/how-to-use",
+    "/case/case-01/drafting",
+    "/case/case-01/deadlines"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case beginner-047. An insurer disputes notice timing after a warehouse flood. Set out the chronology and competing readings of the notification clause. Fictional record contains 23 indexed items.",
+      "stage": "Arguments",
+      "matter_type": "General",
+      "language": "Hindi",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।"
+  },
+  "rendered_draft": "काल्पनिक प्रकरण का समीक्षा मसौदा। समीक्षा से पहले घटनाक्रम और दस्तावेज़ की पुष्टि करें।",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 20.937
+}

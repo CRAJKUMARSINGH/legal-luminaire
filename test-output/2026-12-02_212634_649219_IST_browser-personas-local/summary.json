@@ -1,0 +1,35 @@
+{
+  "started_at": "2026-12-02T15:56:34.649219+00:00",
+  "finished_at": "2026-12-02T16:07:09.537221+00:00",
+  "revision": "4b4a7c4811b18169a3236277642ac8e8139f7758",
+  "environment": {
+    "os": "Windows-10-10.0.26100-SP0",
+    "python": "3.11.9",
+    "chromium": "158.0.8127.37",
+    "workers": 8
+  },
+  "build_index_sha256": "0b2c89c04c63d43c2c1fdc2e749638d50d1dcb69cc7f0dcb0b9f263d83a4d1c6",
+  "draft_engine": "local",
+  "data": "Synthetic case facts. The repository generated and exported the review outlines in Chromium, with no provider response.",
+  "planned_by_level": {
+    "beginner": 50,
+    "intermediate": 100,
+    "advanced": 150
+  },
+  "completed": 300,
+  "passed": 300,
+  "failed": [],
+  "passed_by_level": {
+    "advanced": 150,
+    "beginner": 50,
+    "intermediate": 100
+  },
+  "languages": {
+    "Bilingual": 100,
+    "English": 100,
+    "Hindi": 100
+  },
+  "genres": 12,
+  "case_stages": 8,
+  "implementation_commit": "d8f296084e3a8f75059f03f2c69619ca2b89fc69"
+}

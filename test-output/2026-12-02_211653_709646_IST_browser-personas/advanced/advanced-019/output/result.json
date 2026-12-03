@@ -1,0 +1,36 @@
+{
+  "id": "advanced-019",
+  "status": "passed",
+  "routes_rendered": [
+    "/case/case-01/drafting",
+    "/demo-browser",
+    "/",
+    "/brief-workspace",
+    "/academy",
+    "/case/case-01/verification",
+    "/tutorial-pairs",
+    "/case/case-01/dashboard",
+    "/cases",
+    "/case/case-01/deadlines",
+    "/case/case-01/filing-checklist"
+  ],
+  "page_errors": [],
+  "captured_requests": [
+    {
+      "facts": "Synthetic case advanced-019. Neighbors disputed possession of a courtyard. The court accepted a surveyed boundary. Summarize findings, relief, and unresolved questions from the fictional order. Fictional record contains 4 indexed items.",
+      "stage": "Judgment",
+      "matter_type": "General",
+      "language": "English",
+      "example_input": "",
+      "example_output": ""
+    }
+  ],
+  "mock_api_response": {
+    "draft": "Synthetic review brief for property-possession. Confirm the chronology and supporting records before review."
+  },
+  "rendered_draft": "Synthetic review brief for property-possession. Confirm the chronology and supporting records before review.",
+  "pending_source_blocked_export": true,
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 24.609
+}

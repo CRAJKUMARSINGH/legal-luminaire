@@ -1,0 +1,10 @@
+{
+  "file": "netlify.toml",
+  "expected_api": {
+    "from": "/api/*",
+    "to": "/.netlify/functions/api-gateway/api/:splat",
+    "status": 200,
+    "force": true
+  },
+  "expected_spa_from": "/*"
+}

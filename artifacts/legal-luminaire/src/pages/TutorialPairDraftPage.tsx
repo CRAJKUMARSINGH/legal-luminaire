@@ -86,7 +86,7 @@ export default function TutorialPairDraftPage() {
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <span className="font-mono text-base text-muted-foreground">{pair.id}</span>
             {pair.title}
-            <Badge className="bg-amber-500 text-white text-[9px] font-black tracking-widest">SYNTHETIC / DEMO</Badge>
+            <Badge className="bg-amber-300 text-amber-950 text-[9px] font-black tracking-widest">SYNTHETIC / DEMO</Badge>
           </h1>
           <p className="text-sm text-muted-foreground">
             {pair.district} · {pair.stage} · {pair.level} · {pair.forum} — gate-shaped, never filing-ready.

@@ -1,0 +1,20 @@
+{
+  "id": "intermediate-074",
+  "level": "intermediate",
+  "seed": 1073,
+  "genre": "consumer-defect",
+  "stage": "FIR / Complaint",
+  "matter_type": "General",
+  "language": "Bilingual",
+  "facts": "Synthetic case intermediate-074. A retailer declined to replace a faulty refrigerator. Outline a complaint using the receipt, repair visits, and requested remedy. Fictional record contains 21 indexed items.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sampled_routes": [
+    "/how-to-use",
+    "/",
+    "/case/case-01/deadlines"
+  ],
+  "draft_engine": "local"
+}

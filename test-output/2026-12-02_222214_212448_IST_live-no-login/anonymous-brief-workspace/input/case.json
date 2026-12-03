@@ -1,0 +1,6 @@
+{
+  "url": "https://legal-luminaire.netlify.app/brief-workspace",
+  "credential": "none",
+  "method": "GET",
+  "health_url": "https://legal-luminaire.netlify.app/api/v1/health"
+}

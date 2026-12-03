@@ -1,0 +1,15 @@
+{
+  "id": "beginner-046",
+  "status": "passed",
+  "routes_rendered": [
+    "/academy",
+    "/brief-workspace",
+    "/case/case-01/dashboard"
+  ],
+  "page_errors": [],
+  "captured_requests": [],
+  "rendered_draft": "## Supplied account · Unverified\n\n    Synthetic case beginner-046. Residents allege runoff after a site expansion. Organize inspection dates, sampling records, and gaps in the chain of custody. Fictional record contains 11 indexed items.\n\n## English · Local review brief\n\n> Prepared in this browser from a review template. Verify the supplied account and fill the evidence gaps before sending or filing anything.\n\n### Questions for the client\n- Who are the parties, and what records support each material assertion?\n- What does the other side dispute? What response or remedy does the client want?\n\n### Chronology and evidence\n- Build a timeline with one row per event: date, account, supporting record, and what remains disputed or unconfirmed.\n- Collect the underlying agreement or order, dated correspondence and proof of delivery, and any records of payment, performance, or objections that apply.\n- Check forum, limitation, the other side’s position, and any required procedural step against verified documents and sources.\n\n### Stage review · Trial / Evidence\n- Which witnesses or documents support each disputed fact, and what remains to be produced?",
+  "safe_draft_print_calls": 1,
+  "recovery_checks": 3,
+  "elapsed_seconds": 19.172
+}
