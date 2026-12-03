@@ -1,6 +1,6 @@
 # Test evidence
 
-For each intentional test run, use a dedicated `test-output/` directory with a date, time, timezone, and suite name. Give each test a stable subdirectory with separate `input/` and `output/` folders. Record the test ID, seed where applicable, exact inputs, observed outputs, status, and errors. Keep a run summary with the revision, environment, and totals. Identify mocked responses explicitly.
+For each project and intentional test run, use a dedicated `test-output/` directory with a date, time, timezone, and suite name. Give each test a stable subdirectory with separate `input/` and `output/` folders. Record the test ID, seed where applicable, exact inputs, observed outputs, status, and errors. Keep a run summary with the revision, environment, test target, and totals. Identify mocked responses and the source of generated output explicitly.
 
 Use synthetic data for shared evidence. Keep credentials, personal information, and confidential case material out of the repository and published reports.
 

@@ -302,6 +302,11 @@ These rules are permanent and apply to every future change:
 2. **Keep folders, even when empty.** Directories are never removed for being empty. Empty folders are preserved with a `.gitkeep` placeholder so they survive version control and cleanup.
 3. **Protected folders.** `Attached_Assets/` and `CODE-JUNCTION/` are protected: they must always exist and must never be altered adversely, even if empty.
 4. **Platform enrichment inbox.** `CODE JUNCTION/` is temporary space for new platform handoffs and patches awaiting review. Apply compatible guidance in the code, tests, or active runbooks. Keep unresolved patches and unique evidence needed to close them in the [enrichment archive](archive/code-junction). Remove verified duplicate copies and record the disposition in the [enrichment review](docs/CODE_JUNCTION_ENRICHMENT.md). Keep `.gitkeep` in the inbox.
+5. **Test evidence for every project.** Save every intentional test run under `test-output/<date>_<time>_<timezone>_<suite>/`. Give each test a stable ID and its own `input/` and `output/` subfolders. Save the exact inputs and seed, the observed output, pass or fail status, and any errors. Include a run summary with the tested revision, environment, totals, test target, and any mocked services. Use synthetic inputs in shared reports and exclude credentials, personal data, and confidential material. Label the source of generated output, including repository-local generation, model providers, and mocked responses.
+
+To run the 50 beginner, 100 intermediate, and 150 advanced browser journeys, build the frontend and run `python scripts/test_persona_matrix.py --release-matrix` with Playwright Chromium installed. The suite writes case inputs, results, and Markdown downloaded directly from the browser. The default local mode generates review outlines in the repository app without contacting a model provider.
+
+The public demo review window runs through 10 December 2026 India Standard Time. During this window, use the no-login local review workflow with synthetic cases. Provider-backed drafting and confidential case access continue to use the backend's configured access controls.
 
 ---
 
