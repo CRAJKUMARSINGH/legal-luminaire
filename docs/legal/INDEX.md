@@ -10,7 +10,6 @@ Everything here serves one gate: **court-use export**, currently BLOCKED by
 | [PROMOTION_RUNBOOK.md](PROMOTION_RUNBOOK.md) | The only sanctioned promotion procedure | Process |
 | `sources/` | Received PDFs (git-ignored, local) | Evidence |
 | [`../blockers/LEGAL-SOURCE-CLOSURE.md`](../blockers/LEGAL-SOURCE-CLOSURE.md) | Acceptance criteria for the gate | Canonical |
-| [`../../final-deliverables/LEGAL_SOURCE_REVIEW.md`](../../final-deliverables/LEGAL_SOURCE_REVIEW.md) | Release-facing review record | Evidence |
 
 ## Current state
 

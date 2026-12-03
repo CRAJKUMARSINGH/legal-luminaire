@@ -162,7 +162,7 @@ Then start the frontend in a second terminal with `pnpm --filter @workspace/lega
 
 ### One-command launch gate (optional)
 
-Once the backend test dependencies and Ruff are installed, `pnpm launch:gate` runs Python lint, workspace typechecking, the synthetic seeder contract test, the Vitest suite (including the Fact-Fit Gate regressions), the production frontend build, and pytest. See [LAUNCH_HARDENING_REPORT.md](LAUNCH_HARDENING_REPORT.md) for the current baseline and release blockers.
+Once the backend test dependencies and Ruff are installed, `pnpm launch:gate` runs Python lint, workspace typechecking, the synthetic seeder contract test, the Vitest suite (including the Fact-Fit Gate regressions), the production frontend build, and pytest. See [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) for the current baseline and release blockers.
 
 ---
 
@@ -298,10 +298,10 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. The non-negotiables:
 
 These rules are permanent and apply to every future change:
 
-1. **Rolling session log.** The project's session chat log is kept in [CREAT.MD](CREAT.MD) and refreshed **every 12 minutes** by a scheduled task. Newest entries go at the top; prior entries are never deleted.
+1. **Rolling session log.** The project's session chat log is refreshed **every 12 minutes** by a scheduled task. Newest entries go at the top; prior entries are never deleted.
 2. **Keep folders, even when empty.** Directories are never removed for being empty. Empty folders are preserved with a `.gitkeep` placeholder so they survive version control and cleanup.
 3. **Protected folders.** `Attached_Assets/` and `CODE-JUNCTION/` are protected: they must always exist and must never be altered adversely, even if empty.
-4. **Platform enrichment inbox.** `CODE JUNCTION/` is temporary space for new platform handoffs and patches awaiting review. Apply compatible guidance in the code, tests, or active runbooks. Keep unresolved patches and unique evidence needed to close them in the [enrichment archive](archive/code-junction). Remove verified duplicate copies and record the disposition in the [enrichment review](docs/CODE_JUNCTION_ENRICHMENT.md). Keep `.gitkeep` in the inbox.
+4. **Platform enrichment inbox.** `CODE JUNCTION/` is temporary space for new platform handoffs and patches awaiting review. Apply compatible guidance in the code, tests, or active runbooks. Keep unresolved patches and unique evidence needed to close them in the [enrichment archive](archive/code-junction). Remove verified duplicate copies and record the disposition. Keep `.gitkeep` in the inbox.
 5. **Test evidence for every project.** Save every intentional test run under `test-output/<date>_<time>_<timezone>_<suite>/`. Give each test a stable ID and its own `input/` and `output/` subfolders. Save the exact inputs and seed, the observed output, pass or fail status, and any errors. Include a run summary with the tested revision, environment, totals, test target, and any mocked services. Use synthetic inputs in shared reports and exclude credentials, personal data, and confidential material. Label the source of generated output, including repository-local generation, model providers, and mocked responses.
 
 To run the 50 beginner, 100 intermediate, and 150 advanced browser journeys, build the frontend and run `python scripts/test_persona_matrix.py --release-matrix` with Playwright Chromium installed. The suite writes case inputs, results, and Markdown downloaded directly from the browser. The default local mode generates review outlines in the repository app without contacting a model provider.
