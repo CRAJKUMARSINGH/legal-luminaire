@@ -106,3 +106,11 @@ confirmed both changes for its fixtures. The draft gates still warn for unknown
 reporter-looking references. That behavior leaves the policy in Section 1
 incompletely enforced. A registry match establishes the stored tier. Independent
 source, pinpoint, quotation and fact-fit review are still required.
+
+## Unknown reporter follow-up, December 3, 2026
+
+An identifier matching a supported reporter format must resolve to a registered
+authority before finalization or export. An independently registered authority
+elsewhere in the draft cannot clear an unknown reporter. The frontend continues
+to warn on unresolved generic text matches, which can include ordinary prose.
+The earlier local regression evidence above describes behavior before this fix.

@@ -361,8 +361,7 @@ def evaluate_citation_gate(text: str) -> GateResult:
       2. For each extracted string, look up the registry.
       3. If a PENDING or FATAL_ERROR entry is found → must_block = True.
       4. If a SECONDARY entry is found → needs_ack = True.
-      5. Unrecognised citations are flagged but do not hard-block.
-         (They require human review; the advocate must decide.)
+      5. Unrecognised reporter citations block finalization pending verification.
 
     This correctly handles fabricated citations that contain no PENDING keyword —
     they will be unrecognised and flagged, but not silently accepted.
@@ -401,27 +400,27 @@ def evaluate_citation_gate(text: str) -> GateResult:
         elif entry.tier == "SECONDARY":
             secondary.append(entry)
 
-    must_block = len(blocked) > 0
+    must_block = bool(blocked or unrecognised)
     needs_ack = len(secondary) > 0 and not must_block
 
-    if must_block:
+    details_parts = []
+    if blocked:
         names = ", ".join(e.name for e in blocked)
-        details = (
+        details_parts.append(
             f"BLOCKED: {len(blocked)} citation(s) must not appear in export — {names}. "
             "Obtain certified copies before filing."
         )
-    elif needs_ack:
+    if unrecognised:
+        details_parts.append(
+            f"BLOCKED: verify or remove unrecognised reporter citations before export: "
+            f"{'; '.join(sorted(unrecognised)[:3])}."
+        )
+    if needs_ack:
         names = ", ".join(e.name for e in secondary)
-        details = (
+        details_parts.append(
             f"SECONDARY: {len(secondary)} citation(s) require qualification — {names}."
         )
-    elif unrecognised:
-        details = (
-            f"{len(unrecognised)} unrecognised citation fragment(s) require human review "
-            f"before filing: {'; '.join(unrecognised[:3])}..."
-        )
-    else:
-        details = f"{len(fragments)} citation fragment(s) scanned — all clear."
+    details = " ".join(details_parts) or f"{len(fragments)} citation fragment(s) scanned — all clear."
 
     return GateResult(
         must_block=must_block,

@@ -101,7 +101,7 @@ export default function CitationVerificationBilingual({
           <ShieldX className="h-4 w-4" />
           <AlertTitle>🔒 Draft Blocked</AlertTitle>
           <AlertDescription>
-            One or both panels contain PENDING or FATAL_ERROR citations.
+            One or both panels contain blocked citations that must be verified or removed.
             Resolve before exporting or filing.
           </AlertDescription>
         </Alert>

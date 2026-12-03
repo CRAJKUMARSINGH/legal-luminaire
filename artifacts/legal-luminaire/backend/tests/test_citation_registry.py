@@ -168,19 +168,23 @@ class TestGatePendingBlocking:
 # ── D. Gate: fabricated citations flagged as UNRECOGNISED ─────────────────────
 
 class TestGateFabricatedCitations:
-    def test_completely_fabricated_scc_citation_unrecognised(self):
-        """
-        A fabricated citation with no matching registry entry and no PENDING keyword
-        must be flagged as UNRECOGNISED — not silently accepted as SAFE.
-        Old keyword gate would have passed this. New structural gate flags it.
-        """
-        draft = "In State v. Imaginary Person (2027) 99 SCC 999 the court held..."
-        result = evaluate_citation_gate(draft)
-        # Must NOT be classified as safe — it's unrecognised
-        assert result.must_block is False          # not hard-blocked (not PENDING)
-        assert len(result.unrecognised_fragments) > 0  # flagged for human review
-        # download_allowed is True (no blocking) but human review is required
-        assert result.download_allowed is True
+    @pytest.mark.parametrize("prefix", ["", "(1979) 3 SCC 4; "])
+    def test_unknown_reporter_blocks_export(self, prefix):
+        result = evaluate_citation_gate(prefix + "(2099) 99 SCC 99999")
+        assert result.must_block
+        assert not result.download_allowed
+        assert result.unrecognised_fragments == ["(2099) 99 SCC 99999"]
+
+    def test_fatal_tier_blocks_even_with_false_block_flag(self, monkeypatch):
+        from api import citation_registry as registry
+
+        citation = "(2099) 99 SCC 12345"
+        entry = registry.RegistryEntry("test-fatal", "Synthetic test fixture", citation, "FATAL_ERROR", False, "")
+        monkeypatch.setitem(registry._BY_CITATION, citation.lower(), entry)
+        result = evaluate_citation_gate(citation)
+        assert result.must_block
+        assert not result.download_allowed
+        assert result.blocked_entries == [entry]
 
     def test_fabricated_citation_no_pending_word_still_flagged(self):
         """
@@ -410,6 +414,8 @@ class TestExportSafetyConsistency:
 @pytest.mark.parametrize("draft, blocked", [
     ("Authorities include (2003) 4 GLR 3121.", True),
     ("Authority marked FATAL_ERROR.", True),
+    ("(2099) 99 SCC 99999", True),
+    ("(1979) 3 SCC 4; (2099) 99 SCC 99999", True),
     ("Synthetic draft for advocate review.", False),
 ])
 async def test_streaming_gate_before_emitting_draft(monkeypatch, draft, blocked):

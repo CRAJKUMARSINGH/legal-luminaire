@@ -177,10 +177,16 @@ function runSuite() {
     return { input, dir, folder, draft };
   }));
 
-  const bridgeInput = sessions.map(({ input, draft }) => ({ id: input.id, deadline: featureFlags.enableDeadlineBoard ? input.deadline : null, draft }));
+  const unknownProbes = (input: Input) => input.unknown
+    ? [input.unknown, `(1979) 3 SCC 4; ${input.unknown}`]
+    : [];
+  const bridgeInput = sessions.map(({ input, draft }) => ({
+    id: input.id, deadline: featureFlags.enableDeadlineBoard ? input.deadline : null, draft,
+    unknownProbes: unknownProbes(input),
+  }));
   const backendStarted = performance.now();
   let backend: {
-    sessions: Record<string, { error?: string; deadline?: { status: string; due_date: string | null }; gates?: Record<string, { must_block: boolean; unrecognised_count: number }> }>;
+    sessions: Record<string, { error?: string; deadline?: { status: string; due_date: string | null }; gates?: Record<string, { must_block: boolean; unrecognised_count: number }>; unknown_probes?: { must_block: boolean; download_allowed: boolean; unrecognised_fragments: string[] }[] }>;
     registryTiers: string[];
   } = { sessions: {}, registryTiers: [] };
   let backendError: string | null = null;
@@ -219,8 +225,15 @@ function runSuite() {
     const serverBlock = requestedSides.some((lang) => py?.gates?.[lang]?.must_block);
     if (py?.gates && serverBlock !== local?.exportWouldBeBlocked) flags.add("MIRROR");
     if (py?.gates && expectedBlock && !serverBlock) flags.add("SERVER_BLOCK");
-    if (input.unknown && requestedSides.some((lang) => local?.gates[lang as "en" | "hi"].matches.some((match) =>
-      match.rawMatch === input.unknown && match.status !== "BLOCKED"))) flags.add("UNKNOWN");
+    const reporterProbes = unknownProbes(input).map((draft, i) => ({
+      draft, browser: scanDraftForCitations(draft), server: py?.unknown_probes?.[i],
+    }));
+    if (input.unknown && (
+      requestedSides.some((lang) => !local?.gates[lang as "en" | "hi"].matches.some((match) =>
+        match.rawMatch === input.unknown && match.tier === "UNRECOGNISED" && match.status === "BLOCKED")) ||
+      reporterProbes.some(({ browser, server }) => !browser.hardBlock || !server?.must_block ||
+        server.download_allowed || !server.unrecognised_fragments.includes(input.unknown!))
+    )) flags.add("UNKNOWN");
     if (local?.negativeControls.some((test) => test.filing.canFile || test.accuracy.readyToFile)) flags.add("REVIEW_TIER");
     if (local?.hindiFit && local.hindiFit.total < local.fit.total) flags.add("HINDI_FIT");
     const bilingualProbe = input.dateConflict && !!input.deadline?.eventDate || input.dateConflict && /दर्ज तारीख/.test(input.facts.hi);
@@ -237,7 +250,7 @@ function runSuite() {
     const elapsedMs = Math.round((performance.now() - started) * 100) / 100;
     const output = { build: BUILD, phase, status, flags: [...flags], errors, elapsedMs,
       draftOrigin: "Built-in bilingual template with lawyer-supplied evidence and candidate references appended by the harness",
-      draft, local, backend: py ?? null, citationChecks, expectedBlock, serverBlock,
+      draft, local, backend: py ?? null, citationChecks, reporterProbes, expectedBlock, serverBlock,
       bilingualProbe, exportProduced: false, pdfProduced: false };
     const evidenceName = phase === "baseline" ? "baseline" : "session";
     writeJson(resolve(dir, `output/${evidenceName}${errors.length ? "-error" : ""}.json`), output);

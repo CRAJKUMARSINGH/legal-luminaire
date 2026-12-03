@@ -32,6 +32,7 @@ for item in request["sessions"]:
         deadline = item["deadline"]
         results[item["id"]] = {
             "gates": {lang: evaluate_citation_gate_as_dict(text) for lang, text in item["draft"].items()},
+            "unknown_probes": [evaluate_citation_gate_as_dict(text) for text in item["unknownProbes"]],
             "deadline": asdict(compute_deadline(
                 rules[deadline["rule"]],
                 date.fromisoformat(deadline["eventDate"]) if deadline["eventDate"] else None,

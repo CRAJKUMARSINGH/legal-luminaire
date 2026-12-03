@@ -163,7 +163,7 @@ export function SafeDraftEditor({
         .length;
       toast({
         title: "⛔ Citation Gate — BLOCKED",
-        description: `${blocked} PENDING/FATAL citation(s) detected. Remove them before finalizing.`,
+        description: `${blocked} blocked citation(s) detected. Verify or remove them before finalizing.`,
         variant: "destructive",
       });
       return;
@@ -334,7 +334,7 @@ export function SafeDraftEditor({
           <span>
             ⛔ Citation Gate BLOCKED —{" "}
             {gateResult.matches.filter((m) => m.status === "BLOCKED").length}{" "}
-            PENDING/FATAL citation(s) detected. Resolve them to finalize or print.
+            blocked citation(s) detected. Resolve them to finalize or print.
           </span>
         </div>
       )}
