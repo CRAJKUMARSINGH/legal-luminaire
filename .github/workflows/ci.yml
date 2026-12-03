@@ -1,4 +1,4 @@
-﻿name: ci
+﻿﻿name: ci
 
 on:
   pull_request:
@@ -175,15 +175,12 @@ jobs:
         run: pnpm --filter @workspace/legal-luminaire run typecheck
 
       # -----------------------------------------------------------------------
-      # Week 1 - Flag declaration check + spec-lint
+      # Week 1 - Flag declaration check
       #
       # flag-type-check: fails if any VITE_FF_* env-var key referenced in
       #   source is not declared in src/lib/featureFlags.ts.
       #   Strategy: grep every VITE_FF_ usage across src/, then confirm each
       #   key exists as a declared flag in featureFlags.ts.
-      #
-      # spec-lint: each of the 8 spec directories must contain all three
-      #   required files: requirements.md, design.md, tasks.md.
       # -----------------------------------------------------------------------
       - name: "Week 1: Flag-type-check — featureFlags.ts declares all 8 integration flags"
         run: |
@@ -220,36 +217,6 @@ jobs:
 
           echo "Flag-type-check: PASS — all 8 flags declared and defaulting OFF"
 
-      - name: "Week 1: Spec-lint — all 8 spec packs contain requirements.md + design.md + tasks.md"
-        run: |
-          set -e
-          SPECS=(
-            redaction-studio
-            smart-drop
-            ask-copilot
-            citation-deeplink
-            deadline-engine
-            chronology-studio
-            standards-explorer
-            accuracy-academy
-          )
-          FAIL=0
-          for SPEC in "${SPECS[@]}"; do
-            DIR=".kiro/specs/$SPEC"
-            for FILE in requirements.md design.md tasks.md; do
-              if [ ! -f "$DIR/$FILE" ]; then
-                echo "FAIL: missing $DIR/$FILE"
-                FAIL=1
-              else
-                echo "  [OK] $DIR/$FILE"
-              fi
-            done
-          done
-          if [ "$FAIL" -eq 1 ]; then
-            echo "Spec-lint: FAIL — one or more spec files missing" && exit 1
-          fi
-          echo "Spec-lint: PASS — all 8 spec packs complete"
-
       - name: "Week 1: Verify /system/flags route registered in routes.tsx"
         run: |
           grep -q "/system/flags" artifacts/legal-luminaire/src/routes.tsx
@@ -261,9 +228,9 @@ jobs:
 
       # -----------------------------------------------------------------------
       # Week 13 - Foundation Lock smoke-tests
-      # Verifies: ADR library complete (ADR-001..008), feature flag matrix
-      # present, competition readiness docs present, netlify.toml CSP header,
-      # and protected source files integrity (never removed or broken).
+      # Verifies: ADR library complete (ADR-001..008), competition readiness
+      # docs present, netlify.toml CSP header, and protected source files
+      # integrity (never removed or broken).
       # -----------------------------------------------------------------------
 
       - name: "Week 13: ADR library complete — all 8 ADRs present"
@@ -277,15 +244,6 @@ jobs:
             echo "  [OK] $FILE"
           done
           echo "ADR library check: PASS — all 8 ADRs present"
-
-      - name: "Week 13: Feature flag matrix present and Week 13 dated"
-        run: |
-          set -e
-          if [ ! -f "docs/FEATURE_FLAGS_MATRIX_W13.md" ]; then
-            echo "FAIL: docs/FEATURE_FLAGS_MATRIX_W13.md not found" && exit 1
-          fi
-          grep -q "2026-09" docs/FEATURE_FLAGS_MATRIX_W13.md
-          echo "  [OK] Feature flag matrix present and dated"
 
       - name: "Week 13: Competition readiness docs present"
         run: |

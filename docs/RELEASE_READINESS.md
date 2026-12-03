@@ -3,7 +3,7 @@
 
 **Branch:** `codex/code-junction-launch-hardening`
 
-**Verification details:** [Launch hardening report](../LAUNCH_HARDENING_REPORT.md) and [December integration-branch audit evidence](AUDIT-EVIDENCE.md)
+**Verification details:** the regression baseline below and the current [open blockers](blockers/).
 
 ---
 
@@ -18,7 +18,7 @@
 | Citation gate tests | ✅ PASS | Deterministic scanner suite and 13 adversarial probes |
 | Offline browser smoke | ✅ PASS | TC-01, Safe Draft, bilingual download and compatibility-route checks |
 
-The [integration-branch audit evidence](AUDIT-EVIDENCE.md#verification-on-the-integration-branch) records the December checks and outstanding release evidence.
+The current [open blockers](blockers/) record the outstanding release evidence.
 
 ---
 
