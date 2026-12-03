@@ -107,3 +107,21 @@ The unused API and registry-dependent generation code were removed. The legacy U
    No action needed until then unless architecture changes.
 3. **Legal source closure proceeds in parallel** — independent of engineering.
    Unlocks court-use export once SE-01 is also resolved.
+
+## December 3 synthetic lawyer matrix
+
+The local review/prototype matrix ran 453 synthetic sessions, 151 per experience
+level. Both local citation gates blocked 302 of 302 expected PENDING cases after
+Devanagari numeral normalization and canonical reporter lookup changes. The
+baseline missed 38 on each gate. The final frontend registry resolved all 1,059
+authority checks to their expected tier and block verdict. Structured pre-filing
+controls also blocked PENDING and FATAL_ERROR even when the input carried a
+false block flag. Neither bundled registry supplied a natural FATAL_ERROR case.
+
+All sessions remained Partial. The local template requires matter-specific
+drafting, the checklist includes fixed demo entries, and Hindi Fact-Fit lost
+scores against English tags. Unknown reporter identifiers still warn without
+hard-blocking in the draft gate. This evidence covers local modules and bundled
+data within their prototype scope. Browser journeys, live retrieval, provider
+drafting, and filing exports require separate execution evidence. See the
+[recording and reproduction guide](testing/SYNTHETIC_TEST_DATA_GUIDE.md#reproducing-the-453-lawyer-prototype-matrix).

@@ -407,18 +407,23 @@ export type AccuracyReport = {
   blockedCitations: string[];
 };
 
+function isBlockedPrecedent(precedent: PrecedentResult): boolean {
+  return precedent.blockedFromDraft ||
+    precedent.verificationTier === "PENDING" || precedent.verificationTier === "FATAL_ERROR";
+}
+
 export function computeAccuracyReport(precedents: PrecedentResult[]): AccuracyReport {
   const total = precedents.length || 1;
   const courtSafe  = precedents.filter((p) => p.verificationTier === "COURT_SAFE").length;
   const verified   = precedents.filter((p) => p.verificationTier === "VERIFIED").length;
   const secondary  = precedents.filter((p) => p.verificationTier === "SECONDARY").length;
   const pending    = precedents.filter((p) => p.verificationTier === "PENDING").length;
-  const blocked    = precedents.filter((p) => p.blockedFromDraft).length;
+  const blocked    = precedents.filter(isBlockedPrecedent).length;
   const fatalErrors = precedents
-    .filter((p) => p.fitLevel === "rejected" && !p.blockedFromDraft)
+    .filter((p) => p.fitLevel === "rejected" && !isBlockedPrecedent(p))
     .map((p) => `⚠ FATAL ERROR: ${p.name} [${p.citation}] — rejected precedent used as authority`);
   const blockedCitations = precedents
-    .filter((p) => p.blockedFromDraft)
+    .filter(isBlockedPrecedent)
     .map((p) => `${p.name} [${p.citation}]`);
 
   const score = Math.round(
@@ -470,7 +475,7 @@ export function validateForFiling(precedents: PrecedentResult[], standards: Stan
   const warnings: string[] = [];
 
   // Check for blocked citations
-  const blocked = precedents.filter((p) => p.blockedFromDraft);
+  const blocked = precedents.filter(isBlockedPrecedent);
   blocked.forEach((p) => errors.push(`BLOCKED: ${p.name} — ${p.verificationNote}`));
 
   // Check for rejected precedents used

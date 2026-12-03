@@ -106,3 +106,6 @@ docs/legal/sources/
 
 # Runtime data root (E1) — mutable state, never commit
 artifacts/generated/
+
+# Local synthetic lawyer session evidence
+/outputs/

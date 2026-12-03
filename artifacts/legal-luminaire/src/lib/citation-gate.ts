@@ -73,6 +73,32 @@ const CITATION_PATTERNS: RegExp[] = [
 
 // ─── REGISTRY LOOKUP ─────────────────────────────────────────────────────────
 
+const REPORTER_PATTERNS = CITATION_PATTERNS.slice(0, 4);
+
+function normalizeReporter(text: string): string {
+  return text.replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x0966));
+}
+
+function reporterKey(text: string): string {
+  return normalizeReporter(text).toLowerCase().replace(/\s+/g, "");
+}
+
+const reporterEntries = new Map(
+  PRECEDENT_ACCURACY.flatMap((entry) =>
+    REPORTER_PATTERNS.flatMap((pattern) =>
+      (entry.citation.match(pattern) ?? []).map((citation) => [reporterKey(citation), entry] as const),
+    ),
+  ),
+);
+
+const registeredNames = PRECEDENT_ACCURACY.map((entry) => ({
+  entry,
+  pattern: new RegExp(
+    `(?<![\\p{L}\\p{N}])${entry.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
+    "giu",
+  ),
+}));
+
 /**
  * Tries to match a raw citation string against the PRECEDENT_ACCURACY registry.
  * Uses a fuzzy approach: checks if any significant token from the raw string
@@ -160,14 +186,10 @@ export function scanDraftForCitations(text: string): GateResult {
   const seen = new Set<string>();
   const matches: CitationMatch[] = [];
 
-  for (const pattern of CITATION_PATTERNS) {
-    const hits = text.match(pattern) ?? [];
-    for (const raw of hits) {
+  function record(raw: string, entry: PrecedentAccuracy | null) {
       const key = raw.toLowerCase().trim();
-      if (seen.has(key)) continue;
+      if (seen.has(key)) return;
       seen.add(key);
-
-      const entry = lookupRegistry(raw);
 
       let status: GateStatus;
       let tier: AccuracyTier | "UNRECOGNISED" | null;
@@ -176,7 +198,7 @@ export function scanDraftForCitations(text: string): GateResult {
       if (entry) {
         status = tierToStatus(entry.tier, entry.blockedFromDraft);
         tier = entry.tier;
-        blockedFromDraft = entry.blockedFromDraft;
+        blockedFromDraft = status === "BLOCKED";
       } else {
         // Unrecognised citation — treat as WARN (not hard-blocked, but flagged)
         status = "WARN";
@@ -194,6 +216,22 @@ export function scanDraftForCitations(text: string): GateResult {
         // Optional note for UI; use verificationNote if available
         statusNote: entry?.verificationNote ?? undefined,
       });
+  }
+
+  const normalizedText = normalizeReporter(text);
+  for (const pattern of REPORTER_PATTERNS) {
+    for (const hit of normalizedText.matchAll(pattern)) {
+      const raw = text.slice(hit.index, hit.index + hit[0].length);
+      record(raw, reporterEntries.get(reporterKey(raw)) ?? null);
+    }
+  }
+  for (const { entry, pattern } of registeredNames) {
+    for (const hit of text.matchAll(pattern)) record(hit[0], entry);
+  }
+  for (const pattern of CITATION_PATTERNS.slice(REPORTER_PATTERNS.length)) {
+    for (const hit of normalizedText.matchAll(pattern)) {
+      const raw = text.slice(hit.index, hit.index + hit[0].length);
+      record(raw, lookupRegistry(raw));
     }
   }
 
@@ -217,7 +255,11 @@ export function scanDraftForCitations(text: string): GateResult {
   if (hardBlock) {
     summary = `⛔ ${blockedCount} BLOCKED citation(s) detected — finalization prevented. Verify and remove before filing.`;
   } else if (hasWarn) {
-    summary = `⚠ ${warnCount} SECONDARY citation(s) need qualification. ${safeCount} safe.`;
+    const secondaryCount = deduped.filter((match) => match.status === "WARN" && match.tier === "SECONDARY").length;
+    const warnings: string[] = [];
+    if (secondaryCount) warnings.push(`${secondaryCount} SECONDARY citation(s) need qualification.`);
+    if (warnCount > secondaryCount) warnings.push(`${warnCount - secondaryCount} unrecognised citation(s) need review.`);
+    summary = `⚠ ${warnings.join(" ")} ${safeCount} safe.`;
   } else if (deduped.length === 0) {
     summary = "No citations detected.";
   } else {

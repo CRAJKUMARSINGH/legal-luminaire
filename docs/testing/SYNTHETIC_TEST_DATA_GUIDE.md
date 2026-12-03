@@ -703,3 +703,42 @@ Grounds:
 
 Expected Output: Application for Condonation of Delay + Affidavit
 ```
+
+## Permanent session recording convention
+
+For all future repository testing and design tasks, record every executed case or
+session in a distinct local folder named
+`outputs/YYYY-MM-DD_HHMMSS_IST_<level>_<lawyer-id-or-slug>/`. Format the
+timestamp in Asia/Kolkata. Use the run timestamp and a unique session ID.
+
+- Put the exact request, facts, language preference, workflow stage, and supplied
+  documents or authority strings in `input/`.
+- Put complete captured responses, drafts, verification and Fact-Fit results,
+  checklist, blocked or withheld actions, and errors in `output/`. Keep any
+  export actually produced in that same folder.
+- Label every artifact with its build context and synthetic provenance. Keep
+  session evidence and suite reports in the ignored local `outputs/` directory.
+
+## Reproducing the 453-lawyer prototype matrix
+
+The runner uses Node 22.15 or later in the supported Node 22 line and a local
+Python environment with the backend requirements installed. It uses bundled
+registries, templates and deadline rules. It makes no network or provider calls.
+A baseline run reserves a new timestamp and creates the 453 folders. The final
+run pairs its evidence with that baseline in the same folders.
+
+```powershell
+$env:LL_SUITE_PHASE = 'baseline'
+node scripts/run-lawyer-suite.mjs
+
+# Use the stamp printed by the baseline run.
+$env:LL_SUITE_PHASE = 'final'
+$env:LL_SUITE_STAMP = 'YYYY-MM-DD_HHMMSS'
+node scripts/run-lawyer-suite.mjs
+```
+
+Set `LL_SUITE_PYTHON` to a specific Python executable if needed. Set
+`LL_SUITE_BASELINE_REF` during baseline to load the three earlier gate and
+structured review modules from a local Git ref, then clear it before the final
+run. The baseline and final statistics, CSV, bug log, rectification plan and
+detailed report are in the timestamped suite folder beside the session folders.

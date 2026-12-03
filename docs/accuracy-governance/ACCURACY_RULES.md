@@ -95,3 +95,14 @@ Every citation must carry one of:
 ---
 
 *This file supersedes ACCURACY_GUIDELINES.md. Both are maintained for traceability.*
+
+## Local regression evidence, December 3, 2026
+
+The prototype now resolves recognised reporter identifiers by canonical
+citation and accepts Devanagari digits in the supported formats. Structured
+pre-filing review independently enforces PENDING and FATAL_ERROR tiers even if
+an input record carries a false block flag. The 453-session local matrix
+confirmed both changes for its fixtures. The draft gates still warn for unknown
+reporter-looking references. That behavior leaves the policy in Section 1
+incompletely enforced. A registry match establishes the stored tier. Independent
+source, pinpoint, quotation and fact-fit review are still required.

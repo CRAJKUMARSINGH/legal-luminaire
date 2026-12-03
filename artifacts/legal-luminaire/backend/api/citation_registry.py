@@ -260,6 +260,20 @@ _ALL_PATTERNS = [
     _SCC_PATTERN, _INSC_PATTERN, _SCC_ONLINE_PATTERN, _GLR_PATTERN
 ]
 
+_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
+def _reporter_key(text: str) -> str:
+    return re.sub(r"\s+", "", text.translate(_DEVANAGARI_DIGITS).lower())
+
+
+_BY_REPORTER = {
+    _reporter_key(match.group()): entry
+    for entry in REGISTRY
+    for pattern in _ALL_PATTERNS
+    for match in pattern.finditer(entry.citation)
+}
+
 
 def extract_citation_fragments(text: str) -> list[str]:
     """
@@ -269,9 +283,10 @@ def extract_citation_fragments(text: str) -> list[str]:
     """
     found: set[str] = set()
     # Regex-based structured citation patterns
+    normalized = text.translate(_DEVANAGARI_DIGITS)
     for pattern in _ALL_PATTERNS:
-        for m in pattern.finditer(text):
-            found.add(m.group(0).strip())
+        for m in pattern.finditer(normalized):
+            found.add(text[m.start():m.end()].strip())
     # Alias-based matching: check if any known alias appears verbatim in text
     normed_text = text.lower()
     for alias, entry in _ALIAS_MAP:
@@ -287,7 +302,7 @@ def lookup(raw: str) -> RegistryEntry | None:
     Returns the best-matching RegistryEntry or None.
 
     Strategy (most-specific first):
-      1. Exact citation match (normalised)
+      1. Exact citation or structured reporter match (normalised)
       2. Alias substring match (longest alias wins)
       3. Case-name partial match (3+ tokens)
     """
@@ -296,6 +311,10 @@ def lookup(raw: str) -> RegistryEntry | None:
     # 1. Exact citation match
     if normed in _BY_CITATION:
         return _BY_CITATION[normed]
+
+    normalized = normed.translate(_DEVANAGARI_DIGITS)
+    if any(pattern.fullmatch(normalized) for pattern in _ALL_PATTERNS):
+        return _BY_REPORTER.get(_reporter_key(normalized))
 
     # 2. Alias/name substring
     for alias, entry in _ALIAS_MAP:
