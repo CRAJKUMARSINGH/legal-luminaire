@@ -112,3 +112,11 @@ the same canonical vocabulary. Unmatched Hindi terms remain in the scoring
 denominator. The existing axis weights and thresholds apply to both languages.
 The paired synthetic fixtures verify vocabulary parity and include unrelated
 Hindi controls to probe false matches.
+
+## Unknown reporter follow-up, December 3, 2026
+
+An identifier matching a supported reporter format must resolve to a registered
+authority before finalization or export. An independently registered authority
+elsewhere in the draft cannot clear an unknown reporter. The frontend continues
+to warn on unresolved generic text matches, which can include ordinary prose.
+The earlier local regression evidence above describes behavior before this fix.

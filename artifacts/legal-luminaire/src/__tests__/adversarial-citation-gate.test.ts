@@ -16,18 +16,31 @@
 import { describe, it, expect } from "vitest";
 import { scanDraftForCitations } from "@/lib/citation-gate";
 import { CASE01_PRECEDENTS } from "@/lib/case01-data";
+import { PRECEDENT_ACCURACY } from "@/lib/verification-engine";
 
 describe("Adversarial — forged citations cannot bypass the gate", () => {
-  it("a completely fabricated case citation is detected and flagged", () => {
-    const forged = `The Supreme Court in State v. Imaginary Person (2027) 99 SCC 999
-held that the accused must always be convicted without evidence.`;
-    const result = scanDraftForCitations(forged);
-    // The gate must detect the citation pattern (SCC format)
-    expect(result.matches.length).toBeGreaterThan(0);
-    // It should not be classified as SAFE (unrecognised citations are WARN)
-    expect(result.overallStatus).not.toBe("BLOCKED");
-    // Unrecognised citations get WARN, not SAFE — conservative
-    expect(["WARN", "SAFE"]).toContain(result.overallStatus);
+  it.each(["(2099) 99 SCC 99999", "(1979) 3 SCC 4; (2099) 99 SCC 99999"])(
+    "blocks an unknown reporter in %s",
+    (draft) => {
+      const result = scanDraftForCitations(draft);
+      expect(result.hardBlock).toBe(true);
+      expect(result.matches).toContainEqual(expect.objectContaining({
+        rawMatch: "(2099) 99 SCC 99999", tier: "UNRECOGNISED", status: "BLOCKED",
+      }));
+    },
+  );
+
+  it("hard-blocks a test-only FATAL_ERROR tier even when the block flag is false", () => {
+    const fixture = PRECEDENT_ACCURACY.find((entry) => entry.id === "p_prafulla")!;
+    const previousTier = fixture.tier;
+    try {
+      fixture.tier = "FATAL_ERROR";
+      const result = scanDraftForCitations("(1979) 3 SCC 4");
+      expect(result.hardBlock).toBe(true);
+      expect(result.matches[0]).toMatchObject({ tier: "FATAL_ERROR", status: "BLOCKED" });
+    } finally {
+      fixture.tier = previousTier;
+    }
   });
 
   it("a PENDING citation embedded in flowing prose is hard-blocked", () => {
@@ -46,15 +59,10 @@ the court held something entirely different.`;
     const result = scanDraftForCitations(forged);
     // The citation pattern is detected
     expect(result.matches.length).toBeGreaterThan(0);
-    // It should not hard-block (the lookup is fuzzy, so it may find the real entry
-    // or flag as unrecognised — either way it must not be incorrectly SAFE)
-    // What matters: the gate does not silently accept a forged citation as COURT_SAFE
-    const safeMatches = result.matches.filter((m) => m.status === "SAFE");
-    // If it matches the real entry, it gets SAFE — that's acceptable because
-    // the case name IS real. The gate's job is to block PENDING, not verify
-    // volume numbers. Volume verification is a human-review task.
-    // This test documents that limitation.
-    expect(result.hardBlock).toBe(false);
+    expect(result.hardBlock).toBe(true);
+    expect(result.matches).toContainEqual(expect.objectContaining({
+      rawMatch: "(1979) 99 SCC 999", tier: "UNRECOGNISED", status: "BLOCKED",
+    }));
   });
 
   it("a fabricated paragraph reference on a real case is detected as a citation", () => {

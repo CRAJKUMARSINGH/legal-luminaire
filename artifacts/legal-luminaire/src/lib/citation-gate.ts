@@ -186,7 +186,7 @@ export function scanDraftForCitations(text: string): GateResult {
   const seen = new Set<string>();
   const matches: CitationMatch[] = [];
 
-  function record(raw: string, entry: PrecedentAccuracy | null) {
+  function record(raw: string, entry: PrecedentAccuracy | null, isReporter = false) {
       const key = raw.toLowerCase().trim();
       if (seen.has(key)) return;
       seen.add(key);
@@ -200,10 +200,10 @@ export function scanDraftForCitations(text: string): GateResult {
         tier = entry.tier;
         blockedFromDraft = status === "BLOCKED";
       } else {
-        // Unrecognised citation — treat as WARN (not hard-blocked, but flagged)
-        status = "WARN";
+        // Generic text patterns also match ordinary prose and statutory references.
+        status = isReporter ? "BLOCKED" : "WARN";
         tier = "UNRECOGNISED";
-        blockedFromDraft = false;
+        blockedFromDraft = isReporter;
       }
 
       matches.push({
@@ -222,7 +222,7 @@ export function scanDraftForCitations(text: string): GateResult {
   for (const pattern of REPORTER_PATTERNS) {
     for (const hit of normalizedText.matchAll(pattern)) {
       const raw = text.slice(hit.index, hit.index + hit[0].length);
-      record(raw, reporterEntries.get(reporterKey(raw)) ?? null);
+      record(raw, reporterEntries.get(reporterKey(raw)) ?? null, true);
     }
   }
   for (const { entry, pattern } of registeredNames) {

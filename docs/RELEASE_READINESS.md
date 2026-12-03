@@ -137,5 +137,20 @@ expected blocks and all 1,059 frontend authority verdicts matched baseline.
 
 This validates the bundled vocabulary and local scorer. General Hindi free-text
 matching and the displayed research-page score require separate evidence.
-Templates, fixed demo checklist entries, and unknown reporter warnings remain
-open in this branch.
+Templates and fixed demo checklist entries remain open.
+
+## Unknown reporter follow-up, December 3, 2026
+
+The local matrix rerun blocked all 60 isolated unknown-reporter probes on both
+gates after neither gate blocked them at baseline. Each of 30 affected sessions
+checked the unknown reporter alone and alongside a registered authority. The
+full matrix retained all 302 expected PENDING blocks, all 1,059 correct frontend
+authority checks, and 453 Partial outcomes.
+
+The bilingual Fact-Fit probe still recorded 242 lower Hindi scores. The scorer
+uses literal tag matching, and the current probe substitutes generic Hindi
+phrases for matter-specific English keywords. Establish comparable translated
+fixtures before estimating the language effect. The filing checklist still
+contains fixed demo authorities, standards and annexures. The bilingual template
+loader copies template text directly, so filling matter fields requires a
+separate structured-data change.
