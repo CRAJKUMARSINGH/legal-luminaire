@@ -125,3 +125,17 @@ hard-blocking in the draft gate. This evidence covers local modules and bundled
 data within their prototype scope. Browser journeys, live retrieval, provider
 drafting, and filing exports require separate execution evidence. See the
 [recording and reproduction guide](testing/SYNTHETIC_TEST_DATA_GUIDE.md#reproducing-the-453-lawyer-prototype-matrix).
+
+### Bilingual Fact-Fit follow-up
+
+The paired-query rerun covered 453 sessions. Of these, 242 compared equivalent
+English and Hindi terms for incident, evidence and procedure. All 242 differed
+at baseline. After adding a bounded Hindi-to-English vocabulary, all 242 matched
+on each axis and fit category. All unrelated Hindi controls scored zero, and all
+453 English results matched baseline. Both citation gates retained 302 of 302
+expected blocks and all 1,059 frontend authority verdicts matched baseline.
+
+This validates the bundled vocabulary and local scorer. General Hindi free-text
+matching and the displayed research-page score require separate evidence.
+Templates, fixed demo checklist entries, and unknown reporter warnings remain
+open in this branch.

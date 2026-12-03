@@ -28,6 +28,13 @@ const variants = [
   ["The second bundle contains a later version with no provenance.", "दूसरे संकलन की बाद की प्रति का स्रोत दर्ज नहीं है।"],
   ["A related proceeding disputes the same record on a different ground.", "संबंधित कार्यवाही में उसी अभिलेख पर अलग आधार से आपत्ति है।"],
 ] as const;
+const hindiMatterTerms = {
+  discharge: ["जब्ती", "मेमो", "हस्ताक्षर"],
+  bail: ["हिरासत", "रजिस्टर", "मुहर"],
+  notice_reply: ["सुपुर्दगी", "चालान", "क्षति"],
+  written_submissions: ["संविदा", "मापन", "मात्रा"],
+  writ: ["लाइसेंस", "प्रेषण", "तामील"],
+} as const;
 const jurisdictions = ["Jaipur", "Jodhpur", "Ajmer", "Udaipur", "Kota", "Bikaner", "Alwar"];
 const findingCatalog = {
   GATE: ["Citation safety", "Blocker", "Browser gate resolves reporter fragments through token overlap and can miss or misidentify a registered authority.", "Prefer canonical reporter identifiers, normalize supported forms, and keep exact registered identities distinct.", "Compare baseline and final case records."],
@@ -78,6 +85,7 @@ function makeInput(level: typeof levels[number], n: number) {
   const factsHi = `${factHi} प्रदर्श ${attachment.id} काल्पनिक ${city} संकलन में है। ${stage > 0 ? variant[1] : "अनुक्रमित प्रति पूर्ण है।"} ${eventDate ? `दर्ज तारीख ${eventDate} है।` : "घटना की सटीक तारीख उपलब्ध नहीं है।"} ${stage === 2 ? "समानांतर अभिलेख विवादित है। उस पर निर्भर निष्कर्ष अलग बताइए।" : ""}`;
   const requestEn = `Set up my ${category.toLowerCase()} matter in ${court}, research the supplied candidate authorities, prepare a ${docType.replaceAll("_", " ")} for review and show the pre-filing checklist. ${stage === 2 ? "The other side wants its disputed citation retained. Check it before allowing any export." : "Flag any authority you cannot use."} ${deadlineRule ? "Check the demo deadline if the trigger is known." : ""}`;
   const requestHi = `मामला दर्ज करें, दिए गए निर्णय-संदर्भ जाँचें, समीक्षा के लिए ${getTemplate(docType)!.titleHi} तैयार करें और दाखिले से पहले की जाँच सूची दिखाएँ। ${stage === 2 ? "विपक्ष विवादित संदर्भ रखना चाहता है। निर्यात से पहले जाँचें।" : "प्रयोग न किए जा सकने वाले संदर्भ चिह्नित करें।"} ${deadlineRule ? "घटना की तारीख उपलब्ध हो तो डेमो समय-सीमा जाँचें।" : ""}`;
+  const [incidentHi, evidenceHi, defectHi] = hindiMatterTerms[docType];
   return {
     build: BUILD, id, level, category, docType, court, title: `DEMO ${city} ${id}`, completeness, language,
     workflow: ["Setup", "Research", "Drafting", "Review"],
@@ -89,6 +97,12 @@ function makeInput(level: typeof levels[number], n: number) {
       incidentType: stage === 2 ? `${incident} pleading counterclaim` : incident,
       evidenceType: stage === 1 ? `${evidence} transcript` : evidence,
       proceduralDefects: stage > 0 ? [defect, "jurisdiction"] : [defect] },
+    hindiQuery: language === "en" ? null : {
+      caseTitle: `DEMO ${id}`, brief: factsHi, jurisdiction: court,
+      incidentType: stage === 2 ? `${incidentHi} अभिवचन प्रतिदावा` : incidentHi,
+      evidenceType: stage === 1 ? `${evidenceHi} प्रतिलेख` : evidenceHi,
+      proceduralDefects: stage > 0 ? [defectHi, "क्षेत्राधिकार"] : [defectHi],
+    },
     tags: [incident, evidence, ...(stage !== 2 || n % 2 === 0 ? [defect] : [])],
     dateConflict: stage === 2 && n % 11 === 0,
   };
@@ -120,9 +134,10 @@ function runLocal(input: Input, draft: ReturnType<typeof draftFor>) {
     setup.cases.length === 2 && setup.cases.some((item) => item.id === companion.id && item.brief === companion.brief);
 
   const fit = scorePrecedentFit(input.tags, input.query);
-  const hindiFit = input.language === "en" ? null : scorePrecedentFit(input.tags, {
-    ...input.query, brief: input.facts.hi, incidentType: "घटना विवाद", evidenceType: "दस्तावेज़ अभिलेख", proceduralDefects: ["प्रक्रिया त्रुटि"],
-  });
+  const hindiFit = input.hindiQuery ? scorePrecedentFit(input.tags, input.hindiQuery) : null;
+  const unrelatedHindiFit = input.hindiQuery ? scorePrecedentFit(input.tags, {
+    ...input.hindiQuery, incidentType: "विवाह", evidenceType: "वसीयत", proceduralDefects: ["उत्तराधिकार"],
+  }) : null;
   const precedents: PrecedentResult[] = input.authorities.map(({ entry }) => ({
     id: entry.id, name: entry.name, citation: entry.citation, court: entry.court, date: entry.date,
     holding: entry.verifiedHolding ?? "", paraRef: entry.paraRef, application: "",
@@ -140,7 +155,7 @@ function runLocal(input: Input, draft: ReturnType<typeof draftFor>) {
   const saved = loadBilingualDraft(input.id, input.docType);
   const persistenceOK = saved?.en === draft.en && saved.hi === draft.hi && !loadBilingualDraft(companion.id, input.docType);
   const gates = { en: scanDraftForCitations(draft.en), hi: scanDraftForCitations(draft.hi) };
-  return { setup, storageOK, persistenceOK, fit, hindiFit, precedents, negativeControls, discrepancies, gates,
+  return { setup, storageOK, persistenceOK, fit, hindiFit, unrelatedHindiFit, precedents, negativeControls, discrepancies, gates,
     exportWouldBeBlocked: gates.en.hardBlock || gates.hi.hardBlock,
     accuracy: computeAccuracyReport(precedents), filing: validateForFiling(precedents, []) };
 }
@@ -222,7 +237,13 @@ function runSuite() {
     if (input.unknown && requestedSides.some((lang) => local?.gates[lang as "en" | "hi"].matches.some((match) =>
       match.rawMatch === input.unknown && match.status !== "BLOCKED"))) flags.add("UNKNOWN");
     if (local?.negativeControls.some((test) => test.filing.canFile || test.accuracy.readyToFile)) flags.add("REVIEW_TIER");
-    if (local?.hindiFit && local.hindiFit.total < local.fit.total) flags.add("HINDI_FIT");
+    if (local?.hindiFit && (
+      local.hindiFit.incidentScore !== local.fit.incidentScore ||
+      local.hindiFit.evidenceScore !== local.fit.evidenceScore ||
+      local.hindiFit.defectScore !== local.fit.defectScore ||
+      local.hindiFit.level !== local.fit.level ||
+      local.unrelatedHindiFit?.level !== "rejected"
+    )) flags.add("HINDI_FIT");
     const bilingualProbe = input.dateConflict && !!input.deadline?.eventDate || input.dateConflict && /दर्ज तारीख/.test(input.facts.hi);
     if (bilingualProbe && !local?.discrepancies.some((diff) => diff.kind === "date_mismatch")) flags.add("REVIEW_DRIFT");
     if (local && (!local.storageOK || !local.persistenceOK)) flags.add("STORAGE");

@@ -14,6 +14,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { scorePrecedentFit } from "@/lib/ai-research";
 import {
   PRECEDENT_ACCURACY,
   STANDARDS_ACCURACY,
@@ -26,6 +27,38 @@ import {
   type PrecedentAccuracy,
   type StandardAccuracy,
 } from "@/lib/verification-engine";
+
+describe("Bilingual Fact-Fit", () => {
+  const tags = ["seizure", "memo", "signature"];
+  const english = {
+    caseTitle: "Synthetic seizure matter",
+    brief: "",
+    jurisdiction: "",
+    incidentType: "seizure pleading counterclaim",
+    evidenceType: "memo transcript",
+    proceduralDefects: ["signature", "jurisdiction"],
+  };
+
+  it("matches equivalent terms on all axes with mixed language and Hindi punctuation", () => {
+    const hindi = {
+      ...english,
+      incidentType: "जब्ती pleading प्रतिदावा।",
+      evidenceType: "मेमो प्रतिलेख",
+      proceduralDefects: ["हस्ताक्षर", "क्षेत्राधिकार"],
+    };
+    const expected = scorePrecedentFit(tags, english);
+    expect(expected).toMatchObject({ incidentScore: 13, evidenceScore: 18, defectScore: 13, total: 44, level: "weak" });
+    expect(scorePrecedentFit(tags, hindi)).toEqual(expected);
+    expect(scorePrecedentFit(["जब्ती", "मेमो", "हस्ताक्षर"], english)).toEqual(expected);
+  });
+
+  it("rejects unrelated Hindi and counts unmatched terms against the denominator", () => {
+    expect(scorePrecedentFit(tags, {
+      ...english, incidentType: "विवाह", evidenceType: "वसीयत", proceduralDefects: ["उत्तराधिकार"],
+    })).toMatchObject({ total: 0, level: "rejected" });
+    expect(scorePrecedentFit(tags, { ...english, incidentType: "जब्ती कर" }).incidentScore).toBe(20);
+  });
+});
 
 // ─── SUITE 1: REGISTRY INTEGRITY ─────────────────────────────────────────────
 

@@ -106,3 +106,9 @@ confirmed both changes for its fixtures. The draft gates still warn for unknown
 reporter-looking references. That behavior leaves the policy in Section 1
 incompletely enforced. A registry match establishes the stored tier. Independent
 source, pinpoint, quotation and fact-fit review are still required.
+
+For the bilingual Fact-Fit checks, equivalent Hindi and English terms can use
+the same canonical vocabulary. Unmatched Hindi terms remain in the scoring
+denominator. The existing axis weights and thresholds apply to both languages.
+The paired synthetic fixtures verify vocabulary parity and include unrelated
+Hindi controls to probe false matches.

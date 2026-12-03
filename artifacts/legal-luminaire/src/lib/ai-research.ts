@@ -186,26 +186,42 @@ export const DB_LABELS: Record<DatabaseSource, string> = Object.fromEntries(
 
 // ── Fact-Fit Gate ─────────────────────────────────────────────────────────────
 
+const HINDI_FACT_FIT_TERMS: Readonly<Record<string, string>> = {
+  "जब्ती": "seizure", "मेमो": "memo", "हस्ताक्षर": "signature",
+  "हिरासत": "custody", "रजिस्टर": "register", "मुहर": "seal",
+  "सुपुर्दगी": "delivery", "चालान": "invoice", "क्षति": "damage",
+  "संविदा": "contract", "मापन": "measurement", "मात्रा": "quantity",
+  "लाइसेंस": "licence", "प्रेषण": "dispatch", "तामील": "service",
+  "अभिवचन": "pleading", "प्रतिदावा": "counterclaim", "प्रतिलेख": "transcript",
+  "क्षेत्राधिकार": "jurisdiction",
+};
+
+function normalizeFactFitTerms(text: string): string {
+  return text.normalize("NFC").replace(/[\p{Script=Devanagari}\p{M}]+/gu, (word) =>
+    HINDI_FACT_FIT_TERMS[word] ?? word,
+  ).toLowerCase();
+}
+
+function factFitKeywords(text: string): string[] {
+  return normalizeFactFitTerms(text).split(/[\s,;।॥]+/).filter((word) =>
+    word.length > 3 || /\p{Script=Devanagari}/u.test(word),
+  );
+}
+
 /**
- * 3-axis Fact-Fit scoring (mandatory for every precedent):
- *   [A] Incident type match  0-40 pts
- *   [B] Evidence type match  0-35 pts
- *   [C] Procedural defect    0-25 pts
- *
- * >= 70 → exact   (primary authority)
- * 50-69 → analogous (use with qualification)
- * 30-49 → weak    (supporting only)
- * < 30  → rejected (FATAL ERROR if used as primary)
+ * Fact-Fit weights are 40 for incident, 35 for evidence and 25 for procedure.
+ * The exact, analogous and weak thresholds are 70, 50 and 30 respectively.
+ * Scores below 30 are rejected.
  */
 export function scorePrecedentFit(
   precedentTags: string[],
   query: ResearchQuery
 ): FitScoreBreakdown {
-  const tagStr = precedentTags.join(" ").toLowerCase();
+  const tagStr = normalizeFactFitTerms(precedentTags.join(" "));
   const reasons: string[] = [];
 
   // [A] Incident type match (0-40)
-  const incidentKw = query.incidentType.toLowerCase().split(/[\s,;]+/).filter((k) => k.length > 3);
+  const incidentKw = factFitKeywords(query.incidentType);
   const incidentHits = incidentKw.filter((k) => tagStr.includes(k)).length;
   const incidentScore = Math.min(40, incidentKw.length > 0
     ? Math.round((incidentHits / incidentKw.length) * 40)
@@ -215,7 +231,7 @@ export function scorePrecedentFit(
     : `[A] Incident mismatch: ${incidentScore}/40`);
 
   // [B] Evidence type match (0-35)
-  const evidenceKw = query.evidenceType.toLowerCase().split(/[\s,;]+/).filter((k) => k.length > 3);
+  const evidenceKw = factFitKeywords(query.evidenceType);
   const evidenceHits = evidenceKw.filter((k) => tagStr.includes(k)).length;
   const evidenceScore = Math.min(35, evidenceKw.length > 0
     ? Math.round((evidenceHits / evidenceKw.length) * 35)
@@ -225,8 +241,7 @@ export function scorePrecedentFit(
     : `[B] Evidence mismatch: ${evidenceScore}/35`);
 
   // [C] Procedural defect match (0-25)
-  const defectKw = query.proceduralDefects
-    .join(" ").toLowerCase().split(/[\s,;]+/).filter((k) => k.length > 3);
+  const defectKw = factFitKeywords(query.proceduralDefects.join(" "));
   const defectHits = defectKw.filter((k) => tagStr.includes(k)).length;
   const defectScore = Math.min(25, Math.round((defectHits / Math.max(defectKw.length, 1)) * 25));
   if (defectScore >= 10) reasons.push(`[C] Procedural match: ${defectScore}/25`);
