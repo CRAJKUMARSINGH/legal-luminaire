@@ -8,7 +8,7 @@ const english = [
   "- What does the other side dispute? What response or remedy does the client want?",
   "",
   "### Chronology and evidence",
-  "- Build a timeline with one row per event: date, account, supporting record, and what remains disputed or unconfirmed.",
+  "- For each dated entry, record the supporting document and mark whether the account is confirmed, disputed, or unverified.",
   "- Collect the underlying agreement or order, dated correspondence and proof of delivery, and any records of payment, performance, or objections that apply.",
   "- Check forum, limitation, the other side’s position, and any required procedural step against verified documents and sources.",
 ];
@@ -23,7 +23,7 @@ const hindi = [
   "- दूसरा पक्ष किस बात से असहमत है? मुवक्किल क्या समाधान चाहता है?",
   "",
   "### घटनाक्रम और साक्ष्य",
-  "- हर घटना के लिए तारीख, कथन, समर्थक दस्तावेज़ और विवादित या अपुष्ट बिंदु अलग-अलग दर्ज करें।",
+  "- हर दिनांकित कथन के सामने समर्थक दस्तावेज़ लिखें और दर्ज करें कि वह पुष्ट, विवादित या अपुष्ट है।",
   "- संबंधित करार या आदेश, दिनांकित पत्राचार और प्राप्ति का प्रमाण जुटाएँ। जहाँ लागू हो, भुगतान, कार्य और आपत्तियों के रिकॉर्ड भी लें।",
   "- सत्यापित दस्तावेज़ों और स्रोतों से उपयुक्त मंच, परिसीमा, दूसरे पक्ष का कथन और आवश्यक प्रक्रिया जाँचें।",
 ];
@@ -39,23 +39,56 @@ const stageQuestions = {
   Appeal: ["Which finding is challenged, what record supports that challenge, and which dates require verification?", "किस निष्कर्ष को चुनौती दी जा रही है, कौन-सा रिकॉर्ड समर्थन करता है और किन तारीखों की जाँच चाहिए?"],
 } as const;
 
+const day = "[0-9०-९]{1,2}";
+const year = "[0-9०-९]{4}";
+const month = "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर)";
+const explicitDate = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${year}-${day}-${day}|${day}\\s+${month}(?:\\s+${year})?|${month}\\s+${day}(?:,?\\s+${year})?)(?![\\p{L}\\p{M}\\p{N}])`,
+  "iu",
+);
+
+function literalBlock(text: string): string {
+  return text.split(/\r?\n/).map((line) => `    ${line}`).join("\n");
+}
+
 export function buildLocalReviewBrief(facts: string, language: "English" | "Hindi" | "Bilingual", stage: keyof typeof stageQuestions): string {
   const [questionEn, questionHi] = stageQuestions[stage];
+  const account = facts.trim();
+  const datedPassages = [...new Set(account.split(/(?<=[.!?।])\s+|\r?\n/)
+    .map((passage) => passage.trim()).filter((passage) => explicitDate.test(passage)))];
+  const chronologyHeading = language === "English" ? "### Dated passages to verify" : language === "Hindi"
+    ? "### जाँच के लिए दिनांकित अंश" : "### Dated passages to verify · जाँच के लिए दिनांकित अंश";
+  const chronologyNote = language === "Hindi"
+    ? "अंश दिए गए क्रम में हैं। अधूरी तारीखें और उनका आधार जाँचें।"
+    : "Passages are quoted in the order supplied. Confirm incomplete dates and their supporting records.";
   const sections = [
     language === "English" ? "## Supplied account · Unverified" : language === "Hindi"
       ? "## दिया गया विवरण · अपुष्ट" : "## Supplied account · दिया गया विवरण (अपुष्ट)",
     "",
     // An indented Markdown block preserves input as literal text in exported files.
-    facts.trim().split(/\r?\n/).map((line) => `    ${line}`).join("\n"),
+    literalBlock(account),
+    "", chronologyHeading, "",
   ];
+  if (datedPassages.length) {
+    sections.push(chronologyNote, "");
+    if (language === "Bilingual") sections.push("अंश दिए गए क्रम में हैं। अधूरी तारीखें और उनका आधार जाँचें।", "");
+    sections.push(literalBlock(datedPassages.join("\n\n")));
+  } else {
+    if (language !== "Hindi") sections.push("No named or ISO-format date was found. Ask for the dates and supporting records before making a timeline.");
+    if (language !== "English") sections.push("महीने के नाम वाली या ISO प्रारूप की कोई तारीख नहीं मिली। घटनाक्रम बनाने से पहले तारीखें और समर्थक दस्तावेज़ माँगें।");
+  }
   if (language !== "Hindi") {
     sections.push("", ...english, "", `### Stage review · ${stage}`, `- ${questionEn}`);
-    if (stage === "Pre-litigation / Notice") sections.push("", "### Notice outline for review",
+    if (stage === "Pre-litigation / Notice") sections.push(
+      "- Gather the agreement and variations, any invoice, payment records, delivery or completion evidence, and the other side’s written objections, as applicable.",
+      "", "### Notice outline for review",
       "To [recipient]. We write on behalf of [client] regarding [matter and supporting documents]. Our client states [verified account]. Please provide your position and supporting particulars on [disputed points]. Our client requests [proposed resolution]. [Response date and service method to be confirmed by the reviewing advocate.]");
   }
   if (language !== "English") {
     sections.push("", ...hindi, "", "### इस चरण की समीक्षा", `- ${questionHi}`);
-    if (stage === "Pre-litigation / Notice") sections.push("", "### समीक्षा हेतु नोटिस की रूपरेखा",
+    if (stage === "Pre-litigation / Notice") sections.push(
+      "- जहाँ लागू हो, करार और उसके बदलाव, बिल, भुगतान रिकॉर्ड, काम पूरा होने या डिलीवरी का प्रमाण और दूसरे पक्ष की लिखित आपत्तियाँ जुटाएँ।",
+      "", "### समीक्षा हेतु नोटिस की रूपरेखा",
       "प्रति [प्राप्तकर्ता]। हम [मुवक्किल] की ओर से [विषय और समर्थक दस्तावेज़] के संबंध में लिख रहे हैं। हमारे मुवक्किल के अनुसार [जाँचा गया विवरण]। कृपया [विवादित बिंदुओं] पर अपना पक्ष और संबंधित विवरण दें। हमारे मुवक्किल का अनुरोध है [प्रस्तावित समाधान]। [उत्तर की तारीख और सूचना देने की विधि अधिवक्ता तय करें।]");
   }
   return sections.join("\n");
