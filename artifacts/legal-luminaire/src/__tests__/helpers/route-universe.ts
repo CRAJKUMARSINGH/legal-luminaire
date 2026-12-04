@@ -1,14 +1,14 @@
 /**
  * Route universe derived from the real route table.
  *
- * Compiled from routes.tsx JSX `path` attributes plus flat case-scoped nav
- * entries, which the router serves as /case/:id/* via LEGACY_FLAT_PATHS
- * redirects. `:param` segments match any single segment; interpolated href
+ * Compiled from routes.tsx JSX `path` attributes and implemented aliases.
+ * `:param` segments match any single segment; interpolated href
  * segments (`${id}`) are normalised to the same wildcard.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DRAFTING_EXAMPLE_IDS, LEGACY_FLAT_PATHS } from "@/config/navigation";
 
 export const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -19,13 +19,14 @@ export const DYN = "\u0000DYN\u0000";
 export const segments = (url: string): string[] =>
   url.replace(/[?#].*$/, "").split("/").filter(Boolean);
 
-export const routePatterns: string[][] = [];
-for (const [, p] of read("routes.tsx").matchAll(/path="([^"]+)"/g)) {
-  routePatterns.push(segments(p));
-}
-for (const [, p, tail] of read("config/navigation.ts").matchAll(/path:\s*"([^"]+)"([^\n]*)/g)) {
-  if (/caseScoped:\s*true/.test(tail)) routePatterns.push(segments(`/case/:id${p}`));
-}
+const router = read("routes.tsx");
+export const declaredPaths = [...router.matchAll(/<Route\s+path="([^"]+)"/g)].map(([, path]) => path);
+const exampleAliases = DRAFTING_EXAMPLE_IDS.map((id) => `/example-${id}`);
+const routePatterns = [
+  ...declaredPaths,
+  ...exampleAliases,
+  ...LEGACY_FLAT_PATHS.filter((path) => declaredPaths.includes(`/case/:id${path}`)),
+].map(segments);
 
 export function resolves(href: string): boolean {
   // Adjacent interpolations (`${a}${b}`) are two path segments at runtime — the

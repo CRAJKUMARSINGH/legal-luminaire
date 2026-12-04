@@ -147,10 +147,20 @@ checked the unknown reporter alone and alongside a registered authority. The
 full matrix retained all 302 expected PENDING blocks, all 1,059 correct frontend
 authority checks, and 453 Partial outcomes.
 
-The bilingual Fact-Fit probe still recorded 242 lower Hindi scores. The scorer
-uses literal tag matching, and the current probe substitutes generic Hindi
-phrases for matter-specific English keywords. Establish comparable translated
-fixtures before estimating the language effect. The filing checklist still
-contains fixed demo authorities, standards and annexures. The bilingual template
-loader copies template text directly, so filling matter fields requires a
-separate structured-data change.
+That run used generic Hindi inputs. The paired-query Fact-Fit follow-up above
+supersedes its language comparison. The filing checklist still contains fixed
+demo items and the bilingual template loader still requires matter-field input.
+
+## Deep route audit, December 4, 2026
+
+The integration branch combines the CI and documentation changes, bilingual
+Fact-Fit vocabulary, and unknown reporter blocks. The navigation checks now
+resolve sidebar targets against declared routes and supported aliases. Static
+branch checks covered 15 refs at eight commits. The hosted crawl received the
+SPA shell for 148 targets. Browser rendering across those targets remains
+unverified because the browser session timed out.
+
+The public health endpoint returned the HTML shell instead of API JSON. The
+homepage returned a CSP with development loopback origins and lacked the
+expected Google Fonts sources. The active deploy's revision and configuration
+still need verification before marking the hosted checks green.

@@ -6,34 +6,10 @@
  * matcher, then asserts every internal href rendered on the landing page
  * resolves against it.
  *
- * Case-scoped nav entries are stored flat (`/dashboard`, caseScoped: true) and
- * served by /case/:id/dashboard + LEGACY_FLAT_PATHS redirects, so they are
- * expanded to the scoped form before matching.
+ * The shared matcher includes declared routes and supported aliases.
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-
-const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
-const read = (rel: string): string => readFileSync(join(SRC, rel), "utf8");
-
-/** Placeholder for an interpolated segment, e.g. `${selectedCase.id}`. */
-const DYN = "\u0000DYN\u0000";
-
-const segments = (url: string): string[] =>
-  url.replace(/[?#].*$/, "").split("/").filter(Boolean);
-
-/** Route table: every JSX path attribute. */
-const routePatterns: string[][] = [];
-for (const [, p] of read("routes.tsx").matchAll(/path="([^"]+)"/g)) {
-  routePatterns.push(segments(p));
-}
-
-/** Flat case-scoped nav paths, expanded to the scoped route that serves them. */
-for (const [, p, tail] of read("config/navigation.ts").matchAll(/path:\s*"([^"]+)"([^\n]*)/g)) {
-  if (/caseScoped:\s*true/.test(tail)) routePatterns.push(segments(`/case/:id${p}`));
-}
+import { LINK, read, resolves } from "./helpers/route-universe";
 
 const LANDING_SOURCES = [
   "pages/Home.tsx",
@@ -45,21 +21,6 @@ const LANDING_SOURCES = [
   "components/HarveyEvaluationPanel.tsx",
   "components/SaraswatiMascot.tsx",
 ];
-
-/** href="/literal" or href={`/templated/${x}`} */
-const LINK = /href=(?:"(\/[^"]*)"|\{`(\/[^`]*)`\})/g;
-
-function resolves(href: string): boolean {
-  const parts = segments(href.replace(/\$\{[^}]*\}/g, DYN));
-  return routePatterns.some(
-    (pat) =>
-      pat.length === parts.length &&
-      pat.every((seg, i) => {
-        const got = parts[i];
-        return seg === got || seg.startsWith(":") || got === DYN;
-      }),
-  );
-}
 
 describe("landing page links", () => {
   it("every internal href resolves to a real route", () => {

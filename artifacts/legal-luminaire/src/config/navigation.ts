@@ -188,6 +188,7 @@ export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => [...g.items, .
 
 /** Case-scoped paths that historically existed as flat routes — kept alive as redirects. */
 export const LEGACY_FLAT_PATHS: string[] = ALL_NAV_ITEMS.filter((i) => i.caseScoped).map((i) => i.path);
+export const DRAFTING_EXAMPLE_IDS = ["33", "34", "35", "36", "37", "38", "39", "40", "41"] as const;
 
 export function findNavGroup(item: NavItem): NavGroup | undefined {
   return NAV_GROUPS.find((g) => g.items.includes(item) || g.secondary.includes(item));

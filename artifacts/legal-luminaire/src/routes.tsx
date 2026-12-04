@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useState, type ComponentType, type ReactNode } f
 import { Link, Switch, Route, Redirect, useLocation, useParams } from "wouter";
 import { useCaseContext } from "@/context/CaseContext";
 import { featureFlags } from "@/config/featureFlags";
-import { LEGACY_FLAT_PATHS, DEFAULT_CASE_ID } from "@/config/navigation";
+import { LEGACY_FLAT_PATHS, DEFAULT_CASE_ID, DRAFTING_EXAMPLE_IDS } from "@/config/navigation";
 import { Layout } from "@/components/layout/Layout";
 import type { LpsRoute, FlatRoute } from "@/types";
 import { isLpsRoute, LPS_ROUTE_MAP } from "@/types";
@@ -421,7 +421,7 @@ export function Router() {
           <Route path="/tutorial-pairs/:id"  >{() => Wrap(<TutorialPairDraftPage />,   "TutorialPairDraftPage")}</Route>
           {/* Week 04 Drafting Intake Examples — one page; old URLs kept as redirects */}
           <Route path="/example/:id">{() => Wrap(<ExamplePage />, "ExamplePage")}</Route>
-          {["33", "34", "35", "36", "37", "38", "39", "40", "41"].map((n) => (
+          {DRAFTING_EXAMPLE_IDS.map((n) => (
             <Route key={n} path={`/example-${n}`}>{() => <Redirect to={`/example/${n}`} replace />}</Route>
           ))}
           {featureFlags.hybridStandardsValidity && (
