@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 
+const APP_ROOT = /<div\b[^>]*\sid\s*=\s*(?:"root"|'root')[^>]*>/i;
+
 async function checkShell(response, requireAppRoot) {
   const type = response.headers.get("content-type") ?? "(missing content type)";
   if (response.status !== 200 || type.split(";")[0].trim().toLowerCase() !== "text/html") {
@@ -11,7 +13,7 @@ async function checkShell(response, requireAppRoot) {
     await response.body?.cancel();
     return;
   }
-  if (!/<div\b[^>]*\sid\s*=\s*(?:"root"|'root')[^>]*>/i.test(await response.text())) {
+  if (!APP_ROOT.test(await response.text())) {
     throw new Error("HTML response is missing the app root.");
   }
 }
@@ -48,8 +50,11 @@ async function main() {
       const health = await request("/api/v1/health", "application/json");
       const type = health.headers.get("content-type") ?? "(missing content type)";
       if (type.split(";")[0].trim().toLowerCase() !== "application/json") {
-        await health.body?.cancel();
-        throw new Error(`HTTP ${health.status} ${type}, expected API JSON.`);
+        const html = health.status === 200 && type.toLowerCase().startsWith("text/html");
+        const spa = html && APP_ROOT.test(await health.text());
+        if (!html) await health.body?.cancel();
+        const detail = spa ? " The SPA shell answered the API request. Check the /api/* rewrite and deployed gateway." : "";
+        throw new Error(`HTTP ${health.status} ${type}, expected API JSON.${detail}`);
       }
       const body = await health.json();
       const offline = values["allow-offline"] && !values["require-auth"] && !values["require-oidc"] &&
@@ -73,11 +78,19 @@ async function main() {
       const home = await request("/", "text/html");
       await checkShell(home, true);
       const csp = home.headers.get("content-security-policy") ?? "";
-      if (!csp.includes("default-src 'self'") || !csp.includes("connect-src 'self';") ||
-          !csp.includes("https://fonts.googleapis.com") || !csp.includes("https://fonts.gstatic.com") ||
-          home.headers.get("x-content-type-options") !== "nosniff") {
-        throw new Error("The hosted home page is missing the expected security and font headers.");
+      const directives = new Map();
+      for (const directive of csp.split(";")) {
+        const [name, ...sources] = directive.trim().split(/\s+/);
+        if (!directives.has(name)) directives.set(name, sources);
       }
+      const differences = [];
+      if (!directives.get("default-src")?.includes("'self'")) differences.push("default-src must include 'self'");
+      const connect = directives.get("connect-src");
+      if (connect?.length !== 1 || connect[0] !== "'self'") differences.push("connect-src must be 'self' only");
+      if (!directives.get("style-src")?.includes("https://fonts.googleapis.com")) differences.push("style-src missing fonts.googleapis.com");
+      if (!directives.get("font-src")?.includes("https://fonts.gstatic.com")) differences.push("font-src missing fonts.gstatic.com");
+      if (home.headers.get("x-content-type-options") !== "nosniff") differences.push("X-Content-Type-Options must be nosniff");
+      if (differences.length) throw new Error(`Hosted homepage headers differ from policy: ${differences.join("; ")}.`);
     }],
     ["/index.html", async () => {
       const index = await request("/index.html", "text/html");
