@@ -33,7 +33,7 @@ langchain-google-genai>=2.0.0
 google-generativeai>=0.8.0
 
 # Web search / verification
-tavily-python>=0.3.0
+tavily-python>=0.8.5
 requests>=2.33.0,<3
 beautifulsoup4>=4.12.0
 
